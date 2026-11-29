@@ -11,6 +11,11 @@ import {
  * QuoteId and QuoteAssetId so the server can calculate without a draft quote.
  */
 export interface IPricingSimulatorInput extends Omit<ILeasePricingInput, 'QuoteId' | 'QuoteAssetId'> {
+  IsPurchasePriceTaxInclusive?: boolean;
+  OtherCapitalizableCost?: number;
+  /** Null/undefined selects the effective policy or tenant default; zero is an explicit override. */
+  ItcBenefitPassThroughPercentage?: number | null;
+  PurchaseTaxComponents?: PurchaseTaxComponent[];
   LeaseTypeCode?: string;
   EffectiveDate?: string;
   RateFactorPerPeriod?: number;
@@ -25,6 +30,13 @@ export interface IPricingSimulatorInput extends Omit<ILeasePricingInput, 'QuoteI
   IsTaxExempt?: boolean;
   TaxCountryCode?: string;
   TaxJurisdictionCode?: string;
+  SupplierTaxRegistrationId?: number;
+  SupplierRegistrationStateCode?: string;
+  PurchasingRegistrationStateCode?: string;
+  PurchasePlaceOfSupplyCode?: string;
+  CustomerTaxRegistrationId?: number;
+  LessorRegistrationStateCode?: string;
+  CustomerPlaceOfSupplyCode?: string;
   TaxOverrideReason?: string;
   TaxComponents?: PricingSimulationTaxComponent[];
 }
@@ -61,6 +73,7 @@ export interface PricingSimulatorDefaults {
   TermMonths: number;
   BillingFrequency: string;
   PaymentTimingCode: string;
+  ItcBenefitPassThroughPercentage: number;
   MonetaryRoundingDecimalPlaces: number;
 }
 
@@ -101,7 +114,28 @@ export interface PricingSimulationTaxDetermination {
   CountryCode?: string;
   JurisdictionCode?: string;
   TaxTreatmentCode?: string;
+  TaxTreatmentDiscriminatorCode?: string;
   IsOverrideApplied: boolean;
+  Components?: PricingTaxDeterminationComponent[];
+  AppliedRules?: PricingTaxDeterminationRule[];
+  DiagnosticMessages?: string[];
+}
+
+export interface PricingTaxDeterminationComponent {
+  TaxRuleId?: number;
+  TaxCode: string;
+  TaxName?: string;
+  TaxRate: number;
+  TaxTreatmentCode?: string;
+  TaxTreatmentDiscriminatorCode?: string;
+}
+
+export interface PricingTaxDeterminationRule {
+  Id: number;
+  RuleType: string;
+  RuleCode: string;
+  TaxGroupCode?: string;
+  TaxTreatmentDiscriminatorCode?: string;
 }
 
 export interface PricingSimulationScheduleLine extends ILeasePricingScheduleLine {
@@ -111,6 +145,7 @@ export interface PricingSimulationScheduleLine extends ILeasePricingScheduleLine
   LessorInvestmentAmount: number;
   LessorRevenueAmount: number;
   LessorCostAmount: number;
+  ItcRecoveryBenefitAmount: number;
   LessorNetCashFlowAmount: number;
   TaxExclusiveCustomerPaymentAmount: number;
   TaxAmount: number;
@@ -119,6 +154,16 @@ export interface PricingSimulationScheduleLine extends ILeasePricingScheduleLine
 }
 
 export interface PricingSimulationResult extends ILeasePricingResult {
+  MonetaryRoundingDecimalPlaces: number;
+  AcquisitionCost: AcquisitionCostResult;
+  DefaultItcBenefitPassThroughPercentage: number;
+  AppliedItcBenefitPassThroughPercentage: number;
+  PassThroughSource: 'POLICY_DEFAULT' | 'TENANT_DEFAULT' | 'SIMULATOR_OVERRIDE' | 'QUOTATION_POLICY' | string;
+  AppliedPricingPolicyCode?: string;
+  AppliedPricingPolicyName?: string;
+  CommercialITCBenefitAmount: number;
+  RetainedITCBenefitAmount: number;
+  EffectivePricingPrincipal: number;
   /** Already included in PeriodicBaseRental and TotalBaseRentalPayments. */
   PeriodicUsageChargeAmount: number;
   TotalUsageChargePayments: number;
@@ -132,8 +177,45 @@ export interface PricingSimulationResult extends ILeasePricingResult {
   TaxInclusivePayableAmount: number;
   TotalCashOutflowIncludingTaxAndRefundableDeposit: number;
   TaxBreakdown: PricingSimulationTaxBreakdown[];
+  PurchaseTaxDetermination: PricingSimulationTaxDetermination;
+  InputTaxCreditDetermination: PricingSimulationTaxDetermination;
+  OutputTaxDetermination: PricingSimulationTaxDetermination;
   TaxDetermination: PricingSimulationTaxDetermination;
   Schedule: PricingSimulationScheduleLine[];
+}
+
+export interface PurchaseTaxComponent {
+  TaxCode: string;
+  TaxName?: string;
+  TaxRate: number;
+  TaxAmount?: number;
+  ItcEligibilityCode?: 'FULL' | 'PARTIAL' | 'BLOCKED' | string;
+  RecoveryPercentage: number;
+  ExpectedRecoveryDays: number;
+  NonRecoverableReason?: string;
+}
+
+export interface AcquisitionCostResult {
+  BasicAssetCost: number;
+  IsPurchasePriceTaxInclusive: boolean;
+  PurchaseTaxAmount: number;
+  PurchaseTaxBreakdown: Array<PurchaseTaxComponent & { TaxAmount: number; RecoverableInputTax: number; NonRecoverableInputTax: number }>;
+  GrossPurchaseAmount: number;
+  GrossAcquisitionCost: number;
+  RecoverableInputTax: number;
+  NonRecoverableInputTax: number;
+  RecoverableITC: number;
+  NonRecoverableITC: number;
+  OtherCapitalizableCost: number;
+  CommercialITCBenefit: number;
+  RetainedITCBenefit: number;
+  GrossAcquisitionCashOutflow: number;
+  NetAcquisitionCost: number;
+  EffectivePricingPrincipal: number;
+  ItcBenefitPassThroughPercentage: number;
+  IsItcDeterminationRequired: boolean;
+  ItcDeterminationReason?: string;
+  ExpectedRecoveryDays: number;
 }
 
 export interface PricingSimulationServiceInput extends ILeasePricingServiceInput {

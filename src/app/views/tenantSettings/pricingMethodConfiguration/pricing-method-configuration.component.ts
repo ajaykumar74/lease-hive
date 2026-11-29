@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { AccordionModule } from 'primeng/accordion';
 import { ButtonModule } from 'primeng/button';
@@ -38,6 +39,7 @@ interface PricingMethodGuide {
     imports: [
         CommonModule,
         FormsModule,
+        RouterModule,
         AccordionModule,
         ButtonModule,
         DialogModule,
@@ -309,6 +311,7 @@ export class PricingMethodConfigurationComponent implements OnInit {
             TermMonths: 36,
             BillingFrequency: 'MONTHLY',
             PaymentTimingCode: 'ARREARS',
+            ItcBenefitPassThroughPercentage: 100,
             MonetaryRoundingDecimalPlaces: 4
         };
     }

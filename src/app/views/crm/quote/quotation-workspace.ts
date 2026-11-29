@@ -149,6 +149,22 @@ export interface ILeasePricingInput {
     QuoteId: number;
     QuoteAssetId: number;
     AssetCategoryId: number;
+    AssetTypeId?: number;
+    IsPurchasePriceTaxInclusive?: boolean;
+    OtherCapitalizableCost?: number;
+    IntendedUsageCode?: string;
+    PurchaseTaxOverrideReason?: string;
+    TaxCountryCode?: string;
+    TaxJurisdictionCode?: string;
+    OrganisationTaxRegistrationId?: number;
+    PurchasingTaxRegistrationId?: number;
+    SupplierTaxRegistrationId?: number;
+    SupplierRegistrationStateCode?: string;
+    PurchasingRegistrationStateCode?: string;
+    PurchasePlaceOfSupplyCode?: string;
+    CustomerTaxRegistrationId?: number;
+    LessorRegistrationStateCode?: string;
+    CustomerPlaceOfSupplyCode?: string;
     CurrencyCode?: string;
     PricingModeCode: string;
     PaymentTimingCode?: string;
@@ -194,6 +210,7 @@ export interface ILeasePricingResult {
     InputHash: string;
     PricingModeCode: string;
     AssetCostAmount: number;
+    AcquisitionCost?: IAcquisitionCostResult;
     NetFinancedAmount: number;
     MonthlyFundingRate: number;
     PeriodicBaseRental: number;
@@ -214,6 +231,17 @@ export interface ILeasePricingResult {
     TotalCashOutflowIncludingRefundableDeposit: number;
     Warnings: string[];
     Schedule: ILeasePricingScheduleLine[];
+}
+
+export interface IAcquisitionCostResult {
+    PurchaseTaxAmount: number;
+    RecoverableInputTax: number;
+    NonRecoverableInputTax: number;
+    NetAcquisitionCost: number;
+    EffectivePricingPrincipal: number;
+    ItcBenefitPassThroughPercentage: number;
+    IsItcDeterminationRequired: boolean;
+    ItcDeterminationReason?: string;
 }
 
 export interface ILeasePricingScheduleLine {

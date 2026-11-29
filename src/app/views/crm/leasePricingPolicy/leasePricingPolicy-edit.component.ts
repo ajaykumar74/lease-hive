@@ -12,6 +12,7 @@ import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { ILeasePricingPolicy } from './leasePricingPolicy';
 import { LeasePricingPolicyService } from './leasePricingPolicy.service';
+import { PricingSimulatorService } from '@/views/business/pricingSimulator/pricing-simulator.service';
 
 
 @Component({
@@ -29,6 +30,9 @@ export class LeasePricingPolicyEditComponent implements OnInit {
   Caption: string = 'Loading...';
   assetcategoryidOptions: ISelectItem[] = [];
 defaultpricingmodecodeOptions: ISelectItem[] = [];
+pricingMethodOptionsLoading = false;
+private pricingMethodsRequestId = 0;
+leasetypecodeOptions: ISelectItem[] = [];
 currencycodeOptions: ISelectItem[] = [];
 recordstatusOptions: ISelectItem[] = [];
 
@@ -43,6 +47,7 @@ recordstatusOptions: ISelectItem[] = [];
 	private _location: Location,
 	private leasePricingPolicyService: LeasePricingPolicyService, 
 	private loggedInUserService : LoggedInUserService,
+    private pricingSimulatorService: PricingSimulatorService,
     private destroyRef: DestroyRef
 	) {
   }
@@ -66,6 +71,7 @@ MinimumFundingRate: new FormControl(0, []),
 MaximumTermMonths: new FormControl(0, [Validators.min(-32768), Validators.max(32767)]),
 MinimumDownPaymentPct: new FormControl(0, []),
 MaximumResidualPct: new FormControl(0, []),
+ItcBenefitPassThroughPercentage: new FormControl(100, [Validators.min(0), Validators.max(100)]),
 LeaseTypeCode: new FormControl('', [Validators.maxLength(20)]),
 MaximumFundingRate: new FormControl(null, []),
 MaximumContractValue: new FormControl(null, []),
@@ -82,11 +88,39 @@ RecordStatus: new FormControl('', [Validators.required, Validators.maxLength(20)
     });
 
    this.loggedInUserService.bindEntityLookup(this.editForm, 'AssetCategoryId', 'asset-categories', options => this.assetcategoryidOptions = options, error => this.messageService?.showError(error), this.destroyRef);
-this.defaultpricingmodecodeOptions = this.loggedInUserService.getPicklistOptions('PricingModeCode');
+    this.editForm.get('AssetCategoryId')?.valueChanges.subscribe((assetCategoryId: number) =>
+      this.loadPermittedPricingMethods(Number(assetCategoryId) || 0));
+    this.leasetypecodeOptions = this.loggedInUserService.getPicklistOptions('LeaseTypeCode');
 this.currencycodeOptions = this.loggedInUserService.getPicklistOptions('CurrencyCode');
 this.recordstatusOptions = this.loggedInUserService.getPicklistOptions('RecordStatus');
 
      this.selectedId = this.activatedRouter.snapshot.params['id'];
+  }
+
+  private loadPermittedPricingMethods(assetCategoryId: number): void {
+    const requestId = ++this.pricingMethodsRequestId;
+    this.pricingMethodOptionsLoading = true;
+    this.pricingSimulatorService.getMethodOptions(assetCategoryId).subscribe({
+      next: options => {
+        if (requestId !== this.pricingMethodsRequestId) return;
+        this.defaultpricingmodecodeOptions = (options?.Methods || []).map((method, index) => ({
+          Id: index + 1,
+          Value: method.Code,
+          Text: method.Name
+        }));
+
+        const selected = this.editForm.get('DefaultPricingModeCode')?.value;
+        if (!this.defaultpricingmodecodeOptions.some(option => option.Value === selected)) {
+          this.editForm.get('DefaultPricingModeCode')?.setValue(options?.DefaultPricingMethodCode || null);
+        }
+      },
+      error: error => {
+        if (requestId === this.pricingMethodsRequestId) this.messageService?.showError(error);
+      },
+      complete: () => {
+        if (requestId === this.pricingMethodsRequestId) this.pricingMethodOptionsLoading = false;
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -123,6 +157,7 @@ MinimumFundingRate: obj.MinimumFundingRate || 0,
 MaximumTermMonths: obj.MaximumTermMonths || 0,
 MinimumDownPaymentPct: obj.MinimumDownPaymentPct || 0,
 MaximumResidualPct: obj.MaximumResidualPct || 0,
+ItcBenefitPassThroughPercentage: obj.ItcBenefitPassThroughPercentage ?? 100,
 LeaseTypeCode: obj.LeaseTypeCode || '',
 MaximumFundingRate: obj.MaximumFundingRate ?? null,
 MaximumContractValue: obj.MaximumContractValue ?? null,
@@ -138,6 +173,7 @@ RecordStatus: obj.RecordStatus || '',
  
       }
     );
+    this.loadPermittedPricingMethods(Number(obj.AssetCategoryId) || 0);
    
 	 this.Caption = "LeasePricingPolicy Details #" + obj.Id;
   } 
@@ -172,6 +208,7 @@ MinimumFundingRate: obj.MinimumFundingRate || 0,
 MaximumTermMonths: obj.MaximumTermMonths || 0,
 MinimumDownPaymentPct: obj.MinimumDownPaymentPct || 0,
 MaximumResidualPct: obj.MaximumResidualPct || 0,
+ItcBenefitPassThroughPercentage: obj.ItcBenefitPassThroughPercentage ?? 100,
 LeaseTypeCode: obj.LeaseTypeCode || '',
 MaximumFundingRate: obj.MaximumFundingRate ?? null,
 MaximumContractValue: obj.MaximumContractValue ?? null,
@@ -213,6 +250,7 @@ MinimumFundingRate:  formValues.MinimumFundingRate || null,
 MaximumTermMonths:  formValues.MaximumTermMonths || null,
 MinimumDownPaymentPct:  formValues.MinimumDownPaymentPct || null,
 MaximumResidualPct:  formValues.MaximumResidualPct || null,
+ItcBenefitPassThroughPercentage: formValues.ItcBenefitPassThroughPercentage ?? 100,
 LeaseTypeCode: formValues.LeaseTypeCode || null,
 MaximumFundingRate: formValues.MaximumFundingRate ?? null,
 MaximumContractValue: formValues.MaximumContractValue ?? null,

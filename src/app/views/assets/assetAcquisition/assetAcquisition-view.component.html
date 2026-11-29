@@ -25,6 +25,16 @@
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Basic Amount" [value]="assetAcquisition.BasicAmount">
 								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Tax Amount" [value]="assetAcquisition.TaxAmount">
 								</app-view-field></div></div>
+<div class="flex flex-col md:flex-row gap-4">
+<div class="flex flex-col w-full"><app-view-field label="Gross acquisition cost" [value]="assetAcquisition.GrossAcquisitionCost"></app-view-field></div>
+<div class="flex flex-col w-full"><app-view-field label="Recoverable input tax" [value]="assetAcquisition.RecoverableInputTaxAmount"></app-view-field></div></div>
+<div class="flex flex-col md:flex-row gap-4">
+<div class="flex flex-col w-full"><app-view-field label="Non-recoverable input tax" [value]="assetAcquisition.NonRecoverableInputTaxAmount"></app-view-field></div>
+<div class="flex flex-col w-full"><app-view-field label="Net capitalised acquisition cost" [value]="assetAcquisition.CapitalisedAcquisitionCost"></app-view-field></div></div>
+<div class="flex flex-col md:flex-row gap-4">
+<div class="flex flex-col w-full"><app-view-field label="Acquisition cost variance" [value]="assetAcquisition.AcquisitionCostVariance"></app-view-field></div>
+<div class="flex flex-col w-full"><app-view-field label="Recoverable ITC variance" [value]="assetAcquisition.RecoverableInputTaxVariance"></app-view-field></div></div>
+<div *ngIf="assetAcquisition.TaxMismatchRequiresReview" class="p-3 border-round bg-yellow-100 text-yellow-900">Supplier invoice tax differs from the component breakdown and requires review.</div>
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Other Capitalizable Cost" [value]="assetAcquisition.OtherCapitalizableCost">
 								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Total Acquisition Cost" [value]="assetAcquisition.TotalAcquisitionCost">
 								</app-view-field></div></div>
