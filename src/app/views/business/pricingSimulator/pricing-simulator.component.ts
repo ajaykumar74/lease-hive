@@ -52,6 +52,7 @@ export class PricingSimulatorComponent implements OnInit {
   paymentTimingOptions: ISelectItem[] = [];
   chargeFrequencyOptions: ISelectItem[] = [];
   taxCodeOptions: ISelectItem[] = [];
+  gstStateOptions: ISelectItem[] = [];
   result: PricingSimulationResult | null = null;
   calculating = false;
   methodOptionsLoading = false;
@@ -70,7 +71,7 @@ export class PricingSimulatorComponent implements OnInit {
     this.form = this.createForm();
     this.form.get('PricingModeCode')?.valueChanges.subscribe(() => this.updatePricingMethodValidators());
     this.form.get('AssetCategoryId')?.valueChanges.subscribe(assetCategoryId => this.loadPermittedMethods(Number(assetCategoryId) || 0));
-    ['TaxCountryCode', 'TaxJurisdictionCode', 'SupplierRegistrationStateCode', 'PurchasePlaceOfSupplyCode', 'LessorRegistrationStateCode', 'CustomerPlaceOfSupplyCode', 'IsTaxExempt', 'IsTaxOverride', 'TaxOverrideReason', 'AssetCategoryId', 'LeaseTypeCode', 'EffectiveDate']
+    ['TaxCountryCode', 'TaxJurisdictionCode', 'SupplierRegistrationStateCode', 'PurchasingRegistrationStateCode', 'PurchasePlaceOfSupplyCode', 'LessorRegistrationStateCode', 'CustomerPlaceOfSupplyCode', 'IsTaxExempt', 'IsTaxOverride', 'TaxOverrideReason', 'AssetCategoryId', 'LeaseTypeCode', 'EffectiveDate']
       .forEach(controlName => this.form.get(controlName)?.valueChanges.subscribe(() => this.scheduleTaxRefresh()));
     this.taxComponents.valueChanges.subscribe(() => this.scheduleTaxRefresh());
     // A result belongs only to the exact assumptions used to calculate it.
@@ -536,6 +537,7 @@ export class PricingSimulatorComponent implements OnInit {
     this.paymentTimingOptions = this.withFallback(this.loggedInUserService.getPicklistOptions('PaymentTimingCode'), ['Arrears', 'Advance']);
     this.chargeFrequencyOptions = this.withFallback(this.loggedInUserService.getPicklistOptions('ChargeFrequencyCode'), ['Monthly', 'Quarterly', 'Annually', 'Once']);
     this.taxCodeOptions = this.loggedInUserService.getPicklistOptions('TaxType') || [];
+    this.gstStateOptions = this.loggedInUserService.getPicklistOptions('StateCode');
   }
 
   private loadPermittedMethods(assetCategoryId: number): void {

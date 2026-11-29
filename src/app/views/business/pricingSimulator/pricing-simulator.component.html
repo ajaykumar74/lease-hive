@@ -136,14 +136,14 @@
       </div>
       <h3 class="mb-2">Purchase Tax Context</h3>
       <div class="pricing-grid pricing-grid--four mb-3">
-        <div class="pricing-field"><label for="supplierState">Supplier registration state</label><input pInputText id="supplierState" formControlName="SupplierRegistrationStateCode" maxlength="50" placeholder="e.g. KA"></div>
-        <div class="pricing-field"><label for="purchasingState">Purchasing registration state</label><input pInputText id="purchasingState" formControlName="PurchasingRegistrationStateCode" maxlength="50" placeholder="e.g. MH"></div>
-        <div class="pricing-field"><label for="purchasePos">Purchase place of supply</label><input pInputText id="purchasePos" formControlName="PurchasePlaceOfSupplyCode" maxlength="50" placeholder="Legally applicable state"></div>
+        <div class="pricing-field"><label for="supplierState">Supplier registration state</label><p-dropdown inputId="supplierState" [options]="gstStateOptions" optionLabel="Text" optionValue="Value" formControlName="SupplierRegistrationStateCode" placeholder="Select GST state" styleClass="w-full"></p-dropdown></div>
+        <div class="pricing-field"><label for="purchasingState">Purchasing registration state</label><p-dropdown inputId="purchasingState" [options]="gstStateOptions" optionLabel="Text" optionValue="Value" formControlName="PurchasingRegistrationStateCode" placeholder="Select GST state" styleClass="w-full"></p-dropdown></div>
+        <div class="pricing-field"><label for="purchasePos">Purchase place of supply</label><p-dropdown inputId="purchasePos" [options]="gstStateOptions" optionLabel="Text" optionValue="Value" formControlName="PurchasePlaceOfSupplyCode" placeholder="Select GST state" styleClass="w-full"></p-dropdown></div>
       </div>
       <h3 class="mb-2">Customer Output Tax Context</h3>
       <div class="pricing-grid pricing-grid--four mb-3">
-        <div class="pricing-field"><label for="lessorState">Lessor registration state</label><input pInputText id="lessorState" formControlName="LessorRegistrationStateCode" maxlength="50" placeholder="e.g. KA"></div>
-        <div class="pricing-field"><label for="customerPos">Customer place of supply</label><input pInputText id="customerPos" formControlName="CustomerPlaceOfSupplyCode" maxlength="50" placeholder="Legally applicable state"></div>
+        <div class="pricing-field"><label for="lessorState">Lessor registration state</label><p-dropdown inputId="lessorState" [options]="gstStateOptions" optionLabel="Text" optionValue="Value" formControlName="LessorRegistrationStateCode" placeholder="Select GST state" styleClass="w-full"></p-dropdown></div>
+        <div class="pricing-field"><label for="customerPos">Customer place of supply</label><p-dropdown inputId="customerPos" [options]="gstStateOptions" optionLabel="Text" optionValue="Value" formControlName="CustomerPlaceOfSupplyCode" placeholder="Select GST state" styleClass="w-full"></p-dropdown></div>
       </div>
       <div class="pricing-checks pt-0 mb-3"><p-checkbox inputId="taxExempt" formControlName="IsTaxExempt" [binary]="true" (onChange)="onTaxExemptChanged($event.checked)"></p-checkbox><label for="taxExempt">Tax-exempt treatment</label><span>Requires a matching active exempt rule; it is not a zero-tax shortcut.</span></div>
       <div class="pricing-checks pt-0 mb-3"><p-checkbox inputId="taxOverride" formControlName="IsTaxOverride" [binary]="true" (onChange)="onTaxOverrideChanged($event.checked)" [disabled]="form.get('IsTaxExempt')?.value"></p-checkbox><label for="taxOverride">Override resolved tax</label><span>Restricted to authorized users and recorded in the audit log.</span></div>
