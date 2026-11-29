@@ -70,7 +70,7 @@ export class PricingSimulatorComponent implements OnInit {
     this.form = this.createForm();
     this.form.get('PricingModeCode')?.valueChanges.subscribe(() => this.updatePricingMethodValidators());
     this.form.get('AssetCategoryId')?.valueChanges.subscribe(assetCategoryId => this.loadPermittedMethods(Number(assetCategoryId) || 0));
-    ['TaxCountryCode', 'TaxJurisdictionCode', 'IsTaxExempt', 'IsTaxOverride', 'TaxOverrideReason', 'AssetCategoryId', 'LeaseTypeCode', 'EffectiveDate']
+    ['TaxCountryCode', 'TaxJurisdictionCode', 'SupplierRegistrationStateCode', 'PurchasePlaceOfSupplyCode', 'LessorRegistrationStateCode', 'CustomerPlaceOfSupplyCode', 'IsTaxExempt', 'IsTaxOverride', 'TaxOverrideReason', 'AssetCategoryId', 'LeaseTypeCode', 'EffectiveDate']
       .forEach(controlName => this.form.get(controlName)?.valueChanges.subscribe(() => this.scheduleTaxRefresh()));
     this.taxComponents.valueChanges.subscribe(() => this.scheduleTaxRefresh());
     this.updatePricingMethodValidators();
@@ -154,7 +154,13 @@ export class PricingSimulatorComponent implements OnInit {
       })
     ).subscribe({
       next: response => {
-        this.result = (response?.data || response) as PricingSimulationResult;
+        const result = (response?.data || response) as PricingSimulationResult;
+        this.result = result;
+        if (result.PassThroughSource !== 'SIMULATOR_OVERRIDE') {
+          const passThroughControl = this.form.get('ItcBenefitPassThroughPercentage');
+          passThroughControl?.setValue(result.AppliedItcBenefitPassThroughPercentage, { emitEvent: false });
+          passThroughControl?.markAsPristine();
+        }
         this.messageService?.showSuccess('Pricing calculation refreshed.');
       },
       error: error => this.messageService?.showError(error)
@@ -304,6 +310,9 @@ export class PricingSimulatorComponent implements OnInit {
       BillingFrequency: ['MONTHLY', Validators.required],
       Quantity: [1, [Validators.required, Validators.min(1)]],
       UnitAssetCost: [0, [Validators.required, Validators.min(0)]],
+      IsPurchasePriceTaxInclusive: [false],
+      OtherCapitalizableCost: [0, Validators.min(0)],
+      ItcBenefitPassThroughPercentage: [100, [Validators.min(0), Validators.max(100)]],
       TermMonths: [36, [Validators.required, Validators.min(1), Validators.max(600)]],
       AnnualFundingRate: [0, [Validators.min(0), Validators.max(1000)]],
       RateFactorPerPeriod: [0, [Validators.min(0), Validators.max(100)]],
@@ -327,6 +336,11 @@ export class PricingSimulatorComponent implements OnInit {
       IsTaxExempt: [false],
       TaxCountryCode: ['', Validators.maxLength(3)],
       TaxJurisdictionCode: ['', Validators.maxLength(50)],
+      SupplierRegistrationStateCode: ['', Validators.maxLength(50)],
+      PurchasingRegistrationStateCode: ['', Validators.maxLength(50)],
+      PurchasePlaceOfSupplyCode: ['', Validators.maxLength(50)],
+      LessorRegistrationStateCode: ['', Validators.maxLength(50)],
+      CustomerPlaceOfSupplyCode: ['', Validators.maxLength(50)],
       IsTaxOverride: [false],
       TaxOverrideReason: ['', Validators.maxLength(500)],
       TaxComponents: this.formBuilder.array<FormGroup>([]),
@@ -368,6 +382,9 @@ export class PricingSimulatorComponent implements OnInit {
       BillingFrequency: this.tenantDefaults.BillingFrequency,
       Quantity: 1,
       UnitAssetCost: 0,
+      IsPurchasePriceTaxInclusive: false,
+      OtherCapitalizableCost: 0,
+      ItcBenefitPassThroughPercentage: 100,
       TermMonths: this.tenantDefaults.TermMonths,
       AnnualFundingRate: this.tenantDefaults.AnnualFundingRate,
       RateFactorPerPeriod: 0,
@@ -390,6 +407,11 @@ export class PricingSimulatorComponent implements OnInit {
       IsTaxExempt: false,
       TaxCountryCode: '',
       TaxJurisdictionCode: '',
+      SupplierRegistrationStateCode: '',
+      PurchasingRegistrationStateCode: '',
+      PurchasePlaceOfSupplyCode: '',
+      LessorRegistrationStateCode: '',
+      CustomerPlaceOfSupplyCode: '',
       IsTaxOverride: false,
       TaxOverrideReason: ''
     };
@@ -397,6 +419,7 @@ export class PricingSimulatorComponent implements OnInit {
 
   private createRequest(): IPricingSimulatorInput {
     const value = this.form.getRawValue();
+    const passThroughControl = this.form.get('ItcBenefitPassThroughPercentage');
     const services: PricingSimulationServiceInput[] = (value.Services || []).map((service: any) => ({
       QuoteServiceId: 0,
       ServiceName: service.ServiceName || '',
@@ -441,6 +464,14 @@ export class PricingSimulatorComponent implements OnInit {
       BillingFrequency: value.BillingFrequency || 'MONTHLY',
       Quantity: this.numberValue(value.Quantity),
       UnitAssetCost: this.numberValue(value.UnitAssetCost),
+      IsPurchasePriceTaxInclusive: Boolean(value.IsPurchasePriceTaxInclusive),
+      OtherCapitalizableCost: this.numberValue(value.OtherCapitalizableCost),
+      // Keep the control display populated with the tenant default, but send an
+      // override only after the user edits it. This lets the API distinguish a
+      // configured default from an explicit 0% what-if calculation.
+      ItcBenefitPassThroughPercentage: passThroughControl?.dirty && value.ItcBenefitPassThroughPercentage !== null && value.ItcBenefitPassThroughPercentage !== ''
+        ? this.numberValue(value.ItcBenefitPassThroughPercentage)
+        : null,
       TermMonths: this.numberValue(value.TermMonths),
       AnnualFundingRate: this.numberValue(value.AnnualFundingRate),
       RateFactorPerPeriod: this.numberValue(value.RateFactorPerPeriod),
@@ -464,6 +495,11 @@ export class PricingSimulatorComponent implements OnInit {
       IsTaxExempt: Boolean(value.IsTaxExempt),
       TaxCountryCode: String(value.TaxCountryCode || '').trim(),
       TaxJurisdictionCode: String(value.TaxJurisdictionCode || '').trim(),
+      SupplierRegistrationStateCode: String(value.SupplierRegistrationStateCode || '').trim(),
+      PurchasingRegistrationStateCode: String(value.PurchasingRegistrationStateCode || '').trim(),
+      PurchasePlaceOfSupplyCode: String(value.PurchasePlaceOfSupplyCode || '').trim(),
+      LessorRegistrationStateCode: String(value.LessorRegistrationStateCode || '').trim(),
+      CustomerPlaceOfSupplyCode: String(value.CustomerPlaceOfSupplyCode || '').trim(),
       TaxOverrideReason: value.IsTaxOverride && !value.IsTaxExempt ? String(value.TaxOverrideReason || '').trim() : '',
       TaxComponents: taxComponents,
       Services: services,
@@ -527,6 +563,7 @@ export class PricingSimulatorComponent implements OnInit {
     this.applyDefaultToPristineControl('TermMonths', this.tenantDefaults.TermMonths);
     this.applyDefaultToPristineControl('BillingFrequency', this.tenantDefaults.BillingFrequency);
     this.applyDefaultToPristineControl('PaymentTimingCode', this.tenantDefaults.PaymentTimingCode);
+    this.applyDefaultToPristineControl('ItcBenefitPassThroughPercentage', this.tenantDefaults.ItcBenefitPassThroughPercentage);
   }
 
   private applyDefaultToPristineControl(controlName: string, value: unknown): void {
@@ -576,6 +613,7 @@ export class PricingSimulatorComponent implements OnInit {
       TermMonths: 36,
       BillingFrequency: 'MONTHLY',
       PaymentTimingCode: 'ARREARS',
+      ItcBenefitPassThroughPercentage: 100,
       MonetaryRoundingDecimalPlaces: 4
     };
   }

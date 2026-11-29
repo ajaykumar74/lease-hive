@@ -578,6 +578,7 @@ export class QuotationWorkspaceComponent implements OnInit {
             QuoteId: this.quoteId,
             QuoteAssetId: asset.Id,
             AssetCategoryId: this.numberValue(asset.AssetCategoryId),
+            AssetTypeId: this.numberValue(asset.AssetTypeId),
             CurrencyCode: this.header.value.CurrencyCode || '',
             PricingModeCode: asset.PricingMethodCode || 'MANUAL',
             PaymentTimingCode: this.header.value.PaymentTimingCode || 'ARREARS',

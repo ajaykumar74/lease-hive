@@ -8,6 +8,7 @@
             <p class="m-0 text-color-secondary">Choose the pricing methods available in the standalone simulator for this tenant.</p>
         </div>
         <div class="settings-page-actions" *ngIf="configuration">
+            <a pButton class="p-button-outlined p-button-secondary" label="Commercial policy overrides" icon="pi pi-sliders-h" routerLink="/business/origination/config/lease-pricing-policies"></a>
             <button pButton type="button" class="p-button-outlined p-button-secondary" label="Reset" icon="pi pi-refresh" (click)="reset()" [disabled]="saving"></button>
             <button pButton type="button" label="Save Changes" icon="pi pi-check" (click)="save()" [loading]="saving" [disabled]="!canUpdate"></button>
         </div>
@@ -18,7 +19,7 @@
 
     <ng-container *ngIf="!loading && configuration">
         <div class="mb-4 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm line-height-3 text-blue-800">
-            These settings apply only to the Pricing Simulator. Quotation pricing continues to support calculated and manual rental methods.
+            Method availability applies to the Pricing Simulator. Commercial ITC pass-through is also the tenant-wide fallback for Pricing Simulator and quotation pricing; an effective asset-category policy can override it.
         </div>
 
         <article class="card mb-4 p-0 overflow-hidden">
@@ -66,6 +67,7 @@
                         <div class="defaults-limits-field"><label for="default-tenure">Tenure (months)</label><p-inputNumber inputId="default-tenure" [(ngModel)]="pricingDefaults.TermMonths" [min]="pricingLimits.MinimumTermMonths" [max]="pricingLimits.MaximumTermMonths" [useGrouping]="false" [disabled]="!canUpdate"></p-inputNumber></div>
                         <div class="defaults-limits-field"><label for="default-frequency">Payment frequency</label><p-select inputId="default-frequency" [options]="billingFrequencyOptions" optionLabel="Name" optionValue="Code" [(ngModel)]="pricingDefaults.BillingFrequency" appendTo="body" [disabled]="!canUpdate"></p-select></div>
                         <div class="defaults-limits-field"><label for="default-timing">Payment timing</label><p-select inputId="default-timing" [options]="paymentTimingOptions" optionLabel="Name" optionValue="Code" [(ngModel)]="pricingDefaults.PaymentTimingCode" appendTo="body" [disabled]="!canUpdate"></p-select></div>
+                        <div class="defaults-limits-field"><label for="default-itc-pass-through">Commercial ITC pass-through (%) <i class="pi pi-info-circle" pTooltip="Statutory ITC eligibility determines recoverable tax. This commercial setting determines how much of that recovered amount reduces the pricing principal." tooltipPosition="top"></i></label><p-inputNumber inputId="default-itc-pass-through" [(ngModel)]="pricingDefaults.ItcBenefitPassThroughPercentage" [min]="0" [max]="100" suffix="%" [maxFractionDigits]="6" [disabled]="!canUpdate"></p-inputNumber><small>Does not change statutory eligibility or net acquisition cost.</small></div>
                         <div class="defaults-limits-field"><label for="default-rounding">Monetary precision</label><p-inputNumber inputId="default-rounding" [(ngModel)]="pricingDefaults.MonetaryRoundingDecimalPlaces" [min]="pricingLimits.MinimumMonetaryRoundingDecimalPlaces" [max]="pricingLimits.MaximumMonetaryRoundingDecimalPlaces" [useGrouping]="false" [disabled]="!canUpdate"></p-inputNumber><small>Applied once to monetary inputs; schedule calculations retain their reconciled precision.</small></div>
                     </div>
                 </section>

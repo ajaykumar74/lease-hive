@@ -4,6 +4,7 @@ import { Observable, catchError, map, tap } from 'rxjs';
 import { BaseService } from '@/shared/IBaseService';
 import { TaxRule, TaxRuleInput, TaxRuleListResponse, TaxRuleSearchRequest } from './tax-rule.models';
 import { TaxClassification, TaxClassificationInput, TaxClassificationListResponse, TaxClassificationMapping, TaxClassificationMappingInput, TaxClassificationMappingListResponse, TaxClassificationMappingSearchRequest, TaxClassificationSearchRequest } from './tax-classification.models';
+import { InputTaxCreditRule, InputTaxCreditRuleInput, InputTaxCreditRuleListResponse } from './input-tax-credit-rule.models';
 
 @Injectable({ providedIn: 'root' })
 export class TaxConfigurationService {
@@ -41,6 +42,10 @@ export class TaxConfigurationService {
             params: toParams({ rowVersionStr })
         }).pipe(catchError(this.baseService.handleError));
     }
+
+    searchInputTaxCreditRules(): Observable<InputTaxCreditRuleListResponse> { return this.http.get<{ data: InputTaxCreditRuleListResponse }>(`${this.baseService.C_APP_URL}/input-tax-credit-rules`, { headers: this.baseService.getHeaders() }).pipe(map(x => x.data), catchError(this.baseService.handleError)); }
+    createInputTaxCreditRule(value: InputTaxCreditRuleInput): Observable<InputTaxCreditRule> { return this.http.post<{ data: InputTaxCreditRule }>(`${this.baseService.C_APP_URL}/input-tax-credit-rules`, value, { headers: this.baseService.getHeaders() }).pipe(map(x => x.data), catchError(this.baseService.handleError)); }
+    updateInputTaxCreditRule(id: number, value: InputTaxCreditRuleInput): Observable<InputTaxCreditRule> { return this.http.put<{ data: InputTaxCreditRule }>(`${this.baseService.C_APP_URL}/input-tax-credit-rules/${id}`, value, { headers: this.baseService.getHeaders() }).pipe(map(x => x.data), catchError(this.baseService.handleError)); }
 
     searchClassifications(request: TaxClassificationSearchRequest): Observable<TaxClassificationListResponse> {
         return this.http.get<{ data: TaxClassificationListResponse }>(`${this.baseService.C_APP_URL}/tax-classifications`, { headers: this.baseService.getHeaders(), params: toParams(request) })

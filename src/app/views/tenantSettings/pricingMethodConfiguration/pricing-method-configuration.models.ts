@@ -21,6 +21,7 @@ export interface TenantPricingSimulatorDefaults {
     TermMonths: number;
     BillingFrequency: string;
     PaymentTimingCode: string;
+    ItcBenefitPassThroughPercentage: number;
     MonetaryRoundingDecimalPlaces: number;
 }
 

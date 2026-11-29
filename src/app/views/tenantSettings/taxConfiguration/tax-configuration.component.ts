@@ -17,6 +17,7 @@ import { TaxRule, TaxRuleInput, TaxRuleSearchRequest } from './tax-rule.models';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { TaxClassificationManagementComponent } from './tax-classification-management.component';
+import { InputTaxCreditRule, InputTaxCreditRuleInput } from './input-tax-credit-rule.models';
 
 @Component({
     selector: 'app-tax-configuration',
@@ -60,6 +61,16 @@ export class TaxConfigurationComponent implements OnInit {
         { label: 'Inactive', value: 'INACTIVE' }
     ];
     assetCategoryOptions: ISelectItem[] = [];
+    itcRules: InputTaxCreditRule[] = [];
+    itcDialogVisible = false;
+    itcSaving = false;
+    editingItcId: number | null = null;
+    itcForm: InputTaxCreditRuleInput = this.newItcForm();
+    taxCodeOptions: ISelectItem[] = [];
+    leaseTypeOptions: ISelectItem[] = [];
+    intendedUsageOptions: ISelectItem[] = [];
+    organisationTaxRegistrationOptions: ISelectItem[] = [];
+    purchasingTaxRegistrationOptions: ISelectItem[] = [];
 
     constructor(
         private readonly taxRules: TaxConfigurationService,
@@ -68,7 +79,65 @@ export class TaxConfigurationComponent implements OnInit {
 
     ngOnInit(): void {
         this.load();
+        this.loadItcRules();
         this.loggedInUserService.getEntityLookupOptions('asset-categories').subscribe(options => this.assetCategoryOptions = options);
+        this.loggedInUserService.getEntityLookupOptions('party-gst-registrations').subscribe(options => {
+            this.organisationTaxRegistrationOptions = options;
+            this.purchasingTaxRegistrationOptions = options;
+        });
+        this.leaseTypeOptions = this.loggedInUserService.getPicklistOptions('LeaseTypeCode');
+        this.intendedUsageOptions = this.loggedInUserService.getPicklistOptions('IntendedUsageCode');
+        this.taxRules.search({ RecordStatus: 'ACTIVE', Take: 100 }).subscribe({
+            next: response => {
+                const taxCodes = new Map<string, ISelectItem>();
+                for (const rule of response.Records || []) {
+                    if (!taxCodes.has(rule.TaxCode)) taxCodes.set(rule.TaxCode, { Id: rule.Id, Value: rule.TaxCode, Text: `${rule.TaxCode} — ${rule.TaxName}` });
+                }
+                this.taxCodeOptions = [...taxCodes.values()];
+            },
+            error: error => this.showError(this.errorMessage(error, 'Tax codes could not be loaded.'))
+        });
+    }
+
+    loadItcRules(): void { this.taxRules.searchInputTaxCreditRules().subscribe({ next: response => { this.itcRules = response.Records || []; this.canUpdate = this.canUpdate || response.CanUpdate === true; }, error: error => this.showError(this.errorMessage(error, 'ITC rules could not be loaded.')) }); }
+    openItcCreate(): void { this.editingItcId = null; this.itcForm = this.newItcForm(); this.itcDialogVisible = true; }
+    openItcEdit(rule: InputTaxCreditRule): void { this.editingItcId = rule.Id; this.itcForm = { ...rule, EffectiveFrom: this.dateInput(rule.EffectiveFrom), EffectiveTo: rule.EffectiveTo ? this.dateInput(rule.EffectiveTo) : undefined }; this.itcDialogVisible = true; }
+    eligibilityChanged(): void {
+        if (this.itcForm.EligibilityCode === 'FULL') {
+            this.itcForm.RecoveryPercentage = 100;
+            this.itcForm.NonRecoverableReason = undefined;
+        } else if (this.itcForm.EligibilityCode === 'BLOCKED') {
+            this.itcForm.RecoveryPercentage = 0;
+        }
+    }
+
+    saveItc(): void {
+        if (this.itcSaving) return;
+        const form = this.normalizedItcForm();
+        if (!form.EffectiveFrom) {
+            this.error = 'An effective start date is required.';
+            return;
+        }
+        if (form.EffectiveTo && form.EffectiveTo < form.EffectiveFrom) {
+            this.error = 'Effective end must be on or after the effective start.';
+            return;
+        }
+        if ((form.EligibilityCode === 'PARTIAL' || form.EligibilityCode === 'BLOCKED') && !form.NonRecoverableReason) {
+            this.error = 'A non-recoverable reason is required for partial and blocked ITC.';
+            return;
+        }
+        this.itcSaving = true;
+        this.error = '';
+        const request = this.editingItcId ? this.taxRules.updateInputTaxCreditRule(this.editingItcId, form) : this.taxRules.createInputTaxCreditRule(form);
+        request.subscribe({
+            next: () => {
+                this.itcDialogVisible = false;
+                this.loadItcRules();
+                this.messages.add({ severity: 'success', summary: 'ITC rule saved', detail: 'The effective-dated ITC policy has been updated.' });
+            },
+            error: error => this.error = this.errorMessage(error, 'ITC rule could not be saved.'),
+            complete: () => this.itcSaving = false
+        });
     }
 
     load(): void {
@@ -217,6 +286,25 @@ export class TaxConfigurationComponent implements OnInit {
             AssetCategoryId: undefined, LeaseTypeCode: undefined, TransactionTypeCode: undefined, RulePriority: undefined,
             TaxRate: 0, TaxTreatmentCode: 'STANDARD', AppliesToRental: true, AppliesToServices: true, AppliesToCharges: true,
             EffectiveFrom: this.dateInput(new Date().toISOString()), EffectiveTo: undefined, RecordStatus: 'ACTIVE', RowVersionStr: ''
+        };
+    }
+    private newItcForm(): InputTaxCreditRuleInput { return { EligibilityCode: 'FULL', RecoveryPercentage: 100, ExpectedRecoveryDays: 0, EffectiveFrom: this.dateInput(new Date().toISOString()), RecordStatus: 'ACTIVE', RowVersionStr: '' }; }
+
+    private normalizedItcForm(): InputTaxCreditRuleInput {
+        const stringScope = (value: string | undefined) => this.emptyToUndefined(value)?.toUpperCase();
+        const idScope = (value: number | undefined) => value && value > 0 ? value : undefined;
+        return {
+            ...this.itcForm,
+            OrganisationTaxRegistrationId: idScope(this.itcForm.OrganisationTaxRegistrationId),
+            PurchasingTaxRegistrationId: idScope(this.itcForm.PurchasingTaxRegistrationId),
+            AssetCategoryId: idScope(this.itcForm.AssetCategoryId),
+            AssetTypeId: idScope(this.itcForm.AssetTypeId),
+            IntendedUsageCode: stringScope(this.itcForm.IntendedUsageCode),
+            LeaseTypeCode: stringScope(this.itcForm.LeaseTypeCode),
+            TaxCode: stringScope(this.itcForm.TaxCode),
+            NonRecoverableReason: this.emptyToUndefined(this.itcForm.NonRecoverableReason),
+            EligibilityCode: this.itcForm.EligibilityCode.toUpperCase() as InputTaxCreditRuleInput['EligibilityCode'],
+            RecordStatus: this.itcForm.RecordStatus.toUpperCase() as InputTaxCreditRuleInput['RecordStatus']
         };
     }
 

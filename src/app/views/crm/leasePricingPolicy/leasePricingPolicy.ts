@@ -13,6 +13,7 @@ MinimumFundingRate :number;
 MaximumTermMonths :number;
 MinimumDownPaymentPct :number;
 MaximumResidualPct :number;
+ItcBenefitPassThroughPercentage?: number;
 LeaseTypeCode?: string;
 MaximumFundingRate?: number | null;
 MaximumContractValue?: number | null;

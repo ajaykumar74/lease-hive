@@ -9,9 +9,9 @@
 					<div class="mt-4">
 						<h3>Line items</h3>
 						<p-table [value]="supplierInvoice.LineItems || []" styleClass="p-datatable-sm">
-							<ng-template pTemplate="header"><tr><th>#</th><th>Description</th><th>PO line</th><th>Receipt line</th><th>Qty</th><th>UOM</th><th>Unit price</th><th>Tax</th><th>Line total</th></tr></ng-template>
-							<ng-template pTemplate="body" let-line><tr><td>{{ line.LineNo }}</td><td>{{ line.Description }}</td><td>{{ line.PurchaseOrderLineId }}</td><td>{{ line.GoodsReceiptLineId }}</td><td>{{ line.InvoicedQuantity }}</td><td>{{ line.UOMId }}</td><td>{{ line.UnitPrice }}</td><td>{{ line.TaxAmount }}</td><td>{{ line.LineTotal }}</td></tr></ng-template>
-							<ng-template pTemplate="emptymessage"><tr><td colspan="9" class="text-center">No line items.</td></tr></ng-template>
+							<ng-template pTemplate="header"><tr><th>#</th><th>Description</th><th>Qty</th><th>Basic</th><th>Purchase tax</th><th>Gross</th><th>Recoverable ITC</th><th>Non-recoverable ITC</th></tr></ng-template>
+							<ng-template pTemplate="body" let-line><tr><td>{{ line.LineNo }}</td><td>{{ line.Description }}</td><td>{{ line.InvoicedQuantity }}</td><td>{{ line.BasicPurchaseAmount }}</td><td>{{ line.TaxAmount }}</td><td>{{ line.GrossPurchaseAmount || line.LineTotal }}</td><td>{{ line.RecoverableInputTaxAmount }}</td><td>{{ line.NonRecoverableInputTaxAmount }}</td></tr></ng-template>
+							<ng-template pTemplate="emptymessage"><tr><td colspan="8" class="text-center">No line items.</td></tr></ng-template>
 						</p-table>
 					</div>
 					<form>
@@ -30,6 +30,10 @@
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Tax Amount" [value]="supplierInvoice.TaxAmount">
 								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Total Amount" [value]="supplierInvoice.TotalAmount">
 								</app-view-field></div></div>
+<div class="flex flex-col md:flex-row gap-4">
+<div class="flex flex-col w-full"><app-view-field label="Recoverable input tax" [value]="supplierInvoice.RecoverableInputTaxAmount"></app-view-field></div>
+<div class="flex flex-col w-full"><app-view-field label="Non-recoverable input tax" [value]="supplierInvoice.NonRecoverableInputTaxAmount"></app-view-field></div></div>
+<div *ngIf="supplierInvoice.TaxMismatchRequiresReview" class="p-3 border-round bg-yellow-100 text-yellow-900">Received invoice tax differs from its component breakdown and requires review.</div>
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Match Status Code" [value]="supplierInvoice.MatchStatusCode">
 								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Invoice Document Id" [value]="supplierInvoice.InvoiceDocumentId">
 								</app-view-field></div></div>
