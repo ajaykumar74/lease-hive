@@ -154,6 +154,7 @@ export interface PricingSimulationScheduleLine extends ILeasePricingScheduleLine
 }
 
 export interface PricingSimulationResult extends ILeasePricingResult {
+  MonetaryRoundingDecimalPlaces: number;
   AcquisitionCost: AcquisitionCostResult;
   DefaultItcBenefitPassThroughPercentage: number;
   AppliedItcBenefitPassThroughPercentage: number;

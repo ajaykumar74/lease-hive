@@ -73,6 +73,10 @@ export class PricingSimulatorComponent implements OnInit {
     ['TaxCountryCode', 'TaxJurisdictionCode', 'SupplierRegistrationStateCode', 'PurchasePlaceOfSupplyCode', 'LessorRegistrationStateCode', 'CustomerPlaceOfSupplyCode', 'IsTaxExempt', 'IsTaxOverride', 'TaxOverrideReason', 'AssetCategoryId', 'LeaseTypeCode', 'EffectiveDate']
       .forEach(controlName => this.form.get(controlName)?.valueChanges.subscribe(() => this.scheduleTaxRefresh()));
     this.taxComponents.valueChanges.subscribe(() => this.scheduleTaxRefresh());
+    // A result belongs only to the exact assumptions used to calculate it.
+    // Clear it immediately when any input changes so an old result is never
+    // presented as valid while dependent policy or tax facts are changing.
+    this.form.valueChanges.subscribe(() => this.result = null);
     this.updatePricingMethodValidators();
   }
 
@@ -94,6 +98,12 @@ export class PricingSimulatorComponent implements OnInit {
 
   get currencyCode(): string {
     return this.form.get('CurrencyCode')?.value || 'GBP';
+  }
+
+  get currencyDigitsInfo(): string {
+    const scale = Number(this.result?.MonetaryRoundingDecimalPlaces ?? this.tenantDefaults.MonetaryRoundingDecimalPlaces);
+    const safeScale = Number.isInteger(scale) ? Math.max(0, Math.min(4, scale)) : 2;
+    return `1.${safeScale}-${safeScale}`;
   }
 
   get isManual(): boolean {
@@ -280,6 +290,15 @@ export class PricingSimulatorComponent implements OnInit {
   periodicTaxInclusivePayment(): number {
     const firstInstallment = this.result?.Schedule?.find(line => line.PeriodNo === 1);
     return Number(firstInstallment?.TaxInclusiveCustomerPaymentAmount) || 0;
+  }
+
+  isOutputTaxUnresolved(): boolean {
+    return String(this.result?.OutputTaxDetermination?.Status || '').toUpperCase() === 'REQUIRED';
+  }
+
+  isAcquisitionTaxUnresolved(): boolean {
+    return [this.result?.PurchaseTaxDetermination, this.result?.InputTaxCreditDetermination]
+      .some(determination => String(determination?.Status || '').toUpperCase() === 'REQUIRED');
   }
 
   pricingMethodLabel(value: string): string {
