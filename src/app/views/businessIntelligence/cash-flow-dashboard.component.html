@@ -1,0 +1,65 @@
+<section class="cash-flow-workspace">
+  <header class="cash-flow-header">
+    <div><span>Business Intelligence / Cash Flow &amp; Liquidity</span><h1>Cash Flow Forecast</h1><p>Forecasted month-end liquidity based on mapped receivables, lease schedules and funding obligations.</p></div>
+  </header>
+
+  <form class="card filter-toolbar" [formGroup]="form" (ngSubmit)="calculate()">
+    <label>Organisation <p-select [options]="organisationOptions" formControlName="organisationId" optionLabel="label" optionValue="value" [showClear]="true" placeholder="All organisations" /></label>
+    <label>Branch / organisation unit <p-select [options]="filteredOrganisationUnitOptions" formControlName="organisationUnitId" optionLabel="label" optionValue="value" [showClear]="true" placeholder="All units" /></label>
+    <label>Currency <input pInputText formControlName="currencyCode" maxlength="10" class="currency-input" /></label>
+    <label>Forecast start date <input pInputText type="date" formControlName="asOfDate" /></label>
+    <label>Forecast period <p-select [options]="periodOptions" formControlName="forecastMonths" optionLabel="label" optionValue="value" /></label>
+    <label>Opening cash balance <p-inputNumber formControlName="openingCashBalance" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="Not supplied" /></label>
+    <label>Minimum cash reserve <p-inputNumber formControlName="minimumCashReserve" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="Optional" /></label>
+    <div class="filter-actions"><button pButton type="submit" label="Calculate Forecast" icon="pi pi-calculator" [loading]="loading"></button><button pButton type="button" label="Clear" class="p-button-outlined" icon="pi pi-times" (click)="clear()"></button></div>
+  </form>
+
+  <p *ngIf="error" class="error-message"><i class="pi pi-exclamation-circle"></i>{{error}}</p>
+  <section *ngIf="!dashboard && !loading && !error" class="card blank-state"><i class="pi pi-chart-line"></i><h2>Build a liquidity forecast</h2><p>Select the forecast assumptions and choose Calculate Forecast. Assumptions remain in this workspace only and are not saved.</p></section>
+
+  <ng-container *ngIf="dashboard as result">
+    <section *ngIf="summary?.firstCashShortageDate || summary?.additionalFundingRequired" class="funding-warning">
+      <i class="pi pi-exclamation-triangle"></i><div><strong>Projected funding shortage</strong><span>First shortage: {{summary?.firstCashShortageDate ? (summary?.firstCashShortageDate | date:'MMM y') : 'Not available'}} · {{summary?.monthsWithCashShortage || 0}} month(s) below zero · Peak gap {{money(summary?.peakFundingGap)}}</span></div><span *ngIf="summary?.additionalFundingRequired != null">Reserve funding required: <strong>{{money(summary?.additionalFundingRequired)}}</strong></span>
+    </section>
+
+    <section class="kpi-grid" aria-label="Cash flow forecast indicators">
+      <article><span>Opening cash balance</span><strong [class.negative]="(summary?.openingCashBalance || 0) < 0">{{money(summary?.openingCashBalance)}}</strong></article>
+      <article><span>Total expected inflows</span><strong>{{money(summary?.totalExpectedInflows)}}</strong></article>
+      <article><span>Total expected outflows</span><strong class="negative">{{money(summary?.totalExpectedOutflows)}}</strong></article>
+      <article><span>Net cash flow</span><strong [class.negative]="(summary?.netCashFlow || 0) < 0">{{money(summary?.netCashFlow)}}</strong></article>
+      <article><span>Projected closing balance</span><strong [class.negative]="(summary?.projectedClosingCashBalance || 0) < 0">{{money(summary?.projectedClosingCashBalance)}}</strong></article>
+      <article><span>Peak funding gap</span><strong class="negative">{{money(summary?.peakFundingGap)}}</strong></article>
+      <article><span>Additional funding required</span><strong class="negative">{{money(summary?.additionalFundingRequired)}}</strong></article>
+      <article><span>Overdue customer receivables</span><strong>{{money(summary?.totalOverdueReceivables)}}</strong></article>
+    </section>
+    <p *ngIf="!hasBalance" class="assumption-note"><i class="pi pi-info-circle"></i> No opening cash balance was supplied. Balance, funding-gap and reserve metrics are therefore not available; cash-flow totals remain available.</p>
+
+    <section class="chart-grid">
+      <article class="card chart-card"><h2>Monthly cash inflow vs outflow</h2><p>Expected cash movements by month.</p><p-chart type="bar" [data]="inflowChartData" [options]="{ responsive: true, maintainAspectRatio: false }"></p-chart></article>
+      <article class="card chart-card"><h2>Projected cash balance</h2><p>Month-end liquidity; red threshold marks zero.</p><p-chart type="line" [data]="balanceChartData" [options]="{ responsive: true, maintainAspectRatio: false }"></p-chart></article>
+      <article class="card chart-card compact"><h2>Expected inflows by component</h2><p-chart type="doughnut" [data]="inflowCompositionData" [options]="{ responsive: true, maintainAspectRatio: false }"></p-chart></article>
+      <article class="card chart-card compact"><h2>Expected outflows by component</h2><p-chart type="doughnut" [data]="outflowCompositionData" [options]="{ responsive: true, maintainAspectRatio: false }"></p-chart></article>
+    </section>
+
+    <section class="card table-card">
+      <div class="section-heading"><div><h2>Monthly cash flow</h2><p>Click inflow or outflow amounts to inspect their source obligations.</p></div><button *ngIf="canViewTransactions" pButton class="p-button-text" label="View all transactions" icon="pi pi-list" (click)="openTransactions()"></button></div>
+      <p-table [value]="result.months" responsiveLayout="scroll" styleClass="cash-flow-table">
+        <ng-template pTemplate="header"><tr><th>Month</th><th>Opening balance</th><th>Expected inflows</th><th>Expected outflows</th><th>Net cash flow</th><th>Closing balance</th><th>Funding gap</th><th>Reserve shortfall</th><th>Actions</th></tr></ng-template>
+        <ng-template pTemplate="body" let-month><tr [class.shortage-row]="month.hasCashShortage"><td>{{monthLabel(month)}}</td><td [class.negative]="(month.openingCashBalance || 0) < 0">{{money(month.openingCashBalance)}}</td><td><button *ngIf="canViewTransactions" type="button" class="amount-link" (click)="openTransactions(month, 'INFLOW')">{{money(month.expectedInflows)}}</button><span *ngIf="!canViewTransactions">{{money(month.expectedInflows)}}</span></td><td><button *ngIf="canViewTransactions" type="button" class="amount-link negative" (click)="openTransactions(month, 'OUTFLOW')">{{money(month.expectedOutflows)}}</button><span *ngIf="!canViewTransactions" class="negative">{{money(month.expectedOutflows)}}</span></td><td [class.negative]="month.netCashFlow < 0">{{money(month.netCashFlow)}}</td><td [class.negative]="(month.closingCashBalance || 0) < 0">{{money(month.closingCashBalance)}}</td><td class="negative">{{money(month.fundingGap)}}</td><td class="negative">{{money(month.reserveShortfall)}}</td><td><p-tag *ngIf="month.hasCashShortage" value="Cash shortage" severity="danger"></p-tag><p-tag *ngIf="!month.hasCashShortage && month.reserveShortfall" value="Reserve breach" severity="warn"></p-tag></td></tr></ng-template>
+        <ng-template pTemplate="footer"><tr class="total-row"><td>Total / forecast summary</td><td>Not summed</td><td>{{money(summary?.totalExpectedInflows)}}</td><td class="negative">{{money(summary?.totalExpectedOutflows)}}</td><td [class.negative]="(summary?.netCashFlow || 0) < 0">{{money(summary?.netCashFlow)}}</td><td>{{money(summary?.projectedClosingCashBalance)}}</td><td>{{money(summary?.peakFundingGap)}}</td><td>{{summary?.additionalFundingRequired == null ? 'Not Available' : money(summary?.additionalFundingRequired)}}</td><td></td></tr></ng-template>
+      </p-table>
+    </section>
+
+    <section class="card completeness"><div><h2>Forecast completeness</h2><p>Forecast measures month-end liquidity and does not identify intra-month cash shortages.</p></div><p-tag [value]="summary?.dataCompletenessCode || 'NOT_AVAILABLE'" [severity]="severity(summary?.dataCompletenessCode)"></p-tag><div><span>Confirmed</span><strong>{{money((summary?.confirmedInflowAmount || 0) + (summary?.confirmedOutflowAmount || 0))}}</strong></div><div><span>Scheduled</span><strong>{{money((summary?.scheduledInflowAmount || 0) + (summary?.scheduledOutflowAmount || 0))}}</strong></div><div><span>Estimated</span><strong>{{money((summary?.estimatedInflowAmount || 0) + (summary?.estimatedOutflowAmount || 0))}}</strong></div><div><span>Calculated</span><strong>{{(summary?.calculatedDateTime || result.calculatedDateTime) | date:'medium'}}</strong></div></section>
+    <section *ngIf="summary?.calculationWarnings?.length || result.excludedSourceDiagnostics?.length" class="diagnostics"><h2>Calculation warnings and missing financial information</h2><ul><li *ngFor="let warning of summary?.calculationWarnings">{{warning}}</li><li *ngFor="let diagnostic of result.excludedSourceDiagnostics">{{diagnostic}}</li></ul></section>
+  </ng-container>
+</section>
+
+<p-dialog [(visible)]="showTransactions" [modal]="true" [style]="{width: 'min(1180px, 96vw)'}" [draggable]="false" header="Forecast source transactions" (onHide)="transactionResult = undefined">
+  <form class="transaction-filters" [formGroup]="transactionFilters" (ngSubmit)="transactionFirst = 0; loadTransactions()"><p-select [options]="monthOptions" formControlName="selectedMonth" optionLabel="label" optionValue="value" placeholder="Forecast month"/><p-select [options]="directions" formControlName="directionCode" optionLabel="label" optionValue="value" placeholder="Direction"/><p-select [options]="componentOptions" formControlName="componentCode" optionLabel="label" optionValue="value" placeholder="Component"/><p-select [options]="confidenceOptions" formControlName="confidenceCode" optionLabel="label" optionValue="value" placeholder="Confidence"/><label class="overdue"><input type="checkbox" formControlName="overdueOnly"> Overdue only</label><button pButton type="submit" label="Apply" icon="pi pi-filter"></button></form>
+  <p-table [value]="transactionResult?.records || []" [loading]="transactionLoading" [lazy]="true" [paginator]="true" [rows]="transactionRows" [first]="transactionFirst" [totalRecords]="transactionResult?.totalRecords || 0" (onLazyLoad)="loadTransactions($event)" responsiveLayout="scroll">
+    <ng-template pTemplate="header"><tr><th>Expected payment</th><th>Original due</th><th>Component</th><th>Customer / supplier</th><th>Description</th><th>Amount</th><th>Confidence</th><th>Source reference</th><th>Actions</th></tr></ng-template>
+    <ng-template pTemplate="body" let-item><tr><td>{{item.expectedPaymentDate | date:'mediumDate'}}</td><td>{{item.originalDueDate ? (item.originalDueDate | date:'mediumDate') : '—'}}</td><td>{{componentLabel(item.componentCode)}}</td><td>{{party(item)}}</td><td>{{item.description || '—'}}</td><td [class.negative]="item.directionCode === 'OUTFLOW'">{{money(item.amount)}}</td><td><p-tag [value]="item.confidenceCode" [severity]="severity(item.confidenceCode)"></p-tag></td><td>{{item.sourceEntityType}} #{{item.sourceEntityId}}</td><td><button *ngIf="sourceCanBeOpened(item)" pButton class="p-button-text p-button-sm" icon="pi pi-external-link" aria-label="Open source" (click)="openSource(item)"></button></td></tr></ng-template>
+    <ng-template pTemplate="emptymessage"><tr><td colspan="9" class="text-center p-5">No source transactions match these forecast assumptions and filters.</td></tr></ng-template>
+  </p-table>
+</p-dialog>

@@ -17,6 +17,8 @@ import { CustomerProfitabilityDetailComponent } from '@/views/businessIntelligen
 import { CategoryProfitabilityComponent } from '@/views/businessIntelligence/category-profitability.component';
 import { CategoryProfitabilityDetailComponent } from '@/views/businessIntelligence/category-profitability-detail.component';
 import { FinancialReconciliationComponent } from '@/views/businessIntelligence/financial-reconciliation.component';
+import { CashFlowDashboardComponent } from '@/views/businessIntelligence/cash-flow-dashboard.component';
+import { FeatureNotAvailableComponent } from '@/views/businessIntelligence/feature-not-available.component';
 import { PermissionGuard } from '@/shared/security/permission.guard';
 
 interface BusinessPage {
@@ -66,6 +68,28 @@ const pages: BusinessPage[] = [
     { path: 'origination/config/quote-statuses', title: 'Quote Statuses', area: 'Origination', icon: 'pi pi-cog' },
     { path: 'crm/config/opportunity-stages', title: 'Opportunity Stages', area: 'CRM', icon: 'pi pi-cog' },
     { path: 'origination/config/credit-statuses', title: 'Credit Statuses', area: 'Origination', icon: 'pi pi-cog' }
+];
+
+const BUSINESS_INTELLIGENCE_PLACEHOLDER_PAGES = [
+    { path: 'funding-exposure', title: 'Funding Exposure' },
+    { path: 'capital-deployment', title: 'Capital Deployment' },
+    { path: 'liquidity-management', title: 'Liquidity Management' },
+    { path: 'portfolio-overview', title: 'Portfolio Overview' },
+    { path: 'credit-exposure', title: 'Credit Exposure' },
+    { path: 'concentration-risk', title: 'Concentration Risk' },
+    { path: 'residual-value-exposure', title: 'Residual Value Exposure' },
+    { path: 'revenue-analysis', title: 'Revenue Analysis' },
+    { path: 'receivables-ageing', title: 'Receivables Ageing' },
+    { path: 'collection-performance', title: 'Collection Performance' },
+    { path: 'revenue-leakage', title: 'Revenue Leakage' },
+    { path: 'asset-utilisation', title: 'Asset Utilisation' },
+    { path: 'idle-assets', title: 'Idle Assets' },
+    { path: 'lifecycle-costs', title: 'Lifecycle Costs' },
+    { path: 'end-of-lease-forecast', title: 'End-of-Lease Forecast' },
+    { path: 'investment-simulator', title: 'Investment Simulator' },
+    { path: 'business-targets', title: 'Business Targets' },
+    { path: 'budget-vs-actual', title: 'Budget vs Actual' },
+    { path: 'scenario-analysis', title: 'Scenario Analysis' }
 ];
 ///business/crm/config/lead-sources
 
@@ -145,6 +169,18 @@ export const BUSINESS_ROUTES: Routes = [
                 canActivate: [PermissionGuard],
                 data: { title: 'Financial Reconciliation', breadcrumb: 'Financial Reconciliation' }
             },
+            {
+                path: 'business-intelligence/cash-flow',
+                component: CashFlowDashboardComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Cash Flow Forecast', breadcrumb: 'Cash Flow Forecast' }
+            },
+            ...BUSINESS_INTELLIGENCE_PLACEHOLDER_PAGES.map(page => ({
+                path: `business-intelligence/${page.path}`,
+                component: FeatureNotAvailableComponent,
+                canActivate: [PermissionGuard],
+                data: { title: page.title, breadcrumb: page.title, featureName: page.title }
+            })),
             {
                 path: 'crm/config/lead-sources',
                 data: { title: 'Lead Sources', breadcrumb: 'Lead Sources' },
