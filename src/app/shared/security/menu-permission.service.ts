@@ -64,6 +64,7 @@ export class MenuPermissionService {
         { route: '/business/business-intelligence/customers', resource: 'businessintelligence.customerprofitability' },
         { route: '/business/business-intelligence/categories', resource: 'businessintelligence.categoryprofitability' },
         { route: '/business/business-intelligence/reconciliation', resource: 'businessintelligence.reconciliation' },
+        { route: '/business/business-intelligence/cash-flow', resource: 'businessintelligence.cashflow' },
         { route: '/contracts/profitability', resource: 'businessintelligence.contractprofitability' },
         // The portfolio overview is a read-only asset report. It deliberately
         // uses asset view permission; exporting its CSV remains an in-screen action.
