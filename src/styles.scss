@@ -6,6 +6,26 @@
 @use './assets/layout/list-page';
 @use './app/views/crm/quote/quotation-workspace.component';
 
+// Shared compact heading treatment used by the supplier portal's list captions.
+.bi-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.bi-page-header__caption { min-width: 0; }
+.bi-page-header__caption h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+.bi-page-header__caption small { display: block; margin-top: .35rem; color: var(--text-color-secondary); }
+.bi-page-header__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+
+@media (max-width: 760px) {
+    .bi-page-header { align-items: stretch; flex-direction: column; }
+    .bi-page-header__actions { justify-content: flex-start; }
+}
+
 .activation-workbench {
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--primary-color) 24%, var(--surface-border));

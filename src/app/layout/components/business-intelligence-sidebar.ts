@@ -1,0 +1,19 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { PermissionService } from '@/shared/security/permission.service';
+
+@Component({
+    selector: 'app-business-intelligence-sidebar', standalone: true, imports: [CommonModule, RouterModule],
+    template: `<aside class="layout-sidebar bi-sidebar"><div class="bi-sidebar__brand"><a routerLink="/dashboard/mydashboard" class="app-logo"><img src="demo/images/fleetpro-icon.png" alt="LeaseHive" /></a></div><div class="layout-menu-container bi-sidebar__menu"><a class="bi-sidebar__back" routerLink="/dashboard/mydashboard"><i class="pi pi-arrow-left"></i><span>Back to Main Menu</span></a><div class="bi-sidebar__label">Business Intelligence</div><nav><a *ngIf="canDashboard" routerLink="/business/business-intelligence/dashboard" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-chart-pie"></i><span>Executive Dashboard</span></a><a *ngIf="canAssets" routerLink="/business/business-intelligence/assets" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-chart-line"></i><span>Asset Profitability</span></a><a *ngIf="canContracts" routerLink="/business/business-intelligence/contracts" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-file-chart-line"></i><span>Contract Profitability</span></a><a *ngIf="canCustomers" routerLink="/business/business-intelligence/customers" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-users"></i><span>Customer Profitability</span></a><a *ngIf="canCategories" routerLink="/business/business-intelligence/categories" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-tags"></i><span>Category Performance</span></a><a *ngIf="canReconciliation" routerLink="/business/business-intelligence/reconciliation" routerLinkActive="active" class="bi-sidebar__item"><i class="pi pi-check-square"></i><span>Financial Reconciliation</span></a></nav></div></aside>`,
+    styles: [`.bi-sidebar{display:flex;flex-direction:column}.bi-sidebar__brand{padding:.85rem 1rem .65rem;border-bottom:1px solid var(--surface-border)}.bi-sidebar__brand img{width:7.25rem;height:2.25rem;object-fit:contain}.bi-sidebar__menu{padding:.75rem;overflow-y:auto}.bi-sidebar__back,.bi-sidebar__item{display:flex;align-items:center;gap:.7rem;border-radius:.5rem;color:var(--text-color);text-decoration:none;font-size:.86rem}.bi-sidebar__back{padding:.72rem;margin-bottom:1rem;background:var(--surface-100);font-weight:600}.bi-sidebar__item{padding:.64rem .72rem;margin:.1rem 0}.bi-sidebar__item:hover,.bi-sidebar__item.active{background:color-mix(in srgb,var(--primary-color) 12%,transparent);color:var(--primary-color)}.bi-sidebar__item i{width:1rem;text-align:center}.bi-sidebar__label{color:var(--text-color-secondary);font-size:.69rem;font-weight:700;letter-spacing:.08em;padding:0 .72rem .45rem;text-transform:uppercase}`]
+})
+export class BusinessIntelligenceSidebar {
+    constructor(private readonly permissions: PermissionService) {}
+    get canDashboard(): boolean { return this.permissions.hasPermission('businessintelligence.dashboard.view'); }
+    get canAssets(): boolean { return this.permissions.hasPermission('businessintelligence.assetprofitability.view'); }
+    get canContracts(): boolean { return this.permissions.hasPermission('businessintelligence.contractprofitability.view'); }
+    get canCustomers(): boolean { return this.permissions.hasPermission('businessintelligence.customerprofitability.view'); }
+    get canCategories(): boolean { return this.permissions.hasPermission('businessintelligence.categoryprofitability.view'); }
+    get canReconciliation(): boolean { return this.permissions.hasPermission('businessintelligence.reconciliation.view'); }
+}

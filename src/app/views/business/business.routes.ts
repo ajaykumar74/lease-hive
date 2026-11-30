@@ -7,6 +7,17 @@ import { ASSET_ROUTES } from './assets.routes';
 import { PARTY_ROUTES } from './parties.routes';
 import { ORGANISATION_ROUTES } from './organisations.routes';
 import { PROCUREMENT_ROUTES } from './procurement.route';
+import { AssetProfitabilityListComponent } from '@/views/businessIntelligence/profitability/asset-profitability-list.component';
+import { AssetProfitabilityComponent } from '@/views/businessIntelligence/profitability/asset-profitability.component';
+import { ContractProfitabilityComponent } from '@/views/businessIntelligence/profitability/contract-profitability.component';
+import { ContractProfitabilityListComponent } from '@/views/businessIntelligence/profitability/contract-profitability-list.component';
+import { ExecutiveDashboardComponent } from '@/views/businessIntelligence/executive-dashboard.component';
+import { CustomerProfitabilityComponent } from '@/views/businessIntelligence/customer-profitability.component';
+import { CustomerProfitabilityDetailComponent } from '@/views/businessIntelligence/customer-profitability-detail.component';
+import { CategoryProfitabilityComponent } from '@/views/businessIntelligence/category-profitability.component';
+import { CategoryProfitabilityDetailComponent } from '@/views/businessIntelligence/category-profitability-detail.component';
+import { FinancialReconciliationComponent } from '@/views/businessIntelligence/financial-reconciliation.component';
+import { PermissionGuard } from '@/shared/security/permission.guard';
 
 interface BusinessPage {
     path: string;
@@ -73,6 +84,66 @@ export const BUSINESS_ROUTES: Routes = [
                 path: 'crm/dashboard',
                 component: CrmDashboardComponent,
                 data: { title: 'CRM Dashboard', breadcrumb: 'CRM Dashboard' }
+            },
+            {
+                path: 'business-intelligence/dashboard',
+                component: ExecutiveDashboardComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Executive Dashboard', breadcrumb: 'Executive Dashboard' }
+            },
+            {
+                path: 'business-intelligence/assets',
+                component: AssetProfitabilityListComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Asset Profitability', breadcrumb: 'Asset Profitability' }
+            },
+            {
+                path: 'business-intelligence/assets/:id',
+                component: AssetProfitabilityComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Asset Profitability', breadcrumb: 'Asset Profitability' }
+            },
+            {
+                path: 'business-intelligence/contracts',
+                component: ContractProfitabilityListComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Contract Profitability', breadcrumb: 'Contract Profitability' }
+            },
+            {
+                path: 'business-intelligence/contracts/:id',
+                component: ContractProfitabilityComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Contract Profitability', breadcrumb: 'Contract Profitability' }
+            },
+            {
+                path: 'business-intelligence/customers',
+                component: CustomerProfitabilityComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Customer Profitability', breadcrumb: 'Customer Profitability' }
+            },
+            {
+                path: 'business-intelligence/customers/:id',
+                component: CustomerProfitabilityDetailComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Customer Profitability', breadcrumb: 'Customer Profitability' }
+            },
+            {
+                path: 'business-intelligence/categories',
+                component: CategoryProfitabilityComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Category Performance', breadcrumb: 'Category Performance' }
+            },
+            {
+                path: 'business-intelligence/categories/:id',
+                component: CategoryProfitabilityDetailComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Category Performance', breadcrumb: 'Category Performance' }
+            },
+            {
+                path: 'business-intelligence/reconciliation',
+                component: FinancialReconciliationComponent,
+                canActivate: [PermissionGuard],
+                data: { title: 'Financial Reconciliation', breadcrumb: 'Financial Reconciliation' }
             },
             {
                 path: 'crm/config/lead-sources',

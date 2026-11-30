@@ -11,6 +11,7 @@ import { AssetProfileOverviewComponent } from './asset-profile-overview.componen
 import { AssetProfileRecordsComponent } from './asset-profile-records.component';
 import { AssetProfileDocumentsComponent } from './asset-profile-documents.component';
 import { AssetProfileSpecialisedDetailsComponent } from './asset-profile-specialised-details.component';
+import { AssetProfitabilityComponent } from '@/views/businessIntelligence/profitability/asset-profitability.component';
 
 const routes: Routes = [
   {
@@ -68,6 +69,7 @@ const routes: Routes = [
           { path: 'locations', component: AssetProfileRecordsComponent, data: { section: 'locations', title: 'Location & Movements' } },
           { path: 'documents', component: AssetProfileDocumentsComponent, data: { title: 'Documents' } },
           { path: 'funding', component: AssetProfileRecordsComponent, data: { section: 'funding', title: 'Funding & Depreciation' } },
+          { path: 'profitability', component: AssetProfitabilityComponent, data: { title: 'Profitability' } },
           { path: 'usage', component: AssetProfileRecordsComponent, data: { section: 'usage', title: 'Usage & Telemetry' } },
           { path: 'relationships', component: AssetProfileRecordsComponent, data: { section: 'relationships', title: 'Relationships' } },
           { path: 'activity', component: AssetProfileRecordsComponent, data: { section: 'activity', title: 'Activity History' } }
