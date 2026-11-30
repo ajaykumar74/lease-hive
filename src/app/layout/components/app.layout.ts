@@ -11,6 +11,7 @@ import { AssetProfileSidebar } from './asset-profile-sidebar';
 import { PartyProfileSidebar } from './party-profile-sidebar';
 import { SettingsWorkspaceSidebar } from './settings-workspace-sidebar';
 import { isSettingsWorkspaceRoute } from './settings-workspace.config';
+import { BusinessIntelligenceSidebar } from './business-intelligence-sidebar';
 
 @Component({
     selector: 'app-layout',
@@ -25,12 +26,14 @@ import { isSettingsWorkspaceRoute } from './settings-workspace.config';
         AssetProfileSidebar,
         PartyProfileSidebar,
         SettingsWorkspaceSidebar,
+        BusinessIntelligenceSidebar,
     ],
     template: `<div class="layout-container" [ngClass]="containerClass">
-        <div *ngIf="!isAssetProfile && !isPartyProfile && !isSettingsWorkspace" app-sidebar></div>
+        <div *ngIf="!isAssetProfile && !isPartyProfile && !isSettingsWorkspace && !isBusinessIntelligence" app-sidebar></div>
         <app-asset-profile-sidebar *ngIf="isAssetProfile"></app-asset-profile-sidebar>
         <app-party-profile-sidebar *ngIf="isPartyProfile"></app-party-profile-sidebar>
         <app-settings-workspace-sidebar *ngIf="isSettingsWorkspace"></app-settings-workspace-sidebar>
+        <app-business-intelligence-sidebar *ngIf="isBusinessIntelligence"></app-business-intelligence-sidebar>
         <div class="layout-content-wrapper">
             <div app-topbar></div>
             <div class="layout-content">
@@ -164,6 +167,7 @@ export class AppLayout {
             'asset-profile-layout': this.isAssetProfile,
             'party-profile-layout': this.isPartyProfile,
             'settings-workspace-layout': this.isSettingsWorkspace,
+            'business-intelligence-layout': this.isBusinessIntelligence,
         };
     }
 
@@ -177,6 +181,10 @@ export class AppLayout {
 
     get isSettingsWorkspace(): boolean {
         return isSettingsWorkspaceRoute(this.router.url);
+    }
+
+    get isBusinessIntelligence(): boolean {
+        return /^\/business\/business-intelligence(?:\/|$)/.test(this.router.url);
     }
 
     ngOnDestroy() {

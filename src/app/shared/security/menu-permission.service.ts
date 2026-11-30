@@ -58,6 +58,13 @@ export class MenuPermissionService {
     ];
 
     private readonly resourceRoutes: ResourceRoute[] = [
+        { route: '/business/business-intelligence/dashboard', resource: 'businessintelligence.dashboard' },
+        { route: '/business/business-intelligence/assets', resource: 'businessintelligence.assetprofitability' },
+        { route: '/business/business-intelligence/contracts', resource: 'businessintelligence.contractprofitability' },
+        { route: '/business/business-intelligence/customers', resource: 'businessintelligence.customerprofitability' },
+        { route: '/business/business-intelligence/categories', resource: 'businessintelligence.categoryprofitability' },
+        { route: '/business/business-intelligence/reconciliation', resource: 'businessintelligence.reconciliation' },
+        { route: '/contracts/profitability', resource: 'businessintelligence.contractprofitability' },
         // The portfolio overview is a read-only asset report. It deliberately
         // uses asset view permission; exporting its CSV remains an in-screen action.
         { route: '/reports/assets/overview', resource: 'asset.asset' },

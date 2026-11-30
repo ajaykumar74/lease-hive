@@ -9,6 +9,7 @@ import { PermissionService } from '@/shared/security/permission.service';
 import { buildCustomerPortalMenu } from '@/views/customerPortal/customer-portal.menu';
 import { buildSupplierPortalMenu } from '@/views/supplierPortal/supplier-portal.menu';
 import { SETTINGS_WORKSPACE_ROUTES } from './settings-workspace.config';
+import { environment } from '../../../environments/environment';
 
 @Component({
     selector: 'app-menu',
@@ -44,6 +45,7 @@ export class AppMenu implements OnInit, OnDestroy {
                     icon: 'pi pi-shield',
                     items: [
                         { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/dashboard/platform-admin'], alwaysVisible: true },
+                        { label: 'Background Jobs', icon: 'pi pi-fw pi-server', command: () => this.openHangfireDashboard(), tooltip: 'Monitor Hangfire processing', alwaysVisible: true },
                         { label: 'Platform Settings', icon: 'pi pi-fw pi-sliders-h', routerLink: ['/dashboard/platform-settings'], tooltip: 'Manage setting definitions and defaults available to tenants', alwaysVisible: true },
                         { label: 'Tenants', icon: 'pi pi-fw pi-building', routerLink: ['/dashboard/tenants'], alwaysVisible: true },
                         { label: 'Subscription Plans', icon: 'pi pi-fw pi-tags', routerLink: ['/dashboard/subscriptionPlans'], alwaysVisible: true },
@@ -2568,6 +2570,12 @@ export class AppMenu implements OnInit, OnDestroy {
             ]
         }
     ]
+},
+{
+    label: 'Business Intelligence',
+    icon: 'pi pi-chart-pie',
+    routerLink: ['/business/business-intelligence/dashboard'],
+    requiredPermission: 'businessintelligence.dashboard.view'
 }
 
 
@@ -2716,6 +2724,13 @@ export class AppMenu implements OnInit, OnDestroy {
                 tooltip: 'Configure LeaseHive'
             }
         ];
+    }
+
+    private openHangfireDashboard(): void {
+        const token = localStorage.getItem('jwt');
+        if (token) {
+            window.open(`${environment.vlootApiUrl}/hangfire?access_token=${encodeURIComponent(token)}`, '_blank', 'noopener');
+        }
     }
 
     private normalizeMenuRoute(routerLink: string | string[] | undefined): string {

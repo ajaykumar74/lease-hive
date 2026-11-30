@@ -3,6 +3,7 @@ import { AppLayout } from '@/layout/components/app.layout';
 import { AuthGuard } from '@/shared/auth-guard.service';
 import { BusinessFeatureComponent } from './business-feature.component';
 import { LeaseContractDashboardComponent } from './lease-contract-dashboard.component';
+import { ContractProfitabilityComponent } from '@/views/businessIntelligence/profitability/contract-profitability.component';
 
 interface LeaseContractPage {
     path: string;
@@ -85,6 +86,11 @@ const placeholderPages: LeaseContractPage[] = [
 ];
 
 const moduleRoutes: Routes = [
+    {
+        path: 'profitability/:id',
+        component: ContractProfitabilityComponent,
+        data: { title: 'Contract Profitability', breadcrumb: 'Contract Profitability' }
+    },
     {
         path: 'config/delivery-checklists',
         data: { title: 'Delivery Checklist Templates', breadcrumb: 'Delivery Checklist Templates' },

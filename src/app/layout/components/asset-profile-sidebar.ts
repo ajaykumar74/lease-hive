@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
+import { PermissionService } from '@/shared/security/permission.service';
 
 interface AssetProfileMenuItem {
     label: string;
@@ -26,7 +27,7 @@ interface AssetProfileMenuItem {
                 </a>
                 <div class="asset-profile-sidebar__label">Asset workspace</div>
                 <nav>
-                    <a *ngFor="let item of items"
+                    <a *ngFor="let item of visibleItems"
                         [routerLink]="profileLink(item.path)"
                         routerLinkActive="active"
                         class="asset-profile-sidebar__item">
@@ -65,12 +66,17 @@ export class AssetProfileSidebar implements OnInit, OnDestroy {
         { label: 'Location & Movements', path: 'locations', icon: 'pi pi-map-marker' },
         { label: 'Documents', path: 'documents', icon: 'pi pi-folder-open' },
         { label: 'Funding & Depreciation', path: 'funding', icon: 'pi pi-chart-line' },
+        { label: 'Profitability', path: 'profitability', icon: 'pi pi-chart-line' },
         { label: 'Usage & Telemetry', path: 'usage', icon: 'pi pi-chart-bar' },
         { label: 'Relationships', path: 'relationships', icon: 'pi pi-share-alt' },
         { label: 'Activity History', path: 'activity', icon: 'pi pi-history' }
     ];
 
-    constructor(private readonly router: Router) {}
+    constructor(private readonly router: Router, private readonly permissions: PermissionService) {}
+
+    get visibleItems(): AssetProfileMenuItem[] {
+        return this.items.filter(item => item.path !== 'profitability' || this.permissions.hasPermission('businessintelligence.assetprofitability.view'));
+    }
 
     ngOnInit(): void {
         this.readAssetId();
