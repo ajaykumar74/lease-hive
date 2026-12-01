@@ -1,0 +1,29 @@
+<main class="verification-shell">
+    <section class="verification-card" aria-live="polite">
+        <header class="brand"><img src="assets/images/fleethive.png" alt="LeaseHive" onerror="this.style.display='none'" /><span>LeaseHive</span></header>
+        <ng-container *ngIf="!loading; else loadingTemplate">
+            <div class="status" [ngClass]="statusClass"><strong>{{ statusText }}</strong><span *ngIf="verification.AuthenticationStatus === 'VALID'">The issuer records this document as active.</span></div>
+            <div *ngIf="verification.IsDemo" class="demo-notice"><strong>Demonstration document</strong><br />This signature is not a trusted production identity.</div>
+            <ng-container *ngIf="verification.AuthenticationStatus !== 'NOT_FOUND'; else notFoundTemplate">
+                <h1>Document verification</h1>
+                <p class="issuer">Issued by {{ verification.IssuingOrganisationName }}</p>
+                <dl>
+                    <div><dt>Document</dt><dd>{{ verification.DocumentType }} · {{ verification.DocumentNumber }}</dd></div>
+                    <div><dt>Version</dt><dd>{{ verification.DocumentVersion }}</dd></div>
+                    <div><dt>Issued</dt><dd>{{ verification.IssuedDateTime | date:'medium' }}</dd></div>
+                    <div><dt>Digital signature</dt><dd>{{ verification.IsDigitallySigned ? 'Applied' : 'Not applied' }}</dd></div>
+                    <div *ngIf="verification.IsDigitallySigned"><dt>Signed</dt><dd>{{ verification.SignedDateTime | date:'medium' }}</dd></div>
+                    <div *ngIf="verification.CertificateSubject"><dt>Certificate</dt><dd>{{ verification.CertificateSubject }}</dd></div>
+                    <div *ngIf="verification.CertificateTrustStatus"><dt>Certificate trust</dt><dd>{{ verification.CertificateTrustStatus }}</dd></div>
+                </dl>
+                <section class="integrity"><h2>Verify this PDF file</h2><p>Choose a PDF to compare its SHA-256 hash locally. The PDF is never uploaded.</p><input type="file" accept="application/pdf,.pdf" (change)="verifyFile($event)" aria-label="Choose a PDF to verify" />
+                    <p *ngIf="hashResult" class="hash-result" [class.match]="hashResult.Result === 'MATCH'" [class.mismatch]="hashResult.Result === 'MISMATCH'">{{ hashResult.Result === 'MATCH' ? 'The selected file exactly matches the issued PDF.' : hashResult.Result === 'MISMATCH' ? 'The selected file differs from the issued PDF.' : 'A file comparison is not available for this document.' }}</p>
+                    <p *ngIf="hashError" class="hash-result mismatch">{{ hashError }}</p>
+                </section>
+                <p class="disclaimer">A QR lookup confirms the issuer’s recorded status. File matching confirms byte-for-byte equality, but neither result alone proves the origin of a printed copy.</p>
+            </ng-container>
+            <ng-template #notFoundTemplate><h1>Invalid document reference</h1><p class="disclaimer">This verification reference is unavailable. Check the QR code and try again.</p></ng-template>
+        </ng-container>
+        <ng-template #loadingTemplate><p>Checking the document reference…</p></ng-template>
+    </section>
+</main>

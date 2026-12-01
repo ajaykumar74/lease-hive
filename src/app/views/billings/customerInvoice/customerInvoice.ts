@@ -8,6 +8,7 @@ InvoiceStatusId :number;
 InvoiceStatusCode?: string;
 InvoiceStatusName?: string;
 IsIssued?: boolean;
+IsTestBillingRun?: boolean;
 BillingOrganisationId :number;
 CustomerPartyId :number;
 LeaseContractId :number;

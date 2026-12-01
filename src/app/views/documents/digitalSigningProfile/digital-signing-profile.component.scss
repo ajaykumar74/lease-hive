@@ -1,0 +1,227 @@
+:host {
+    display: block;
+}
+
+.signing-profile-editor {
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.06);
+}
+.signing-profile-editor__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--surface-border);
+    background: var(--surface-card);
+}
+.signing-profile-editor__actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+.signing-profile-editor__body {
+    padding: 1.25rem 1.5rem;
+    background: var(--surface-ground);
+}
+
+.profile-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.profile-alert > i {
+    margin-top: 0.1rem;
+    font-size: 1rem;
+}
+.profile-alert--info {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1e3a5f;
+}
+.profile-alert--info > i {
+    color: #2563eb;
+}
+.profile-alert--success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+}
+.profile-alert--success > i {
+    color: #16a34a;
+}
+.profile-alert--warning {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #854d0e;
+}
+.profile-alert--warning > i {
+    color: #ca8a04;
+}
+.profile-alert--danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+.profile-alert--danger > i {
+    color: #dc2626;
+}
+
+.signing-profile-form {
+    display: grid;
+    gap: 1rem;
+}
+.profile-section-card {
+    padding: 1.25rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 0.75rem;
+    background: var(--surface-card);
+    box-shadow: 0 0.15rem 0.55rem rgba(15, 23, 42, 0.035);
+}
+.profile-section-card__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+.profile-section-card__heading h2 {
+    color: var(--text-color);
+    font-size: 1.125rem;
+}
+.profile-section-card__icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: 0.625rem;
+    background: color-mix(in srgb, var(--primary-color) 11%, var(--surface-card));
+    color: var(--primary-color);
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.profile-form-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.45rem;
+}
+.profile-form-field > label {
+    color: var(--text-color);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.profile-form-field > label > span {
+    color: var(--red-500);
+}
+.profile-form-field > label > .profile-form-field__optional {
+    color: var(--text-color-secondary);
+    font-weight: 400;
+}
+.profile-form-field :is(input, textarea, p-dropdown) {
+    width: 100%;
+}
+.profile-form-field--wide {
+    grid-column: 1 / -1;
+}
+.profile-form-field--span-2 {
+    grid-column: span 2;
+}
+.profile-check-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-top: 0.25rem;
+}
+.profile-check-list > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.profile-check-list label {
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.profile-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.profile-detail-grid > div {
+    min-width: 0;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 0.625rem;
+    background: var(--surface-50);
+}
+.profile-detail-grid span,
+.profile-detail-grid strong {
+    display: block;
+}
+.profile-detail-grid span {
+    color: var(--text-color-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.profile-detail-grid strong {
+    margin-top: 0.3rem;
+    color: var(--text-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+@media (max-width: 991px) {
+    .profile-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .profile-form-field--wide {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .signing-profile-editor__header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 1rem;
+    }
+    .signing-profile-editor__actions {
+        justify-content: flex-start;
+        width: 100%;
+    }
+    .signing-profile-editor__body {
+        padding: 1rem;
+    }
+    .profile-section-card {
+        padding: 1rem;
+    }
+    .profile-form-grid,
+    .profile-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .profile-form-field--span-2 {
+        grid-column: auto;
+    }
+    .signing-profile-editor__actions :is(button, .p-button) {
+        flex: 1 1 auto;
+    }
+}

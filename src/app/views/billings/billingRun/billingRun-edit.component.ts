@@ -73,6 +73,10 @@ validationstatusOptions: ISelectItem[] = [];
     return this.billingRunStatusCode === 'APPROVED';
   }
 
+  get isTestRun(): boolean {
+    return String(this.billingRun?.RunType || '').trim().toUpperCase() === 'TEST';
+  }
+
   get hasGeneratedInvoices(): boolean {
     return Number(this.billingRun?.InvoiceCount || 0) > 0
       || (this.billingRun?.BillingRunItems || []).some(item => Number(item.CustomerInvoiceId || 0) > 0);
@@ -359,12 +363,15 @@ RecordStatus: obj.RecordStatus || '',
       message: 'Generate draft invoices for every valid, uninvoiced item in this approved billing run?',
       acceptLabel: 'Generate invoices',
       rejectLabel: 'Cancel',
-      accept: () => this.generateDraftInvoices()
+      accept: () => {
+        this.confirmationService.close();
+        this.generateDraftInvoices();
+      }
     });
   }
 
   confirmIssueAllInvoices(): void {
-    if (!this.hasGeneratedInvoices || this.draftInvoiceCount <= 0 || !this.permission?.CanUpdate || this.isWorkflowActionInProgress) return;
+    if (this.isTestRun || !this.hasGeneratedInvoices || this.draftInvoiceCount <= 0 || !this.permission?.CanUpdate || this.isWorkflowActionInProgress) return;
     const count = this.draftInvoiceCount;
     this.confirmationService.confirm({
       key: 'billing-run-edit-execution',
@@ -373,12 +380,15 @@ RecordStatus: obj.RecordStatus || '',
       message: `Issue ${count} eligible draft customer invoice${count === 1 ? '' : 's'}? Each invoice will be validated and processed independently.`,
       acceptLabel: 'Issue invoices',
       rejectLabel: 'Cancel',
-      accept: () => this.issueAllInvoices()
+      accept: () => {
+        this.confirmationService.close();
+        this.issueAllInvoices();
+      }
     });
   }
 
   private issueAllInvoices(): void {
-    if (!this.hasGeneratedInvoices || this.draftInvoiceCount <= 0 || !this.permission?.CanUpdate || this.isIssuingInvoices) return;
+    if (this.isTestRun || !this.hasGeneratedInvoices || this.draftInvoiceCount <= 0 || !this.permission?.CanUpdate || this.isIssuingInvoices) return;
 
     this.isIssuingInvoices = true;
     this.invoiceIssueResult = null;

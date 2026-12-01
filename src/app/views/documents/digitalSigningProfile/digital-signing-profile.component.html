@@ -1,0 +1,202 @@
+<section class="container" aria-labelledby="profiles-title">
+    <div *ngIf="!editorOpen" class="card">
+        <div class="flex flex-wrap justify-content-between gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-2">Documents</p>
+                <h1 id="profiles-title" class="text-3xl m-0">Digital Signing Profiles</h1>
+            </div>
+            <button pButton label="Create profile" icon="pi pi-plus" (click)="create()" [disabled]="!canCreate"></button>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3">
+            <input pInputText [(ngModel)]="search" placeholder="Search profiles" /><p-dropdown [(ngModel)]="status" [options]="['Active', 'Inactive']" [showClear]="true" placeholder="Status"></p-dropdown
+            ><p-dropdown
+                [(ngModel)]="expiry"
+                [options]="[
+                    { label: 'Expired', value: 'expired' },
+                    { label: 'Expiring soon', value: 'soon' }
+                ]"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                placeholder="Certificate expiry"
+            ></p-dropdown
+            ><button pButton class="p-button-text" label="Clear" (click)="clear()"></button><button pButton class="p-button-secondary" label="Reload" (click)="load()"></button>
+        </div>
+        <p *ngIf="error" class="text-red-600">{{ error }}</p>
+        <p-table [value]="filtered" [loading]="loading" responsiveLayout="scroll"
+            ><ng-template pTemplate="header"
+                ><tr>
+                    <th>Profile</th>
+                    <th>Organisation</th>
+                    <th>Certificate subject</th>
+                    <th>Valid until</th>
+                    <th>Default</th>
+                    <th>Demo</th>
+                    <th>Certificate status</th>
+                    <th>Status</th>
+                </tr></ng-template
+            ><ng-template pTemplate="body" let-profile
+                ><tr class="cursor-pointer" (click)="open(profile)">
+                    <td>
+                        <a (click)="$event.preventDefault()">{{ profile.ProfileCode }}</a
+                        ><small class="block">{{ profile.ProfileName }}</small>
+                    </td>
+                    <td>#{{ profile.OrganisationId }}</td>
+                    <td>{{ profile.CertificateSubject }}</td>
+                    <td>{{ profile.CertificateValidTo | date: 'dd MMM y' }}</td>
+                    <td>{{ profile.IsDefault ? 'Yes' : 'No' }}</td>
+                    <td>{{ profile.IsDemo ? 'Yes' : 'No' }}</td>
+                    <td>{{ certificateStatus(profile) }}</td>
+                    <td>{{ profile.RecordStatus }}</td>
+                </tr></ng-template
+            ><ng-template pTemplate="emptymessage"
+                ><tr>
+                    <td colspan="8">No signing profiles match the selected filters.</td>
+                </tr></ng-template
+            ></p-table
+        >
+    </div>
+    <div *ngIf="editorOpen" class="card signing-profile-editor">
+        <header class="signing-profile-editor__header">
+            <div>
+                <p class="section-kicker mb-2">Documents / Signing</p>
+                <h1 id="profiles-title" class="text-2xl md:text-3xl m-0">{{ selected ? 'Edit digital signing profile' : 'Create digital signing profile' }}</h1>
+                <p class="text-600 mb-0 mt-2">Configure the certificate reference used to sign documents for an organisation.</p>
+            </div>
+            <div class="signing-profile-editor__actions">
+                <button pButton type="button" class="p-button-text p-button-sm" label="Back to list" icon="pi pi-arrow-left" (click)="back()" [disabled]="busy"></button>
+                <span class="hidden md:block border-left-1 surface-border h-2rem mx-1"></span>
+                <button pButton type="button" label="Save profile" icon="pi pi-save" (click)="save()" [loading]="busy" [disabled]="busy || (selected ? !canEdit : !canCreate)"></button>
+                <button *ngIf="selected" pButton type="button" class="p-button-secondary" label="Validate certificate" icon="pi pi-check" (click)="validate()" [disabled]="busy"></button>
+                <button *ngIf="selected" pButton type="button" class="p-button-outlined" label="Generate test PDF" icon="pi pi-file-pdf" (click)="testSign()" [disabled]="busy"></button>
+            </div>
+        </header>
+
+        <div class="signing-profile-editor__body">
+            <div *ngIf="form.controls['IsDemo'].value" class="profile-alert profile-alert--info" role="status">
+                <i class="pi pi-info-circle"></i><span><strong>Demonstration profile.</strong> Do not use this profile for production documents.</span>
+            </div>
+            <div *ngIf="error" class="profile-alert profile-alert--danger" role="alert">
+                <i class="pi pi-exclamation-circle"></i><span>{{ error }}</span>
+            </div>
+            <div *ngIf="message" class="profile-alert profile-alert--success" role="status">
+                <i class="pi pi-check-circle"></i><span>{{ message }}</span>
+            </div>
+
+            <form [formGroup]="form" class="p-fluid signing-profile-form" (ngSubmit)="save()">
+                <section class="profile-section-card">
+                    <div class="profile-section-card__heading">
+                        <span class="profile-section-card__icon"><i class="pi pi-file-edit"></i></span>
+                        <div>
+                            <h2 class="text-xl m-0">General details</h2>
+                            <p class="text-600 text-sm m-0 mt-1">Identify the profile and the organisation that owns it.</p>
+                        </div>
+                    </div>
+                    <div class="profile-form-grid">
+                        <div class="profile-form-field profile-form-field--wide">
+                            <label for="OrganisationId">Organisation <span>*</span></label>
+                            <p-dropdown
+                                inputId="OrganisationId"
+                                [options]="organisationOptions"
+                                optionLabel="Text"
+                                optionValue="Value"
+                                formControlName="OrganisationId"
+                                placeholder="Select an organisation"
+                                [filter]="true"
+                                filterBy="Text"
+                                [showClear]="true"
+                                class="w-full"
+                                [class.ng-invalid]="isInvalid('OrganisationId')"
+                                [class.ng-dirty]="isInvalid('OrganisationId')"
+                            ></p-dropdown>
+                            <small *ngIf="isInvalid('OrganisationId')" class="text-red-500 block mt-1">Select an organisation.</small>
+                        </div>
+                        <div class="profile-form-field">
+                            <label for="ProfileCode">Profile code <span>*</span></label>
+                            <input pInputText id="ProfileCode" formControlName="ProfileCode" placeholder="e.g. PRIMARY_PDF" [class.ng-invalid]="isInvalid('ProfileCode')" [class.ng-dirty]="isInvalid('ProfileCode')" />
+                            <small *ngIf="isInvalid('ProfileCode')" class="text-red-500 block mt-1">Enter a profile code of up to 20 characters.</small>
+                        </div>
+                        <div class="profile-form-field">
+                            <label for="ProfileName">Profile name <span>*</span></label>
+                            <input pInputText id="ProfileName" formControlName="ProfileName" placeholder="e.g. Primary document certificate" [class.ng-invalid]="isInvalid('ProfileName')" [class.ng-dirty]="isInvalid('ProfileName')" />
+                            <small *ngIf="isInvalid('ProfileName')" class="text-red-500 block mt-1">Enter a profile name of up to 100 characters.</small>
+                        </div>
+                        <div class="profile-form-field profile-form-field--span-2">
+                            <label for="Description">Description <span class="profile-form-field__optional">(optional)</span></label>
+                            <textarea pTextarea id="Description" formControlName="Description" rows="3" [autoResize]="true" placeholder="Explain when this signing profile should be used."></textarea>
+                        </div>
+                        <div class="profile-form-field">
+                            <label for="ProviderCode">Provider</label>
+                            <input pInputText id="ProviderCode" formControlName="ProviderCode" readonly class="surface-100" />
+                            <small class="text-500 block mt-1">The available signing provider is managed by the application.</small>
+                        </div>
+                        <div *ngIf="selected" class="profile-form-field">
+                            <label for="RecordStatus">Status</label>
+                            <p-dropdown inputId="RecordStatus" [options]="['Active', 'Inactive']" formControlName="RecordStatus" class="w-full"></p-dropdown>
+                        </div>
+                        <div class="profile-check-list profile-form-field--wide">
+                            <div class="flex align-items-center gap-2"><p-checkbox inputId="IsDefault" binary="true" formControlName="IsDefault"></p-checkbox><label for="IsDefault" class="cursor-pointer">Use as the organisation default</label></div>
+                            <div class="flex align-items-center gap-2"><p-checkbox inputId="IsDemo" binary="true" formControlName="IsDemo"></p-checkbox><label for="IsDemo" class="cursor-pointer">Demonstration profile</label></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="profile-section-card">
+                    <div class="profile-section-card__heading">
+                        <span class="profile-section-card__icon"><i class="pi pi-shield"></i></span>
+                        <div>
+                            <h2 class="text-xl m-0">Certificate configuration</h2>
+                            <p class="text-600 text-sm m-0 mt-1">Only an approved, secure credential reference is stored—never certificate files or passwords.</p>
+                        </div>
+                    </div>
+                    <div class="profile-form-grid">
+                        <div class="profile-form-field profile-form-field--span-2">
+                            <label for="CredentialReference">Secure credential reference <span>*</span></label
+                            ><input
+                                pInputText
+                                id="CredentialReference"
+                                formControlName="CredentialReference"
+                                autocomplete="off"
+                                placeholder="Enter the secure credential reference"
+                                [class.ng-invalid]="isInvalid('CredentialReference')"
+                                [class.ng-dirty]="isInvalid('CredentialReference')"
+                            /><small *ngIf="isInvalid('CredentialReference')" class="text-red-500 block mt-1">Enter a credential reference of up to 250 characters.</small>
+                        </div>
+                        <div class="profile-alert profile-alert--warning profile-form-field--wide mb-0">
+                            <i class="pi pi-lock"></i><span>Store a secret-store key or approved credential alias only. Certificate files and passwords are never saved here.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section *ngIf="selected" class="profile-section-card">
+                    <div class="profile-section-card__heading">
+                        <span class="profile-section-card__icon"><i class="pi pi-id-card"></i></span>
+                        <div>
+                            <h2 class="text-xl m-0">Certificate information</h2>
+                            <p class="text-600 text-sm m-0 mt-1">Details read from the currently configured certificate.</p>
+                        </div>
+                    </div>
+                    <div class="profile-detail-grid">
+                        <div>
+                            <span>Subject</span><strong>{{ selected.CertificateSubject || 'Not available' }}</strong>
+                        </div>
+                        <div>
+                            <span>Issuer</span><strong>{{ selected.CertificateIssuer || 'Not available' }}</strong>
+                        </div>
+                        <div>
+                            <span>Validity</span><strong>{{ selected.CertificateValidFrom | date: 'dd MMM y' }} – {{ selected.CertificateValidTo | date: 'dd MMM y' }}</strong>
+                        </div>
+                        <div>
+                            <span>Thumbprint</span><strong class="font-mono text-xs word-break-all">{{ selected.CertificateThumbprint || 'Not available' }}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <div *ngIf="validation && !validation.IsValid" class="profile-alert profile-alert--danger" role="alert">
+                    <i class="pi pi-times-circle"></i><span>{{ validation.Errors.join(' ') }}</span>
+                </div>
+                <p *ngIf="!selected" class="text-500 text-sm mt-0 mb-0"><i class="pi pi-check-circle mr-2 text-green-600"></i>New profiles are created as active.</p>
+            </form>
+        </div>
+    </div>
+</section>

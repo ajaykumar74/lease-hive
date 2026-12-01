@@ -11,6 +11,16 @@
 		      			<div class="flex mt-8">
 						<div class="card flex flex-col gap-4 w-full"> 
 						<section class="border-1 border-round border-200 p-3 surface-50">
+							<aside *ngIf="isTestBillingRun" class="invoice-test-banner" aria-label="Preview-only test invoice notice">
+								<div class="invoice-test-banner__icon" aria-hidden="true"><i class="pi pi-eye"></i></div>
+								<div class="invoice-test-banner__content">
+									<div class="invoice-test-banner__heading">
+										<div><span>TEST BILLING RUN</span><strong>Preview-only invoice</strong></div>
+										<span class="invoice-test-banner__status"><i class="pi pi-lock"></i> Issuing disabled</span>
+									</div>
+									<p>This draft is for review only. You can preview it, but it cannot be issued, emailed, posted, or create a receivable.</p>
+								</div>
+							</aside>
 							<div class="flex flex-column gap-1 mb-3">
 								<strong>Quick options</strong>
 								<span class="text-sm text-color-secondary">Preview draft output, issue a validated invoice, and manage the immutable issued document.</span>

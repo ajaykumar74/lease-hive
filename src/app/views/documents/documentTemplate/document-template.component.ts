@@ -27,7 +27,13 @@ import { DocumentTemplateService } from './document-template.service';
 export class DocumentTemplateComponent implements OnInit {
     readonly form: FormGroup;
     templates: DocumentTemplate[] = [];
-    options: DocumentTemplateOptions = { TemplateTypeCodes: [], AssetCategories: [] };
+    options: DocumentTemplateOptions = { TemplateTypeCodes: [], AssetCategories: [], SigningProfiles: [] };
+    readonly signaturePositions = [
+        { label: 'Bottom right', value: 'BOTTOM_RIGHT' }, { label: 'Bottom left', value: 'BOTTOM_LEFT' }, { label: 'Template placeholder', value: 'PLACEHOLDER' }
+    ];
+    readonly qrPositions = [
+        { label: 'Top right', value: 'TOP_RIGHT' }, { label: 'Bottom right', value: 'BOTTOM_RIGHT' }, { label: 'Bottom left', value: 'BOTTOM_LEFT' }, { label: 'Template placeholder', value: 'PLACEHOLDER' }
+    ];
     selectedRow: DocumentTemplate | null = null;
     selected: DocumentTemplate | null = null;
     selectedFile: File | null = null;
@@ -51,7 +57,10 @@ export class DocumentTemplateComponent implements OnInit {
             IsDefault: [false],
             EffectiveFrom: [this.today(), [Validators.required]],
             EffectiveTo: [null as string | null],
-            RecordStatus: ['Active' as 'Active' | 'Inactive', [Validators.required]]
+            RecordStatus: ['Active' as 'Active' | 'Inactive', [Validators.required]],
+            IsDigitalSignatureRequired: [false], DigitalSigningProfileId: [null as number | null], IsVisibleSignature: [false],
+            SignaturePositionCode: [null as string | null], SignatureReason: [null as string | null],
+            IsVerificationQrRequired: [false], VerificationQrPositionCode: [null as string | null]
         });
     }
 
@@ -90,7 +99,9 @@ export class DocumentTemplateComponent implements OnInit {
         this.message = '';
         this.form.reset({
             TemplateCode: '', TemplateName: '', TemplateTypeCode: this.options.TemplateTypeCodes[0] || '',
-            AssetCategoryId: null, IsDefault: false, EffectiveFrom: this.today(), EffectiveTo: null, RecordStatus: 'Active'
+            AssetCategoryId: null, IsDefault: false, EffectiveFrom: this.today(), EffectiveTo: null, RecordStatus: 'Active',
+            IsDigitalSignatureRequired: false, DigitalSigningProfileId: null, IsVisibleSignature: false, SignaturePositionCode: null,
+            SignatureReason: null, IsVerificationQrRequired: false, VerificationQrPositionCode: null
         });
     }
 
@@ -121,7 +132,14 @@ export class DocumentTemplateComponent implements OnInit {
             IsDefault: template.IsDefault,
             EffectiveFrom: this.dateOnly(template.EffectiveFrom),
             EffectiveTo: template.EffectiveTo ? this.dateOnly(template.EffectiveTo) : null,
-            RecordStatus: template.RecordStatus
+            RecordStatus: template.RecordStatus,
+            IsDigitalSignatureRequired: template.IsDigitalSignatureRequired,
+            DigitalSigningProfileId: template.DigitalSigningProfileId,
+            IsVisibleSignature: template.IsVisibleSignature,
+            SignaturePositionCode: template.SignaturePositionCode,
+            SignatureReason: template.SignatureReason,
+            IsVerificationQrRequired: template.IsVerificationQrRequired,
+            VerificationQrPositionCode: template.VerificationQrPositionCode
         });
     }
 
@@ -236,6 +254,10 @@ export class DocumentTemplateComponent implements OnInit {
 
     preview(): void {
         if (!this.selected || this.busy) return;
+        if (this.form.dirty) {
+            this.error = 'Save changes before previewing so the latest digital-signature and QR settings are included.';
+            return;
+        }
         this.startAction();
         this.templateService.preview(this.selected.Id).pipe(finalize(() => this.busy = false)).subscribe({
             next: file => this.openBlob(file, `${this.selected?.TemplateCode || 'template'}-preview.pdf`, true),
@@ -245,6 +267,18 @@ export class DocumentTemplateComponent implements OnInit {
 
     severity(status: string): 'success' | 'secondary' | 'warn' {
         return status === 'Active' ? 'success' : 'secondary';
+    }
+
+    get selectedSigningProfile() {
+        const id = this.form.controls['DigitalSigningProfileId'].value as number | null;
+        return id ? this.options.SigningProfiles.find(profile => profile.Id === id) : null;
+    }
+
+    get selectedProfileWarning(): string {
+        const profile = this.selectedSigningProfile;
+        if (!profile) return '';
+        if (profile.CertificateStatus !== 'Valid') return `Selected profile certificate is ${profile.CertificateStatus.toLowerCase()}.`;
+        return profile.IsDemo ? 'The selected signing profile is for demonstration use only.' : '';
     }
 
     private upsert(template: DocumentTemplate): void {

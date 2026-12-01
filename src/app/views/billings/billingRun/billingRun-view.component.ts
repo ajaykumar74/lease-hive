@@ -324,7 +324,10 @@ export class BillingRunViewComponent implements OnInit {
             message: 'Generate draft invoices for every valid, uninvoiced item in this approved billing run?',
             acceptLabel: 'Generate invoices',
             rejectLabel: 'Cancel',
-            accept: () => this.generateDraftInvoices()
+            accept: () => {
+                this.confirmationService.close();
+                this.generateDraftInvoices();
+            }
         });
     }
 
@@ -360,7 +363,10 @@ export class BillingRunViewComponent implements OnInit {
             message: `Issue ${count} eligible draft customer invoice${count === 1 ? '' : 's'}? Each invoice will be validated and processed independently.`,
             acceptLabel: 'Issue invoices',
             rejectLabel: 'Cancel',
-            accept: () => this.issueAllInvoices()
+            accept: () => {
+                this.confirmationService.close();
+                this.issueAllInvoices();
+            }
         });
     }
 

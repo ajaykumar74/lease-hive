@@ -76,6 +76,20 @@
                     <div class="form-field"><label for="effectiveTo">Effective to</label><input pInputText id="effectiveTo" type="date" formControlName="EffectiveTo" /></div>
                     <div class="form-field checkbox-field"><p-checkbox inputId="isDefault" binary="true" formControlName="IsDefault"></p-checkbox><label for="isDefault">Use as default for this scope</label><small>Used when no more specific asset-category template applies.</small></div>
                     <div class="form-field"><label for="recordStatus">Status</label><p-dropdown inputId="recordStatus" [options]="['Active', 'Inactive']" formControlName="RecordStatus"></p-dropdown></div>
+                    <div class="form-field form-field-wide border-top-1 surface-border pt-4 mt-2">
+                        <h2 class="text-xl m-0 mb-2">Digital Signature &amp; Verification</h2>
+                        <p class="m-0 text-color-secondary">Save changes before previewing. Preview shows the configured QR code and visible-signature placement as clearly marked non-issued artwork. Documents are signed and issued only from their business workflow.</p>
+                    </div>
+                    <div class="form-field checkbox-field form-field-wide"><p-checkbox inputId="digitalSignature" binary="true" formControlName="IsDigitalSignatureRequired"></p-checkbox><label for="digitalSignature">Enable digital signature</label></div>
+                    <ng-container *ngIf="form.controls['IsDigitalSignatureRequired'].value">
+                        <div class="form-field"><label for="signingProfile">Signing profile</label><p-dropdown inputId="signingProfile" [options]="options.SigningProfiles" optionLabel="Name" optionValue="Id" formControlName="DigitalSigningProfileId" [showClear]="true" placeholder="Organisation default"></p-dropdown><small>Leave blank to resolve the issuing organisation’s default profile.</small></div>
+                        <div class="form-field checkbox-field"><p-checkbox inputId="visibleSignature" binary="true" formControlName="IsVisibleSignature"></p-checkbox><label for="visibleSignature">Display visible signature</label></div>
+                        <div class="form-field" *ngIf="form.controls['IsVisibleSignature'].value"><label for="signaturePosition">Signature position</label><p-dropdown inputId="signaturePosition" [options]="signaturePositions" optionLabel="label" optionValue="value" formControlName="SignaturePositionCode" placeholder="Select position"></p-dropdown></div>
+                        <div class="form-field"><label for="signatureReason">Signature reason</label><input pInputText id="signatureReason" formControlName="SignatureReason" maxlength="100" /></div>
+                        <div class="form-field form-field-wide" *ngIf="selectedProfileWarning"><small class="text-orange-600"><i class="pi pi-exclamation-triangle"></i> {{ selectedProfileWarning }}</small></div>
+                    </ng-container>
+                    <div class="form-field checkbox-field form-field-wide"><p-checkbox inputId="verificationQr" binary="true" formControlName="IsVerificationQrRequired"></p-checkbox><label for="verificationQr">Enable document verification QR code</label></div>
+                    <div class="form-field" *ngIf="form.controls['IsVerificationQrRequired'].value"><label for="qrPosition">QR code position</label><p-dropdown inputId="qrPosition" [options]="qrPositions" optionLabel="label" optionValue="value" formControlName="VerificationQrPositionCode" placeholder="Select position"></p-dropdown></div>
                     <div class="form-field form-field-wide">
                         <label for="templateFile">{{ selected ? 'New DOCX version (optional)' : 'DOCX template file' }}</label>
                         <label class="file-picker" for="templateFile">
