@@ -21,6 +21,62 @@
 .bi-page-header__caption small { display: block; margin-top: .35rem; color: var(--text-color-secondary); }
 .bi-page-header__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 
+// Status treatment for invoices originating from a non-issuable TEST billing run.
+.invoice-test-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f97316;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #fff7ed 0%, #fffbeb 100%);
+    box-shadow: 0 5px 14px rgba(154, 52, 18, 0.08);
+    color: #7c2d12;
+}
+
+.invoice-test-banner__icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.35rem;
+    height: 2.35rem;
+    place-items: center;
+    border-radius: 10px;
+    background: #ffedd5;
+    color: #c2410c;
+    font-size: 1rem;
+}
+
+.invoice-test-banner__content { min-width: 0; flex: 1; }
+.invoice-test-banner__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.invoice-test-banner__heading > div { display: grid; gap: 0.18rem; }
+.invoice-test-banner__heading > div > span { color: #9a3412; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; }
+.invoice-test-banner__heading strong { color: #7c2d12; font-size: 0.95rem; line-height: 1.2; }
+.invoice-test-banner__content p { margin: 0.42rem 0 0; color: #9a3412; font-size: 0.82rem; line-height: 1.45; }
+
+.invoice-test-banner__status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.34rem 0.55rem;
+    border: 1px solid #fdba74;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.64);
+    color: #9a3412;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .invoice-test-banner { gap: 0.7rem; padding: 0.85rem; }
+    .invoice-test-banner__heading { align-items: stretch; flex-direction: column; gap: 0.55rem; }
+    .invoice-test-banner__status { width: fit-content; }
+}
+
 @media (max-width: 760px) {
     .bi-page-header { align-items: stretch; flex-direction: column; }
     .bi-page-header__actions { justify-content: flex-start; }

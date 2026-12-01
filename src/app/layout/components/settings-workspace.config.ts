@@ -34,6 +34,7 @@ export const SETTINGS_WORKSPACE_GROUPS: SettingsWorkspaceGroup[] = [
         item('Document Types', 'pi pi-tags', '/dashboard/document-types'),
         item('Document Requirements', 'pi pi-list-check', '/dashboard/document-requirements'),
         item('Document Templates', 'pi pi-file-word', '/dashboard/document-templates'),
+        item('Digital Signing Profiles', 'pi pi-verified', '/dashboard/digital-signing-profiles'),
         item('Retention Policies', 'pi pi-calendar-clock', '/dashboard/document-retention-policies')
     ] },
     { label: 'Notifications', icon: 'pi pi-bell', items: [

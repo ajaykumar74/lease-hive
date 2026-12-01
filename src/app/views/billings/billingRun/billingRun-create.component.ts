@@ -53,6 +53,12 @@ export class BillingRunCreateComponent implements OnInit {
             this.entityLookupDestroyRef
         );
         this.runtypeOptions = this.loggedInUserService.getPicklistOptions('RunType');
+        if (!this.runtypeOptions.some(option => String(option.Value || '').trim().toUpperCase() === 'ADHOC')) {
+            this.runtypeOptions.unshift({ Text: 'Ad hoc', Value: 'ADHOC' });
+        }
+        if (!this.runtypeOptions.some(option => String(option.Value || '').trim().toUpperCase() === 'TEST')) {
+            this.runtypeOptions.push({ Text: 'Test (preview only)', Value: 'TEST' });
+        }
     }
 
     onOptionItemClicked(key: string): void {

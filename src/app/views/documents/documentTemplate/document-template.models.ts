@@ -17,6 +17,13 @@ export interface DocumentTemplate {
     EffectiveFrom: string;
     EffectiveTo: string | null;
     RecordStatus: 'Active' | 'Inactive';
+    IsDigitalSignatureRequired: boolean;
+    DigitalSigningProfileId: number | null;
+    IsVisibleSignature: boolean;
+    SignaturePositionCode: string | null;
+    SignatureReason: string | null;
+    IsVerificationQrRequired: boolean;
+    VerificationQrPositionCode: string | null;
 }
 
 export interface DocumentTemplateSaveRequest {
@@ -28,6 +35,13 @@ export interface DocumentTemplateSaveRequest {
     EffectiveFrom: string;
     EffectiveTo: string | null;
     RecordStatus: 'Active' | 'Inactive';
+    IsDigitalSignatureRequired: boolean;
+    DigitalSigningProfileId: number | null;
+    IsVisibleSignature: boolean;
+    SignaturePositionCode: string | null;
+    SignatureReason: string | null;
+    IsVerificationQrRequired: boolean;
+    VerificationQrPositionCode: string | null;
 }
 
 export interface DocumentTemplateOption {
@@ -39,6 +53,17 @@ export interface DocumentTemplateOption {
 export interface DocumentTemplateOptions {
     TemplateTypeCodes: string[];
     AssetCategories: DocumentTemplateOption[];
+    SigningProfiles: DocumentSigningProfileOption[];
+}
+
+export interface DocumentSigningProfileOption {
+    Id: number;
+    OrganisationId: number;
+    Code: string;
+    Name: string;
+    IsDemo: boolean;
+    ValidTo: string;
+    CertificateStatus: string;
 }
 
 export interface DocumentTemplateValidationResult {

@@ -260,6 +260,12 @@ const routes: Routes = [
         data: { breadcrumb: 'Document Templates' },
         loadComponent: () => import('@/views/documents/documentTemplate/document-template.component').then(c => c.DocumentTemplateComponent),
       },
+      {
+        path: 'digital-signing-profiles',
+        canActivate: [AuthGuard, PermissionGuard],
+        data: { breadcrumb: 'Digital Signing Profiles' },
+        loadComponent: () => import('@/views/documents/digitalSigningProfile/digital-signing-profile.component').then(c => c.DigitalSigningProfileComponent),
+      },
 
       {
         path: 'document-versions',

@@ -4,8 +4,10 @@ import { Landing } from '@/views/landing/landing-component';
 import { AuthGuard } from '@/shared/auth-guard.service';
 import { PermissionGuard } from '@/shared/security/permission.guard';
 import { TenantAccessBlocked } from './app/auth/tenant-access-blocked';
+import { PublicDocumentVerificationComponent } from './app/views/public-document-verification/public-document-verification.component';
 
 export const appRoutes: Routes = [
+    { path: 'verify/document/:token', component: PublicDocumentVerificationComponent, title: 'Document verification' },
     {
         path: '',
         redirectTo: 'onboarding',

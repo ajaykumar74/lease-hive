@@ -82,13 +82,14 @@
                         </td>
                         <td>
                             <span class="block">{{ rule.TaxTypeCode.replaceAll('_', ' ') }}</span
-                            ><small class="text-color-secondary">{{ treatmentLabel(rule.TaxTreatmentCode) }}</small>
+                            ><small class="text-color-secondary">{{ treatmentLabel(rule.TaxTreatmentCode) }}</small
+                            ><small *ngIf="rule.TaxTreatmentDiscriminatorCode" class="block text-color-secondary">{{ treatmentDiscriminatorLabel(rule.TaxTreatmentDiscriminatorCode) }}</small>
                         </td>
                         <td class="text-right font-medium">{{ rule.TaxRate | number: '1.0-4' }}%</td>
                         <td>
                             {{ rule.EffectiveFrom | date: 'mediumDate' }}<span class="block text-sm text-color-secondary">{{ rule.EffectiveTo ? 'Until ' + (rule.EffectiveTo | date: 'mediumDate') : 'No end date' }}</span>
                         </td>
-                        <td><p-tag [value]="rule.RecordStatus === 'ACTIVE' ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag></td>
+                        <td><p-tag [value]="isActiveStatus(rule.RecordStatus) ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag></td>
                         <td class="text-right actions">
                             <button pButton type="button" class="p-button-text p-button-secondary p-button-sm" icon="pi pi-eye" pTooltip="View details" (click)="openDetails(rule)"></button
                             ><button *ngIf="canUpdate" pButton type="button" class="p-button-text p-button-secondary p-button-sm" icon="pi pi-pencil" pTooltip="Edit rule" (click)="openEdit(rule)"></button
@@ -134,7 +135,7 @@
                         {{ rule.RecoveryPercentage }}% <span class="text-color-secondary">/ {{ rule.ExpectedRecoveryDays }} days</span>
                     </td>
                     <td>
-                        {{ rule.EffectiveFrom | date: 'mediumDate' }}<span class="block text-sm text-color-secondary">{{ rule.EffectiveTo ? 'Until ' + (rule.EffectiveTo | date: 'mediumDate') : 'No end date' }}</span><p-tag class="mt-1" [value]="rule.RecordStatus === 'ACTIVE' ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag>
+                        {{ rule.EffectiveFrom | date: 'mediumDate' }}<span class="block text-sm text-color-secondary">{{ rule.EffectiveTo ? 'Until ' + (rule.EffectiveTo | date: 'mediumDate') : 'No end date' }}</span><p-tag class="mt-1" [value]="isActiveStatus(rule.RecordStatus) ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag>
                     </td>
                     <td class="text-right"><button *ngIf="canUpdate" pButton type="button" class="p-button-text p-button-sm" icon="pi pi-pencil" (click)="openItcEdit(rule)"></button></td></tr></ng-template
         ></p-table>
@@ -173,6 +174,20 @@
             ><input pInputText id="tax-name" maxlength="120" [(ngModel)]="form.TaxName" placeholder="Central Goods and Services Tax" />
         </div>
         <div class="form-field"><label for="tax-group">Tax group</label><input pInputText id="tax-group" maxlength="50" [(ngModel)]="form.TaxGroupCode" placeholder="GST_STANDARD" /></div>
+        <div class="form-field">
+            <label for="tax-treatment-discriminator">GST supply type <span class="text-color-secondary font-normal">(tax treatment discriminator)</span></label
+            ><p-select
+                inputId="tax-treatment-discriminator"
+                [options]="taxTreatmentDiscriminatorOptions"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="form.TaxTreatmentDiscriminatorCode"
+                [showClear]="true"
+                appendTo="body"
+                placeholder="Not applicable"
+            ></p-select>
+            <small class="text-color-secondary">Choose intra-state for CGST + SGST, or inter-state for IGST. Required for Indian GST lease and purchase rules.</small>
+        </div>
         <div class="form-field">
             <label for="tax-asset-category">Asset category scope</label
             ><p-select inputId="tax-asset-category" [options]="assetCategoryOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="form.AssetCategoryId" [showClear]="true" appendTo="body" placeholder="All categories"></p-select>
@@ -253,7 +268,7 @@
                 <h2 class="m-0 mt-1 text-2xl text-900">{{ rule.TaxCode }}</h2>
                 <p class="m-0 mt-1 text-color-secondary">{{ rule.TaxName }}</p>
             </div>
-            <p-tag [value]="rule.RecordStatus === 'ACTIVE' ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag>
+            <p-tag [value]="isActiveStatus(rule.RecordStatus) ? 'Active' : 'Inactive'" [severity]="statusSeverity(rule.RecordStatus)"></p-tag>
         </div>
         <dl class="detail-grid">
             <div>
@@ -263,6 +278,10 @@
             <div>
                 <dt>Treatment</dt>
                 <dd>{{ treatmentLabel(rule.TaxTreatmentCode) }}</dd>
+            </div>
+            <div>
+                <dt>GST supply type</dt>
+                <dd>{{ treatmentDiscriminatorLabel(rule.TaxTreatmentDiscriminatorCode) }}</dd>
             </div>
             <div>
                 <dt>Rate</dt>

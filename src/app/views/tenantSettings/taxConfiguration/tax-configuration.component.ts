@@ -56,6 +56,10 @@ export class TaxConfigurationComponent implements OnInit {
         { label: 'Exempt', value: 'EXEMPT' },
         { label: 'Zero rated', value: 'ZERO_RATED' }
     ];
+    readonly taxTreatmentDiscriminatorOptions = [
+        { label: 'GST intra-state (CGST + SGST)', value: 'GST_INTRA' },
+        { label: 'GST inter-state (IGST)', value: 'GST_INTER' }
+    ];
     readonly statusOptions = [
         { label: 'Active', value: 'ACTIVE' },
         { label: 'Inactive', value: 'INACTIVE' }
@@ -173,14 +177,19 @@ export class TaxConfigurationComponent implements OnInit {
 
     openEdit(rule: TaxRule): void {
         if (!this.canUpdate) return;
+        this.editingId = rule.Id;
+        this.form = this.toInput(rule);
+        this.error = '';
+        this.dialogVisible = true;
+
+        // Open promptly from the list row, then replace it with the authoritative
+        // detail response. This keeps the dialog responsive while preserving every
+        // editable field, including the tax treatment discriminator.
         this.taxRules.get(rule.Id).subscribe({
             next: saved => {
-                this.editingId = saved.Id;
-                this.form = this.toInput(saved);
-                this.error = '';
-                this.dialogVisible = true;
+                if (this.editingId === rule.Id && this.dialogVisible) this.form = this.toInput(saved);
             },
-            error: error => this.showError(this.errorMessage(error, 'Tax rule details could not be loaded.'))
+            error: error => this.showError(this.errorMessage(error, 'The latest tax rule details could not be loaded.'))
         });
     }
 
@@ -228,11 +237,23 @@ export class TaxConfigurationComponent implements OnInit {
     }
 
     statusSeverity(status: string): 'success' | 'secondary' {
-        return status === 'ACTIVE' ? 'success' : 'secondary';
+        return this.isActiveStatus(status) ? 'success' : 'secondary';
+    }
+
+    isActiveStatus(status: string | null | undefined): boolean {
+        return status?.trim().toUpperCase() === 'ACTIVE';
     }
 
     treatmentLabel(treatment: string): string {
         return treatment === 'ZERO_RATED' ? 'Zero rated' : `${treatment.charAt(0)}${treatment.slice(1).toLowerCase()}`;
+    }
+
+    treatmentDiscriminatorLabel(discriminator: string | null | undefined): string {
+        switch (discriminator?.trim().toUpperCase()) {
+            case 'GST_INTRA': return 'GST intra-state';
+            case 'GST_INTER': return 'GST inter-state';
+            default: return 'Not specified';
+        }
     }
 
     private formValid(): boolean {
@@ -252,6 +273,12 @@ export class TaxConfigurationComponent implements OnInit {
             this.error = 'Exempt and zero-rated rules must have a 0% rate.';
             return false;
         }
+        const isIndianGstTransaction = this.form.CountryCode?.trim().toUpperCase() === 'IN'
+            && ['LEASE', 'PURCHASE'].includes(this.form.TransactionTypeCode?.trim().toUpperCase() ?? '');
+        if (isIndianGstTransaction && !this.form.TaxTreatmentDiscriminatorCode?.trim()) {
+            this.error = 'Select the GST supply type for an Indian lease or purchase tax rule.';
+            return false;
+        }
         if (!this.form.AppliesToRental && !this.form.AppliesToServices && !this.form.AppliesToCharges) {
             this.error = 'Select at least one taxable item type.';
             return false;
@@ -268,6 +295,7 @@ export class TaxConfigurationComponent implements OnInit {
             TaxCode: this.form.TaxCode.trim().toUpperCase(),
             TaxName: this.form.TaxName.trim(),
             TaxGroupCode: this.emptyToUndefined(this.form.TaxGroupCode)?.toUpperCase(),
+            TaxTreatmentDiscriminatorCode: this.emptyToUndefined(this.form.TaxTreatmentDiscriminatorCode)?.toUpperCase(),
             RecordStatus: this.form.RecordStatus.toUpperCase()
         };
     }
@@ -282,7 +310,7 @@ export class TaxConfigurationComponent implements OnInit {
 
     private newForm(): TaxRuleInput {
         return {
-            CountryCode: '', JurisdictionCode: undefined, TaxTypeCode: 'GST', TaxCode: '', TaxName: '', TaxGroupCode: undefined,
+            CountryCode: '', JurisdictionCode: undefined, TaxTypeCode: 'GST', TaxCode: '', TaxName: '', TaxGroupCode: undefined, TaxTreatmentDiscriminatorCode: undefined,
             AssetCategoryId: undefined, LeaseTypeCode: undefined, TransactionTypeCode: undefined, RulePriority: undefined,
             TaxRate: 0, TaxTreatmentCode: 'STANDARD', AppliesToRental: true, AppliesToServices: true, AppliesToCharges: true,
             EffectiveFrom: this.dateInput(new Date().toISOString()), EffectiveTo: undefined, RecordStatus: 'ACTIVE', RowVersionStr: ''
@@ -308,8 +336,15 @@ export class TaxConfigurationComponent implements OnInit {
         };
     }
 
-    private dateInput(value: string): string {
-        return value ? value.slice(0, 10) : '';
+    private dateInput(value: string | Date | null | undefined): string {
+        if (!value) return '';
+        if (value instanceof Date) {
+            if (Number.isNaN(value.getTime())) return '';
+            const month = String(value.getMonth() + 1).padStart(2, '0');
+            const day = String(value.getDate()).padStart(2, '0');
+            return `${value.getFullYear()}-${month}-${day}`;
+        }
+        return value.slice(0, 10);
     }
 
     private emptyToUndefined(value: string | null | undefined): string | undefined {

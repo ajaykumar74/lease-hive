@@ -268,7 +268,11 @@ RecordStatus:  formValues.RecordStatus || null,
   }
 
   get canIssueInvoice(): boolean {
-    return !this.isIssued && (this.invoiceStatusCode === 'DRAFT' || this.invoiceStatusCode === 'APPROVED') && this.canManageInvoice;
+    return !this.isIssued && !this.isTestBillingRun && (this.invoiceStatusCode === 'DRAFT' || this.invoiceStatusCode === 'APPROVED') && this.canManageInvoice;
+  }
+
+  get isTestBillingRun(): boolean {
+    return this.customerInvoice?.IsTestBillingRun === true;
   }
 
   previewInvoice(): void {
@@ -293,7 +297,11 @@ RecordStatus:  formValues.RecordStatus || null,
 
   issueInvoice(): void {
     if (!this.canIssueInvoice) return;
-    if (this.editForm.dirty) {
+    // Some asynchronous lookup controls can leave the Angular form dirty
+    // after hydration even though they did not change an invoice value. Do
+    // not let that false-positive prevent issuance; compare the persisted
+    // invoice fields so genuine unsaved edits remain protected.
+    if (this.hasUnsavedInvoiceChanges()) {
       this.messageService?.showError('Save or cancel your changes before issuing this invoice.');
       return;
     }
@@ -343,5 +351,38 @@ RecordStatus:  formValues.RecordStatus || null,
     const errors = payload?.Errors || payload?.errors;
     if (Array.isArray(errors) && errors.length) return errors.join(' ');
     return payload?.ErrorMessage || payload?.message || payload?.Message || 'The invoice action could not be completed.';
+  }
+
+  private hasUnsavedInvoiceChanges(): boolean {
+    const value = this.editForm.getRawValue();
+    const saved = this.objMaster;
+    const fields: (keyof ICustomerInvoice)[] = [
+      'InvoiceStatusId', 'BillingOrganisationId', 'CustomerPartyId', 'LeaseContractId',
+      'CurrencyCode', 'ExchangeRate', 'SubtotalAmount', 'TaxAmount', 'GrossAmount',
+      'OutstandingAmount', 'PaymentTermDays', 'BillingAddressSnapshot',
+      'CustomerTaxRegistrationSnapshot', 'OrganisationTaxRegistrationSnapshot',
+      'PlaceOfSupplyCode', 'ExternalEInvoiceRef', 'RecordStatus'
+    ];
+
+    return fields.some(field => !this.valuesMatch(value[field], saved[field])) ||
+      !this.dateMatches(value.InvoiceDate, saved.InvoiceDate) ||
+      !this.dateMatches(value.DueDate, saved.DueDate) ||
+      !this.dateMatches(value.IssuedAtUtc, saved.IssuedAtUtc);
+  }
+
+  private valuesMatch(left: unknown, right: unknown): boolean {
+    if (typeof left === 'number' || typeof right === 'number') {
+      return Number(left ?? 0) === Number(right ?? 0);
+    }
+    return (left ?? '') === (right ?? '');
+  }
+
+  private dateMatches(left: unknown, right: unknown): boolean {
+    const normalise = (value: unknown): string => {
+      if (!value) return '';
+      if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString().slice(0, 10);
+      return String(value).slice(0, 10);
+    };
+    return normalise(left) === normalise(right);
   }
 }

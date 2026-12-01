@@ -6,6 +6,7 @@ export interface TaxRule {
     TaxCode: string;
     TaxName: string;
     TaxGroupCode?: string | null;
+    TaxTreatmentDiscriminatorCode?: string | null;
     AssetCategoryId?: number | null;
     LeaseTypeCode?: string | null;
     TransactionTypeCode?: string | null;

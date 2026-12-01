@@ -85,7 +85,11 @@ export class CustomerInvoiceViewComponent implements OnInit {
     }
 
     get canIssueInvoice(): boolean {
-        return !this.isIssued && (this.invoiceStatusCode === 'DRAFT' || this.invoiceStatusCode === 'APPROVED') && this.canManageInvoice;
+        return !this.isIssued && !this.isTestBillingRun && (this.invoiceStatusCode === 'DRAFT' || this.invoiceStatusCode === 'APPROVED') && this.canManageInvoice;
+    }
+
+    get isTestBillingRun(): boolean {
+        return this.customerInvoice?.IsTestBillingRun === true;
     }
 
     get canManageInvoice(): boolean {

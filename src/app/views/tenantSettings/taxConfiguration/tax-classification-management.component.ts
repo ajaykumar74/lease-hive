@@ -101,7 +101,16 @@ export class TaxClassificationManagementComponent implements OnInit {
     private normalizedClassification(): TaxClassificationInput { return { ...this.classificationForm, CountryCode: this.classificationForm.CountryCode.trim().toUpperCase(), ClassificationType: this.classificationForm.ClassificationType.toUpperCase(), ClassificationCode: this.classificationForm.ClassificationCode.trim().toUpperCase(), Description: this.classificationForm.Description.trim(), RecordStatus: this.classificationForm.RecordStatus.toUpperCase() }; }
     private newClassification(): TaxClassificationInput { return { CountryCode: '', ClassificationType: 'HSN', ClassificationCode: '', Description: '', EffectiveFrom: this.date(new Date().toISOString()), EffectiveTo: undefined, RecordStatus: 'ACTIVE', RowVersionStr: '' }; }
     private newMapping(): TaxClassificationMappingInput { return { CountryCode: '', SourceType: 'ASSETCATEGORY', SourceId: 0, TransactionTypeCode: 'LEASE_RENTAL', TaxClassificationId: 0, EffectiveFrom: this.date(new Date().toISOString()), EffectiveTo: undefined, RecordStatus: 'ACTIVE', RowVersionStr: '' }; }
-    private date(value: string): string { return value ? value.slice(0, 10) : ''; }
+    private date(value: string | Date | null | undefined): string {
+        if (!value) return '';
+        if (value instanceof Date) {
+            if (Number.isNaN(value.getTime())) return '';
+            const month = String(value.getMonth() + 1).padStart(2, '0');
+            const day = String(value.getDate()).padStart(2, '0');
+            return `${value.getFullYear()}-${month}-${day}`;
+        }
+        return value.slice(0, 10);
+    }
     private showError(detail: string): void { this.messages.add({ severity: 'error', summary: 'Tax classifications', detail }); }
     private errorMessage(error: any, fallback: string): string { return error?.error?.message || error?.error?.ErrorMessage || error?.message || fallback; }
 }
