@@ -8,7 +8,7 @@ import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { CustomerPortalInvitationService } from './customer-portal-invitation.service';
 
-/** Tenant-admin form for granting party-scoped customer or supplier portal access. */
+/** Tenant-admin form for granting party-scoped customer, supplier, or service-provider portal access. */
 @Component({
     selector: 'app-customer-portal-invitation',
     standalone: true,
@@ -25,10 +25,10 @@ export class CustomerPortalInvitationComponent implements OnInit {
     error = '';
 
     readonly form = new FormGroup({
-        PortalType: new FormControl<'Customer' | 'Supplier'>('Customer', { nonNullable: true }),
+        PortalType: new FormControl<'Customer' | 'Supplier' | 'ServiceProvider'>('Customer', { nonNullable: true }),
         PartyId: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
         PartyContactId: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
-        PortalRole: new FormControl<'CUSTOMER_PORTAL_ADMIN' | 'CUSTOMER_PORTAL_USER' | 'SUPPLIER_PORTAL_ADMIN' | 'SUPPLIER_PORTAL_USER'>('CUSTOMER_PORTAL_ADMIN', { nonNullable: true }),
+        PortalRole: new FormControl<'CUSTOMER_PORTAL_ADMIN' | 'CUSTOMER_PORTAL_USER' | 'SUPPLIER_PORTAL_ADMIN' | 'SUPPLIER_PORTAL_USER' | 'SERVICE_PROVIDER_PORTAL_ADMIN' | 'SERVICE_PROVIDER_PORTAL_USER'>('CUSTOMER_PORTAL_ADMIN', { nonNullable: true }),
         PartyLocationId: new FormControl<number | null>(null),
         CustomerDepartmentId: new FormControl<number | null>(null)
     });
@@ -42,6 +42,10 @@ export class CustomerPortalInvitationComponent implements OnInit {
 
     ngOnInit(): void {
         const partyId = Number(this.route.snapshot.queryParamMap.get('partyId'));
+        const requestedPortalType = this.route.snapshot.queryParamMap.get('portalType') || this.route.snapshot.data['portalType'];
+        if (requestedPortalType === 'ServiceProvider') {
+            this.form.controls.PortalType.setValue('ServiceProvider', { emitEvent: false });
+        }
         this.form.controls.PortalType.valueChanges.pipe(
             startWith(this.form.controls.PortalType.value),
             switchMap(portalType => {
@@ -49,12 +53,13 @@ export class CustomerPortalInvitationComponent implements OnInit {
                 this.form.controls.PartyContactId.setValue(null, { emitEvent: false });
                 this.contactOptions = [];
                 this.partyOptions = [];
-                this.form.controls.PortalRole.setValue(
-                    portalType === 'Supplier' ? 'SUPPLIER_PORTAL_ADMIN' : 'CUSTOMER_PORTAL_ADMIN',
-                    { emitEvent: false }
-                );
+                this.form.controls.PortalRole.setValue(this.defaultRole(portalType), { emitEvent: false });
                 return this.loggedInUserService.getEntityLookupOptions(
-                    portalType === 'Supplier' ? 'supplier-parties' : 'customer-parties'
+                    portalType === 'Customer'
+                        ? 'customer-parties'
+                        : portalType === 'ServiceProvider'
+                            ? 'service-provider-parties'
+                            : 'supplier-parties'
                 );
             }),
             catchError(() => {
@@ -111,7 +116,7 @@ export class CustomerPortalInvitationComponent implements OnInit {
                     PortalType: value.PortalType,
                     PartyId: value.PartyId,
                     PartyContactId: null,
-                    PortalRole: value.PortalType === 'Supplier' ? 'SUPPLIER_PORTAL_ADMIN' : 'CUSTOMER_PORTAL_ADMIN',
+                    PortalRole: this.defaultRole(value.PortalType),
                     PartyLocationId: null,
                     CustomerDepartmentId: null
                 });
@@ -123,6 +128,23 @@ export class CustomerPortalInvitationComponent implements OnInit {
 
     get isSupplierPortal(): boolean {
         return this.form.controls.PortalType.value === 'Supplier';
+    }
+
+    get isServiceProviderPortal(): boolean {
+        return this.form.controls.PortalType.value === 'ServiceProvider';
+    }
+
+    get portalLabel(): string {
+        return this.isServiceProviderPortal ? 'service provider' : this.isSupplierPortal ? 'supplier' : 'customer';
+    }
+
+    private defaultRole(portalType: 'Customer' | 'Supplier' | 'ServiceProvider'):
+        'CUSTOMER_PORTAL_ADMIN' | 'SUPPLIER_PORTAL_ADMIN' | 'SERVICE_PROVIDER_PORTAL_ADMIN' {
+        return portalType === 'ServiceProvider'
+            ? 'SERVICE_PROVIDER_PORTAL_ADMIN'
+            : portalType === 'Supplier'
+                ? 'SUPPLIER_PORTAL_ADMIN'
+                : 'CUSTOMER_PORTAL_ADMIN';
     }
 
     cancel(): void {

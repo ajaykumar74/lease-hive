@@ -8,6 +8,7 @@ import { AppMenuItem, MenuPermissionService } from '@/shared/security/menu-permi
 import { PermissionService } from '@/shared/security/permission.service';
 import { buildCustomerPortalMenu } from '@/views/customerPortal/customer-portal.menu';
 import { buildSupplierPortalMenu } from '@/views/supplierPortal/supplier-portal.menu';
+import { buildServiceProviderPortalMenu } from '@/views/serviceProviderPortal/service-provider-portal.menu';
 import { SETTINGS_WORKSPACE_ROUTES } from './settings-workspace.config';
 import { environment } from '../../../environments/environment';
 
@@ -36,6 +37,8 @@ export class AppMenu implements OnInit, OnDestroy {
         const isCustomerPortalUser = this.loggedInUserService.isCustomerPortalUser;
         if (isCustomerPortalUser) {
             this.model = buildCustomerPortalMenu(this.loggedInUserService.isCustomerPortalAdmin);
+        } else if (this.loggedInUserService.isServiceProviderPortalUser) {
+            this.model = buildServiceProviderPortalMenu(this.loggedInUserService.isServiceProviderPortalAdmin);
         } else if (this.loggedInUserService.isSupplierPortalUser) {
             this.model = buildSupplierPortalMenu(this.loggedInUserService.isSupplierPortalAdmin);
         } else if (this.loggedInUserService.isPlatformAdmin) {
@@ -2382,18 +2385,13 @@ export class AppMenu implements OnInit, OnDestroy {
                             label: 'Maintenance & Insurance',
                             icon: 'pi pi-fw pi-wrench',
                             items: [
-                                { label: 'Dashboard', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/maintenance-insurance/dashboard'] },
+                                { label: 'Dashboard', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/maintenance-insurance/dashboard'], requiredPermission: 'maintenance.maintenancedashboard.view' },
                                 {
                                     label: 'Maintenance',
                                     icon: 'pi pi-fw pi-wrench',
                                     items: [
                                         { label: 'Requests', icon: 'pi pi-inbox', routerLink: ['/maintenance-insurance/maintenance/requests'] },
                                         { label: 'Work Orders', icon: 'pi pi-clipboard', routerLink: ['/maintenance-insurance/maintenance/work-orders'] },
-                                        { label: 'Work Order Tasks', icon: 'pi pi-list-check', routerLink: ['/maintenance-insurance/maintenance/work-orders/tasks'] },
-                                        { label: 'Work Order Parts', icon: 'pi pi-box', routerLink: ['/maintenance-insurance/maintenance/work-orders/parts'] },
-                                        { label: 'Work Order Labour', icon: 'pi pi-users', routerLink: ['/maintenance-insurance/maintenance/work-orders/labour'] },
-                                        { label: 'Work Order Services', icon: 'pi pi-cog', routerLink: ['/maintenance-insurance/maintenance/work-orders/services'] },
-                                        { label: 'Maintenance Completions', icon: 'pi pi-check-circle', routerLink: ['/maintenance-insurance/maintenance/work-orders/completions'] },
                                         { label: 'Schedules', icon: 'pi pi-calendar', routerLink: ['/maintenance-insurance/maintenance/schedules'] },
                                         { label: 'Maintenance Plans', icon: 'pi pi-map', routerLink: ['/maintenance-insurance/maintenance/plans'] },
                                         { label: 'Asset Plans', icon: 'pi pi-box', routerLink: ['/maintenance-insurance/maintenance/asset-plans'] },

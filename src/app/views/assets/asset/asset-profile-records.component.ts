@@ -17,6 +17,7 @@ import { AssetOwnershipHistoryService } from '@/views/assets/assetOwnershipHisto
 import { AssetLifecycleEventService } from '@/views/assets/assetLifecycleEvent/assetLifecycleEvent.service';
 import { InsurancePolicyService } from '@/views/maintenanceInsurances/insurancePolicy/insurancePolicy.service';
 import { InsuranceCoverageTypeService } from '@/views/maintenanceInsurances/insuranceCoverageType/insuranceCoverageType.service';
+import { MaintenanceWorkOrderService } from '@/views/maintenanceInsurances/maintenanceWorkOrder/maintenanceWorkOrder.service';
 
 interface ProfileSection {
     title: string;
@@ -37,6 +38,8 @@ export class AssetProfileRecordsComponent implements OnInit, OnDestroy {
     records: any[] = [];
     total = 0;
     loading = true;
+    maintenanceOverview?: any;
+    maintenanceCosts?: any;
     private readonly destroy$ = new Subject<void>();
 
     constructor(
@@ -58,6 +61,7 @@ export class AssetProfileRecordsComponent implements OnInit, OnDestroy {
         private readonly activity: AssetLifecycleEventService,
         private readonly policies: InsurancePolicyService,
         private readonly coverageTypes: InsuranceCoverageTypeService
+        , private readonly workOrders: MaintenanceWorkOrderService
     ) {}
 
     ngOnInit(): void {
@@ -83,6 +87,12 @@ export class AssetProfileRecordsComponent implements OnInit, OnDestroy {
 
     openFullList(): void { if (this.section?.route) this.router.navigate(this.section.route); }
 
+    createWorkOrder(): void {
+        if (this.context?.assetId) {
+            this.router.navigate(['/maintenance-insurance/maintenance/work-orders/create'], { queryParams: { assetId: this.context.assetId } });
+        }
+    }
+
     openDetails(record: any): void {
         const route = this.section?.detailRoute?.(record);
         if (route) this.router.navigate(route);
@@ -103,6 +113,21 @@ export class AssetProfileRecordsComponent implements OnInit, OnDestroy {
 
     private load(assetId: number): void {
         this.loading = true;
+        if (this.sectionKey === 'maintenance') {
+            forkJoin({
+                history: this.section!.load(assetId).pipe(catchError(() => of({ data: [] }))),
+                overview: this.workOrders.maintenanceOverview(assetId).pipe(catchError(() => of({ data: null }))),
+                costs: this.workOrders.maintenanceCostSummary(assetId).pipe(catchError(() => of({ data: null })))
+            }).subscribe((result: any) => {
+                const data = result.history?.data ?? result.history;
+                this.records = Array.isArray(data) ? data : data?.Records || [];
+                this.total = this.records.length;
+                this.maintenanceOverview = result.overview?.data ?? result.overview ?? undefined;
+                this.maintenanceCosts = result.costs?.data ?? result.costs ?? undefined;
+                this.loading = false;
+            });
+            return;
+        }
         this.section!.load(assetId).pipe(catchError(() => of({ data: { Records: [], TotalRecords: 0 } }))).subscribe((response: any) => {
             const data = response?.data ?? response;
             const records = data?.Records || data || [];
@@ -159,7 +184,7 @@ export class AssetProfileRecordsComponent implements OnInit, OnDestroy {
             users: sections('Customer & Assigned Users', 'Customer custody and assigned-user history.', 'No users are assigned to this asset.', 'pi pi-users', [{ field: 'AssetUserDisplayName', label: 'Assigned user' }, { field: 'PartyDisplayName', label: 'Customer' }, { field: 'CustomerDepartmentDisplayName', label: 'Department' }, { field: 'AssignedFrom', label: 'Assigned from' }, { field: 'AssignedTo', label: 'Assigned to' }], ['/business/assets/assignments'], record => ['/business/assets/assignments/view', record.Id], id => this.query(this.assignments, id, 'AssignedFrom')),
             deliveries: sections('Deliveries', 'Delivery checklist snapshots recorded through active contract workflows.', 'No delivery checklist has been recorded.', 'pi pi-truck', [{ field: 'LeaseContractId', label: 'Contract' }, { field: 'AssetCategoryName', label: 'Category' }, { field: 'CompletedMandatoryItemCount', label: 'Completed checks' }, { field: 'MandatoryItemCount', label: 'Required checks' }, { field: 'Status', label: 'Status' }], undefined, undefined, id => this.deliveries.getForAsset(id)),
             insurance: sections('Insurance', 'Insurance cover and verification records associated with the asset.', 'No insurance cover is linked to this asset.', 'pi pi-shield', [{ field: 'InsurancePolicyId', label: 'Policy ID' }, { field: 'PolicyNo', label: 'Policy No.' }, { field: 'Coverage', label: 'Coverage' }, { field: 'PolicyType', label: 'Type' }, { field: 'CoverageStartDate', label: 'Cover starts' }, { field: 'CoverageEndDate', label: 'Cover ends' }, { field: 'StatusCode', label: 'Status' }], ['/maintenance-insurance/insurance/policies/assets'], record => ['/maintenance-insurance/insurance/policies/assets/view', record.Id], id => this.query(this.insurance, id, 'CoverageEndDate')),
-            maintenance: sections('Maintenance', 'Maintenance plans currently configured for this asset.', 'No maintenance plans are linked to this asset.', 'pi pi-wrench', [{ field: 'MaintenancePlanDisplayName', label: 'Plan' }, { field: 'StartDate', label: 'Starts' }, { field: 'EndDate', label: 'Ends' }, { field: 'BaselineDate', label: 'Baseline date' }, { field: 'StatusCode', label: 'Status' }], ['/maintenance-insurance/maintenance/asset-plans'], record => ['/maintenance-insurance/maintenance/asset-plans/view', record.Id], id => this.query(this.maintenance, id, 'StartDate')),
+            maintenance: sections('Maintenance Service History', 'Completed maintenance work orders for this asset. Maintenance plans, schedules and requests remain available from the Maintenance workspace.', 'No completed maintenance service is recorded for this asset.', 'pi pi-wrench', [{ field: 'WorkOrderNo', label: 'Work order' }, { field: 'MaintenanceType', label: 'Maintenance type' }, { field: 'ServiceDate', label: 'Service date' }, { field: 'ServiceProvider', label: 'Service provider' }, { field: 'MeterReading', label: 'Meter reading' }, { field: 'MeterUomCode', label: 'Meter UOM' }, { field: 'ActualMaintenanceCost', label: 'Actual cost' }, { field: 'CurrencyCode', label: 'Currency' }, { field: 'NextServiceDueDate', label: 'Next service due' }, { field: 'Status', label: 'Status' }], ['/maintenance-insurance/maintenance/work-orders'], record => ['/maintenance-insurance/maintenance/work-orders/view', record.WorkOrderId], id => this.workOrders.serviceHistory(id)),
             locations: sections('Location & Movements', 'Current and historical locations for the selected asset.', 'No location movements are recorded.', 'pi pi-map-marker', [{ field: 'LocationDisplayName', label: 'Location' }, { field: 'EffectiveFrom', label: 'From' }, { field: 'EffectiveTo', label: 'To' }, { field: 'MovementReference', label: 'Reference' }, { field: 'RecordStatus', label: 'Status' }], ['/business/assets/location-history'], record => ['/business/assets/location-history/view', record.Id], id => this.query(this.locations, id, 'EffectiveFrom')),
             documents: sections('Documents', 'Document links attached directly to this asset.', 'No documents are linked to this asset.', 'pi pi-folder-open', [{ field: 'DocumentDisplayName', label: 'Document' }, { field: 'DocumentTypeDisplayName', label: 'Type' }, { field: 'RecordStatus', label: 'Status' }, { field: 'CreatedDateTime', label: 'Added' }], ['/business/assets/documents'], record => ['/business/assets/documents/view', record.Id], id => this.query(this.documents, id, 'CreatedDateTime')),
             funding: sections('Funding & Depreciation', 'Funding facilities and asset value allocations.', 'No funding facility is allocated to this asset.', 'pi pi-chart-line', [{ field: 'fundingNumber', label: 'Funding number' }, { field: 'fundingType', label: 'Funding type' }, { field: 'allocatedAmount', label: 'Allocated amount' }, { field: 'outstandingAmount', label: 'Outstanding' }, { field: 'fundingStatus', label: 'Status' }], ['/billing-finance/funding'], record => ['/billing-finance/funding', record.fundingId], id => this.funding.assetSummary(id)),

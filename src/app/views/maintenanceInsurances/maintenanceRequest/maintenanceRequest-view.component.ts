@@ -21,6 +21,7 @@ standalone: false,
 export class MaintenanceRequestViewComponent implements OnInit {
     selectedId: number;
     isLoading: boolean = false;
+    isApproving: boolean = false;
     permission = { CanCreate: true } as IPermission;
     maintenanceRequest: IMaintenanceRequest = {} as IMaintenanceRequest;
     Caption: string = 'Loading...';
@@ -69,6 +70,28 @@ export class MaintenanceRequestViewComponent implements OnInit {
         this.Caption = "MaintenanceRequest Details #" + obj.Id;
     }
 
+    get canApprove(): boolean {
+        const status = String(this.maintenanceRequest?.StatusCode || '').toUpperCase();
+        return ['ACTIVE', 'OPEN', 'TRIAGED'].includes(status);
+    }
+
+    approve(): void {
+        if (!this.canApprove || this.isApproving) return;
+
+        this.isApproving = true;
+        this.maintenanceRequestService.approve(this.selectedId).subscribe({
+            next: () => {
+                this.messageService.showSuccess('Maintenance request approved.');
+                this.loadUI();
+            },
+            error: err => {
+                this.isApproving = false;
+                this.messageService.showError(err);
+            },
+            complete: () => this.isApproving = false
+        });
+    }
+
     onOptionItemClicked(key: string): void {
         if (key == "Create") {
             this.router.navigate(['/maintenance-insurance/maintenance/requests/create']);
@@ -76,6 +99,10 @@ export class MaintenanceRequestViewComponent implements OnInit {
         else if (key == "Refresh") {
             this.loadUI();
         }
+    }
+
+    createWorkOrder(): void {
+        this.router.navigate(['/maintenance-insurance/maintenance/work-orders/create'], { queryParams: { requestId: this.selectedId } });
     }
 
      

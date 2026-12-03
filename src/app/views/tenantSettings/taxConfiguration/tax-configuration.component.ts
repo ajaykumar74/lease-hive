@@ -256,34 +256,37 @@ export class TaxConfigurationComponent implements OnInit {
         }
     }
 
-    private formValid(): boolean {
+    validationMessage(): string | null {
         if (!this.form.CountryCode?.trim() || !this.form.TaxTypeCode || !this.form.TaxCode?.trim() || !this.form.TaxName?.trim() || !this.form.EffectiveFrom) {
-            this.error = 'Country, type, code, name and effective start date are required.';
-            return false;
+            return 'Country, type, code, name and effective start date are required.';
         }
         if (this.form.EffectiveTo && this.form.EffectiveTo < this.form.EffectiveFrom) {
-            this.error = 'Effective end must be on or after the effective start.';
-            return false;
+            return 'Effective end must be on or after the effective start.';
         }
         if (this.form.TaxRate < 0 || this.form.TaxRate > 100) {
-            this.error = 'Tax rate must be between 0% and 100%.';
-            return false;
+            return 'Tax rate must be between 0% and 100%.';
         }
         if ((this.form.TaxTreatmentCode === 'EXEMPT' || this.form.TaxTreatmentCode === 'ZERO_RATED') && this.form.TaxRate !== 0) {
-            this.error = 'Exempt and zero-rated rules must have a 0% rate.';
-            return false;
+            return 'Exempt and zero-rated rules must have a 0% rate.';
         }
-        const isIndianGstTransaction = this.form.CountryCode?.trim().toUpperCase() === 'IN'
-            && ['LEASE', 'PURCHASE'].includes(this.form.TransactionTypeCode?.trim().toUpperCase() ?? '');
-        if (isIndianGstTransaction && !this.form.TaxTreatmentDiscriminatorCode?.trim()) {
-            this.error = 'Select the GST supply type for an Indian lease or purchase tax rule.';
-            return false;
+        if (this.requiresGstSupplyType() && !this.form.TaxTreatmentDiscriminatorCode?.trim()) {
+            return 'Select the GST supply type for this Indian lease or purchase tax rule.';
         }
         if (!this.form.AppliesToRental && !this.form.AppliesToServices && !this.form.AppliesToCharges) {
-            this.error = 'Select at least one taxable item type.';
-            return false;
+            return 'Select at least one taxable item type.';
         }
-        return true;
+        return null;
+    }
+
+    requiresGstSupplyType(): boolean {
+        return this.form.CountryCode?.trim().toUpperCase() === 'IN'
+            && ['LEASE', 'PURCHASE'].includes(this.form.TransactionTypeCode?.trim().toUpperCase() ?? '');
+    }
+
+    private formValid(): boolean {
+        const validationMessage = this.validationMessage();
+        this.error = validationMessage ?? '';
+        return validationMessage === null;
     }
 
     private normalizedForm(): TaxRuleInput {

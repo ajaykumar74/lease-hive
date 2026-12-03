@@ -110,6 +110,12 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Supplier Portal' },
         canActivate: [AuthGuard]
     },
+    {
+        path: 'service-provider',
+        loadChildren: () => import('./app/views/serviceProviderPortal/service-provider-portal.routes').then(m => m.SERVICE_PROVIDER_PORTAL_ROUTES),
+        data: { breadcrumb: 'Service Provider Portal' },
+        canActivate: [AuthGuard]
+    },
     
     /*   { path: 'notfound', component: Notfound }, */
 

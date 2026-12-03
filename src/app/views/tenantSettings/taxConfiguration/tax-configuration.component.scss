@@ -24,12 +24,21 @@
 .group-chip { background: var(--surface-100); border-radius: 999px; color: var(--text-color-secondary); display: inline-block; margin-top: .25rem; padding: .1rem .45rem; }
 .actions { white-space: nowrap; }
 .form-introduction { align-items: flex-start; background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: .5rem; color: var(--blue-900); display: flex; font-size: .875rem; gap: .6rem; line-height: 1.4; padding: .75rem; }
+.validation-alert { align-items: flex-start; border-radius: .5rem; display: flex; font-size: .875rem; gap: .6rem; line-height: 1.4; margin: 0 0 1rem; padding: .75rem; }
+.validation-alert--error { background: var(--red-50); border: 1px solid var(--red-200); color: var(--red-800); }
+.validation-alert i, .validation-hint i, .footer-validation i { margin-top: .1rem; }
 .rule-form { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form-field { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .form-field > label, .applicability legend { color: var(--text-color); font-size: .875rem; font-weight: 600; }
 .form-field span, .applicability span { color: var(--red-500); }
 .form-field--wide { grid-column: 1 / -1; }
 .form-field :is(input, .p-select, .p-inputnumber) { width: 100%; }
+.form-field--invalid :is(input, .p-select, .p-inputnumber) { border-color: var(--red-400); }
+:host ::ng-deep .form-field--invalid .p-select { border-color: var(--red-400); }
+.validation-hint { align-items: flex-start; display: flex; font-size: .78rem; gap: .35rem; line-height: 1.35; }
+.validation-hint--error { color: var(--red-700); font-weight: 600; }
+.footer-validation { align-items: center; color: var(--red-700); display: inline-flex; font-size: .8rem; gap: .4rem; line-height: 1.3; margin-right: auto; max-width: 27rem; text-align: left; }
+:host ::ng-deep .p-dialog-footer { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; }
 .applicability { border: 1px solid var(--surface-border); border-radius: .5rem; display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: .8rem 1rem 1rem; }
 .applicability legend { padding: 0 .25rem; }
 .applicability label { align-items: center; color: var(--text-color); display: inline-flex; gap: .45rem; }

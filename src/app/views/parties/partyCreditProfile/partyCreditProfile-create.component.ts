@@ -1,13 +1,13 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl,  Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common'; 
+import { Location } from '@angular/common';
 
 
 import { MessageService } from 'primeng/api';
 import { MessageComponent } from '@/shared/message.component';
 import { IPermission } from '@/shared/IPermission';
-import { SpinnerComponent } from '@/shared/spinner.component'; 
+import { SpinnerComponent } from '@/shared/spinner.component';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { IPartyCreditProfile } from './partyCreditProfile';
@@ -18,64 +18,64 @@ import { IParty } from '@/views/parties/party/party';
 @Component({
   selector: 'app-partyCreditProfile-create',
   standalone: false,
-  templateUrl: './partyCreditProfile-create.component.html' ,
-   providers: [ MessageService]
+  templateUrl: './partyCreditProfile-create.component.html',
+  providers: [MessageService]
 })
 export class PartyCreditProfileCreateComponent implements OnInit {
 
-   
-  selectedId: number; 
-  isLoading : boolean = false;
+
+  selectedId: number;
+  isLoading: boolean = false;
   permission = {} as IPermission;
   Caption: string = 'Create Party Credit Profile';
   partyCreditProfile: IPartyCreditProfile = null;
   partyId: number | null = null;
   party: IParty | null = null;
   partyidOptions: ISelectItem[] = [];
-creditpolicycodeOptions: ISelectItem[] = [];
-riskgradeOptions: ISelectItem[] = [];
-reviewfrequencymonthsOptions: ISelectItem[] = [];
+  creditpolicycodeOptions: ISelectItem[] = [];
+  riskgradeOptions: ISelectItem[] = [];
+  reviewfrequencymonthsOptions: ISelectItem[] = [];
 
-  editForm: any; 
-  objMaster : IPartyCreditProfile = {} as IPartyCreditProfile;
-  
-    @ViewChild(SpinnerComponent) spinner: SpinnerComponent;
-    @ViewChild(MessageComponent) messageService: MessageComponent;
+  editForm: any;
+  objMaster: IPartyCreditProfile = {} as IPartyCreditProfile;
+
+  @ViewChild(SpinnerComponent) spinner: SpinnerComponent;
+  @ViewChild(MessageComponent) messageService: MessageComponent;
 
   constructor(
-	private fb: FormBuilder,
-	private activatedRoute: ActivatedRoute,
-	private router: Router, 	
-	private _location: Location, 
-	private partyCreditProfileService: PartyCreditProfileService,
-	private partyService: PartyService,
-	private loggedInUserService : LoggedInUserService
-	
+    private fb: FormBuilder,
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
+    private _location: Location,
+    private partyCreditProfileService: PartyCreditProfileService,
+    private partyService: PartyService,
+    private loggedInUserService: LoggedInUserService
+
   ) {
   }
- 
 
- 
 
-  
+
+
+
   ngOnInit(): void {
-   this.objMaster = { ...this.partyCreditProfile };
+    this.objMaster = { ...this.partyCreditProfile };
 
     this.editForm = this.fb.group({
-     Id: new FormControl(0, []),
-PartyId: new FormControl(0, [Validators.required, Validators.min(1), Validators.max(2147483647)]),
-CreditPolicyCode: new FormControl('', [Validators.required, Validators.maxLength(20), ]),
-RiskGrade: new FormControl('', [Validators.required, Validators.maxLength(5), ]),
-ExternalCreditScore: new FormControl(0, []),
-ApprovedExposureLimit: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
-CurrencyCode: new FormControl('', [Validators.required, Validators.maxLength(0), ]),
-CurrentExposure: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
-AvailableExposure: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
-PaymentTermsDays: new FormControl(0, [Validators.required, Validators.min(0), Validators.max(255)]),
-ReviewFrequencyMonths: new FormControl(0, []),
-NextReviewDate: new FormControl(new Date(), []),
-EffectiveFrom: new FormControl(new Date(), [Validators.required]),
-EffectiveTo: new FormControl(new Date(), []),
+      Id: new FormControl(0, []),
+      PartyId: new FormControl(0, [Validators.required, Validators.min(1), Validators.max(2147483647)]),
+      CreditPolicyCode: new FormControl('', [Validators.required, Validators.maxLength(20),]),
+      RiskGrade: new FormControl('', [Validators.required, Validators.maxLength(5),]),
+      ExternalCreditScore: new FormControl(0, []),
+      ApprovedExposureLimit: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
+      CurrencyCode: new FormControl('', [Validators.required, Validators.maxLength(20),]),
+      CurrentExposure: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
+      AvailableExposure: new FormControl(0, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]),
+      PaymentTermsDays: new FormControl(0, [Validators.required, Validators.min(0), Validators.max(255)]),
+      ReviewFrequencyMonths: new FormControl(0, []),
+      NextReviewDate: new FormControl(new Date(), []),
+      EffectiveFrom: new FormControl(new Date(), [Validators.required]),
+      EffectiveTo: new FormControl(new Date(), []),
 
     });
     this.loggedInUserService.getPartyOptions().subscribe({
@@ -89,9 +89,9 @@ EffectiveTo: new FormControl(new Date(), []),
       this.editForm.controls.PartyId.disable();
       this.loadParty(this.partyId);
     }
-this.creditpolicycodeOptions = this.loggedInUserService.getPicklistOptions('CreditPolicyCode');
-this.riskgradeOptions = this.loggedInUserService.getPicklistOptions('RiskGrade');
-this.reviewfrequencymonthsOptions = this.loggedInUserService.getPicklistOptions('ReviewFrequencyMonths');
+    this.creditpolicycodeOptions = this.loggedInUserService.getPicklistOptions('CreditPolicyCode');
+    this.riskgradeOptions = this.loggedInUserService.getPicklistOptions('RiskGrade');
+    this.reviewfrequencymonthsOptions = this.loggedInUserService.getPicklistOptions('ReviewFrequencyMonths');
 
   }
 
@@ -105,41 +105,41 @@ this.reviewfrequencymonthsOptions = this.loggedInUserService.getPicklistOptions(
     });
   }
 
- loadUI(): void {
-    this.isLoading = true;    
+  loadUI(): void {
+    this.isLoading = true;
     this.partyCreditProfileService.getById(this.selectedId).subscribe({
       next: data => {
         this.partyCreditProfile = data;
         this.objMaster = { ...this.partyCreditProfile };
         this.populateUI(data);
       },
-      error: err => {  this.messageService.showSuccess(err); },
+      error: err => { this.messageService.showSuccess(err); },
       complete: () => { this.isLoading = false; }
-    }); 
-  }  
+    });
+  }
 
 
   populateUI(obj: IPartyCreditProfile): void {
-     this.editForm.patchValue(
+    this.editForm.patchValue(
       {
-	   Id: obj.Id || 0,
-	  PartyId: obj.PartyId || 0,
-CreditPolicyCode: obj.CreditPolicyCode || '',
-RiskGrade: obj.RiskGrade || '',
-ExternalCreditScore: obj.ExternalCreditScore || 0,
-ApprovedExposureLimit: obj.ApprovedExposureLimit || 0,
-CurrencyCode: obj.CurrencyCode || '',
-CurrentExposure: obj.CurrentExposure || 0,
-AvailableExposure: obj.AvailableExposure || 0,
-PaymentTermsDays: obj.PaymentTermsDays || 0,
-ReviewFrequencyMonths: obj.ReviewFrequencyMonths || 0,
-NextReviewDate:  obj.NextReviewDate || new Date(),
- 
+        Id: obj.Id || 0,
+        PartyId: obj.PartyId || 0,
+        CreditPolicyCode: obj.CreditPolicyCode || '',
+        RiskGrade: obj.RiskGrade || '',
+        ExternalCreditScore: obj.ExternalCreditScore || 0,
+        ApprovedExposureLimit: obj.ApprovedExposureLimit || 0,
+        CurrencyCode: obj.CurrencyCode || '',
+        CurrentExposure: obj.CurrentExposure || 0,
+        AvailableExposure: obj.AvailableExposure || 0,
+        PaymentTermsDays: obj.PaymentTermsDays || 0,
+        ReviewFrequencyMonths: obj.ReviewFrequencyMonths || 0,
+        NextReviewDate: obj.NextReviewDate || new Date(),
+
       }
     );
   }
 
- 
+
   onOptionItemClicked(key: string): void {
     if (key == "Create") {
       this.router.navigate(['/business/parties/credit-profiles/create']);
@@ -161,71 +161,71 @@ NextReviewDate:  obj.NextReviewDate || new Date(),
       return;
     }
     this.partyCreditProfile = { ...this.objMaster };
-    var obj  = this.partyCreditProfile;
-   this.editForm.patchValue(
+    var obj = this.partyCreditProfile;
+    this.editForm.patchValue(
       {
-	   Id: obj.Id || 0,
-	  PartyId: obj.PartyId || 0,
-CreditPolicyCode: obj.CreditPolicyCode || '',
-RiskGrade: obj.RiskGrade || '',
-ExternalCreditScore: obj.ExternalCreditScore || 0,
-ApprovedExposureLimit: obj.ApprovedExposureLimit || 0,
-CurrencyCode: obj.CurrencyCode || '',
-CurrentExposure: obj.CurrentExposure || 0,
-AvailableExposure: obj.AvailableExposure || 0,
-PaymentTermsDays: obj.PaymentTermsDays || 0,
-ReviewFrequencyMonths: obj.ReviewFrequencyMonths || 0,
-NextReviewDate:  obj.NextReviewDate || new Date(),
- 
+        Id: obj.Id || 0,
+        PartyId: obj.PartyId || 0,
+        CreditPolicyCode: obj.CreditPolicyCode || '',
+        RiskGrade: obj.RiskGrade || '',
+        ExternalCreditScore: obj.ExternalCreditScore || 0,
+        ApprovedExposureLimit: obj.ApprovedExposureLimit || 0,
+        CurrencyCode: obj.CurrencyCode || '',
+        CurrentExposure: obj.CurrentExposure || 0,
+        AvailableExposure: obj.AvailableExposure || 0,
+        PaymentTermsDays: obj.PaymentTermsDays || 0,
+        ReviewFrequencyMonths: obj.ReviewFrequencyMonths || 0,
+        NextReviewDate: obj.NextReviewDate || new Date(),
+
       }
     );
-    this.editForm.reset(); 
-  } 
+    this.editForm.reset();
+  }
 
-  Save(): void {    
-   
-        if (!this.editForm.valid) {
-            this.messageService.showError('One or more validation failed. Please clear error to continue...');
-            return;
-        }	
-  
-  
-	const formValues  = this.editForm.value ;
-	const selectedPartyId = this.partyId ?? Number(formValues.PartyId);
-	var createdObj = { 
+  Save(): void {
+
+    if (!this.editForm.valid) {
+      this.messageService.showError('One or more validation failed. Please clear error to continue...');
+      return;
+    }
+
+
+    const formValues = this.editForm.value;
+    const selectedPartyId = this.partyId ?? Number(formValues.PartyId);
+    var createdObj = {
       TenantId: this.loggedInUserService.loggedInUser.Tenant.Id,
       Id: this.objMaster.Id,
-      RowVersionStr : this.objMaster.RowVersionStr,
-     PartyId: selectedPartyId || 0,
-CreditPolicyCode: formValues.CreditPolicyCode || null,
-RiskGrade: formValues.RiskGrade || null,
-ExternalCreditScore: formValues.ExternalCreditScore || 0,
-ApprovedExposureLimit: formValues.ApprovedExposureLimit || 0,
-CurrencyCode: formValues.CurrencyCode || null,
-CurrentExposure: formValues.CurrentExposure || 0,
-AvailableExposure: formValues.AvailableExposure || 0,
-PaymentTermsDays: formValues.PaymentTermsDays || 0,
-ReviewFrequencyMonths: formValues.ReviewFrequencyMonths || 0,
-NextReviewDate: formValues.NextReviewDate || null,
-RecordStatus: 'Active',
-EffectiveFrom: new Date(),
-EffectiveTo: null,
+      RowVersionStr: this.objMaster.RowVersionStr,
+      PartyId: selectedPartyId || 0,
+      CreditPolicyCode: formValues.CreditPolicyCode || null,
+      RiskGrade: formValues.RiskGrade || null,
+      ExternalCreditScore: formValues.ExternalCreditScore || 0,
+      ApprovedExposureLimit: formValues.ApprovedExposureLimit || 0,
+      CurrencyCode: formValues.CurrencyCode || null,
+      CurrentExposure: formValues.CurrentExposure || 0,
+      AvailableExposure: formValues.AvailableExposure || 0,
+      PaymentTermsDays: formValues.PaymentTermsDays || 0,
+      ReviewFrequencyMonths: formValues.ReviewFrequencyMonths || 0,
+      NextReviewDate: formValues.NextReviewDate || null,
+      RecordStatus: 'Active',
+      EffectiveFrom: new Date(),
+      EffectiveTo: null,
 
-    } as IPartyCreditProfile ; 
-	
-	  this.spinner.show(); 
+    } as IPartyCreditProfile;
+
+    this.spinner.show();
     this.partyCreditProfileService.create(createdObj).subscribe({
-      next: data => {	   
-         // this.messageService.showSuccess(PartyCreditProfile +  'Details Updated sucessfully.');
-		 this._location.back();     
+      next: data => {
+        // this.messageService.showSuccess(PartyCreditProfile +  'Details Updated sucessfully.');
+        this._location.back();
       },
-      error: err => { 
-	   this.messageService.showError(err);
-       this.spinner.hide(); 
-	  },
+      error: err => {
+        this.messageService.showError(err);
+        this.spinner.hide();
+      },
       complete: () => { this.spinner.hide(); }
     });
-  } 
+  }
 
 }
 

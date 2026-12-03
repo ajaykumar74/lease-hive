@@ -74,6 +74,17 @@ export class LoggedInUserService {
     return /(^|[,\s])(supplier_portal_admin|supplierportaladmin)(?=$|[,\s])/i.test(role);
   }
 
+  /** Service-provider identities are restricted to the maintenance workspace. */
+  public get isServiceProviderPortalUser(): boolean {
+    const role = this.loggedInUser?.Role || '';
+    return /(^|[,\s])(service_provider_portal_admin|service_provider_portal_user|serviceproviderportaladmin|serviceproviderportaluser)(?=$|[,\s])/i.test(role);
+  }
+
+  public get isServiceProviderPortalAdmin(): boolean {
+    const role = this.loggedInUser?.Role || '';
+    return /(^|[,\s])(service_provider_portal_admin|serviceproviderportaladmin)(?=$|[,\s])/i.test(role);
+  }
+
   public get isPlatformAdmin(): boolean {
     const role = this.loggedInUser?.Role || '';
     return /platform[\s_-]*admin/i.test(role);

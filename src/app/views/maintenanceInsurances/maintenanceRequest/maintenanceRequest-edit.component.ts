@@ -27,6 +27,7 @@ export class MaintenanceRequestEditComponent implements OnInit {
 
   selectedId: number;
   isLoading: boolean = false;
+  isApproving: boolean = false;
   maintenanceRequest: IMaintenanceRequest = null;
   permission = {} as IPermission;
   Caption: string = 'Loading...';
@@ -199,6 +200,33 @@ RecordStatus: obj.RecordStatus || '',
    
 	 this.Caption = "Maintenance Request Details #" + obj.Id;
   } 
+
+  get canApprove(): boolean {
+    const status = String(this.maintenanceRequest?.StatusCode || '').toUpperCase();
+    return ['ACTIVE', 'OPEN', 'TRIAGED'].includes(status);
+  }
+
+  approve(): void {
+    if (!this.canApprove || this.isApproving) return;
+
+    this.isApproving = true;
+    this.spinner.show();
+    this.maintenanceRequestService.approve(this.selectedId).subscribe({
+      next: () => {
+        this.messageService.showSuccess('Maintenance request approved.');
+        this.loadUI();
+      },
+      error: err => {
+        this.isApproving = false;
+        this.spinner.hide();
+        this.messageService.showError(err);
+      },
+      complete: () => {
+        this.isApproving = false;
+        this.spinner.hide();
+      }
+    });
+  }
 
   onOptionItemClicked(key: string): void {
     if (key == "Create") {

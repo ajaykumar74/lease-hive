@@ -53,6 +53,15 @@ export class MaintenanceRequestService extends BaseCrudService<any> {
       );
   }
 
+  approve(id: number): Observable<void> {
+    const url = `${this.baseUrl}/${id}/approve`;
+    return this.http.post<void>(url, {}, { headers: this.headers })
+      .pipe(
+        tap(data => this.baseService.onTapData(data)),
+        catchError(this.baseService.handleError)
+      );
+  }
+
   GetAll(IsDeleted: Boolean): Observable<any> {
     return this.getAll();
   }

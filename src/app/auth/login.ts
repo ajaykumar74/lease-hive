@@ -159,6 +159,13 @@ export class Login {
                 return;
               }
 
+              if (this.isServiceProviderPortalRole(user.Role)) {
+                user.AccountType = 'ServiceProviderPortal';
+                this.loggedInUserService.updateloggedInUser(user);
+                this.router.navigate(['/service-provider/dashboard']);
+                return;
+              }
+
               if (this.isSupplierPortalRole(user.Role)) {
                 user.AccountType = 'SupplierPortal';
                 this.loggedInUserService.updateloggedInUser(user);
@@ -242,6 +249,10 @@ export class Login {
 
   private isSupplierPortalRole(role: string | undefined): boolean {
     return /(^|[,\s])(supplier_portal_admin|supplier_portal_user|supplierportaladmin|supplierportaluser)(?=$|[,\s])/i.test(role || '');
+  }
+
+  private isServiceProviderPortalRole(role: string | undefined): boolean {
+    return /(^|[,\s])(service_provider_portal_admin|service_provider_portal_user|serviceproviderportaladmin|serviceproviderportaluser)(?=$|[,\s])/i.test(role || '');
   }
 
   private isPlatformAdminRole(role: string | undefined): boolean {

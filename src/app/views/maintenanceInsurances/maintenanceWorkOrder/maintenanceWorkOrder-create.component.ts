@@ -1,7 +1,8 @@
 import { Component, Input, OnInit, ViewChild, DestroyRef, inject } from '@angular/core';
 import { FormBuilder, FormControl,  Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common'; 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 
 import { MessageService } from 'primeng/api';
@@ -12,6 +13,8 @@ import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { IMaintenanceWorkOrder } from './maintenanceWorkOrder';
 import { MaintenanceWorkOrderService } from './maintenanceWorkOrder.service';
+import { MaintenanceRequestService } from '../maintenanceRequest/maintenanceRequest.service';
+import { IMaintenanceRequest } from '../maintenanceRequest/maintenanceRequest';
 
 @Component({
   selector: 'app-maintenanceWorkOrder-create',
@@ -24,6 +27,11 @@ export class MaintenanceWorkOrderCreateComponent implements OnInit {
 
    
   selectedId: number; 
+  sourceRequestId?: number;
+  sourceAssetId?: number;
+  isSourceRequestLoading = false;
+  private loadedSourceRequestId?: number;
+  private sourceRequestLoadId = 0;
   isLoading : boolean = false;
   permission = {} as IPermission;
   Caption: string = 'Loading...';
@@ -38,6 +46,7 @@ serviceproviderpartyidOptions: ISelectItem[] = [];
 servicelocationidOptions: ISelectItem[] = [];
 responsibleorganisationunitidOptions: ISelectItem[] = [];
 workorderstatuscodeOptions: ISelectItem[] = [];
+prioritycodeOptions: ISelectItem[] = [];
 insuranceclaimidOptions: ISelectItem[] = [];
 
   editForm: any; 
@@ -49,8 +58,10 @@ insuranceclaimidOptions: ISelectItem[] = [];
   constructor(
 	private fb: FormBuilder,
 	private router: Router, 	
+	private activatedRoute: ActivatedRoute,
 	private _location: Location, 
 	private maintenanceWorkOrderService: MaintenanceWorkOrderService,
+	private maintenanceRequestService: MaintenanceRequestService,
 	private loggedInUserService : LoggedInUserService
 	
   ) {
@@ -61,6 +72,10 @@ insuranceclaimidOptions: ISelectItem[] = [];
 
   
   ngOnInit(): void {
+   const requestId = Number(this.activatedRoute.snapshot.queryParamMap.get('requestId'));
+   this.sourceRequestId = requestId > 0 ? requestId : undefined;
+   const assetId = Number(this.activatedRoute.snapshot.queryParamMap.get('assetId'));
+   this.sourceAssetId = assetId > 0 ? assetId : undefined;
    this.objMaster = { ...this.maintenanceWorkOrder };
 
     this.editForm = this.fb.group({
@@ -86,13 +101,13 @@ CustomerChargeable: new FormControl(false, [Validators.required]),
 InsuranceClaimId: new FormControl(0, [Validators.min(-2147483648), Validators.max(2147483647)]),
 
     });
-    this.Caption = 'Create MaintenanceWorkOrder';
+    this.Caption = this.sourceRequestId ? 'Create Work Order from Maintenance Request' : 'Create Work Order';
     this.loggedInUserService.bindEntityLookup(this.editForm, 'AssetId', 'assets',
       options => this.assetidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
       this.entityLookupDestroyRef);
 this.loggedInUserService.bindEntityLookup(this.editForm, 'MaintenanceRequestId', 'maintenance-requests',
       options => this.maintenancerequestidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
-      this.entityLookupDestroyRef, {"AssetId":"AssetId"});
+      this.entityLookupDestroyRef);
 this.loggedInUserService.bindEntityLookup(this.editForm, 'MaintenanceScheduleId', 'maintenance-schedules',
       options => this.maintenancescheduleidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
       this.entityLookupDestroyRef, {"AssetId":"AssetId"});
@@ -115,10 +130,98 @@ this.loggedInUserService.bindEntityLookup(this.editForm, 'ResponsibleOrganisatio
       options => this.responsibleorganisationunitidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
       this.entityLookupDestroyRef);
 this.workorderstatuscodeOptions = this.loggedInUserService.getPicklistOptions('WorkOrderStatusCode');
+this.prioritycodeOptions = this.loggedInUserService.getPicklistOptions('PriorityCode');
 this.loggedInUserService.bindEntityLookup(this.editForm, 'InsuranceClaimId', 'insurance-claims',
       options => this.insuranceclaimidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
       this.entityLookupDestroyRef);
+    this.editForm.get('MaintenanceRequestId')?.valueChanges
+      .pipe(takeUntilDestroyed(this.entityLookupDestroyRef))
+      .subscribe((id: number) => this.onMaintenanceRequestChanged(id));
 
+    if (this.sourceRequestId) {
+      this.editForm.patchValue({ MaintenanceRequestId: this.sourceRequestId }, { emitEvent: false });
+      this.editForm.get('MaintenanceRequestId')?.disable();
+      this.loadMaintenanceRequest(this.sourceRequestId);
+    }
+
+    if (this.sourceAssetId) {
+      this.editForm.patchValue({ AssetId: this.sourceAssetId });
+      this.editForm.get('AssetId')?.disable();
+      this.Caption = 'Create Work Order for Asset';
+    }
+
+  }
+
+  onMaintenanceRequestChanged(value: number): void {
+    const requestId = Number(value);
+    this.sourceRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : undefined;
+    this.clearRequestDerivedValues();
+
+    if (!this.sourceRequestId) {
+      ++this.sourceRequestLoadId;
+      this.isSourceRequestLoading = false;
+      this.loadedSourceRequestId = undefined;
+      return;
+    }
+
+    this.loadMaintenanceRequest(this.sourceRequestId);
+  }
+
+  private loadMaintenanceRequest(requestId: number): void {
+    const loadId = ++this.sourceRequestLoadId;
+    this.isSourceRequestLoading = true;
+    this.loadedSourceRequestId = undefined;
+    this.maintenanceRequestService.getById(requestId)
+      .pipe(takeUntilDestroyed(this.entityLookupDestroyRef))
+      .subscribe({
+        next: response => {
+          if (loadId !== this.sourceRequestLoadId) {
+            return;
+          }
+          const request = response?.data as IMaintenanceRequest;
+          if (!request?.Id) {
+            this.messageService?.showError('The selected maintenance request could not be found.');
+            return;
+          }
+          this.populateFromMaintenanceRequest(request);
+          this.loadedSourceRequestId = request.Id;
+        },
+        error: err => {
+          if (loadId === this.sourceRequestLoadId) {
+            this.messageService?.showError(err);
+          }
+        },
+        complete: () => {
+          if (loadId === this.sourceRequestLoadId) {
+            this.isSourceRequestLoading = false;
+          }
+        }
+      });
+  }
+
+  private populateFromMaintenanceRequest(request: IMaintenanceRequest): void {
+    this.editForm.patchValue({
+      AssetId: Number(request.AssetId) || 0,
+      MaintenanceScheduleId: Number(request.MaintenanceScheduleId) || 0,
+      MaintenanceTypeId: Number(request.MaintenanceTypeId) || 0,
+      ServiceLocationId: Number(request.LocationId) || 0,
+      PriorityCode: request.PriorityCode || ''
+    });
+
+    ['AssetId', 'MaintenanceScheduleId', 'MaintenanceTypeId', 'ServiceLocationId', 'PriorityCode']
+      .forEach(name => this.editForm.get(name)?.disable({ emitEvent: false }));
+  }
+
+  private clearRequestDerivedValues(): void {
+    ['AssetId', 'MaintenanceScheduleId', 'MaintenanceTypeId', 'ServiceLocationId', 'PriorityCode']
+      .forEach(name => this.editForm.get(name)?.enable({ emitEvent: false }));
+    this.editForm.patchValue({
+      AssetId: 0,
+      MaintenanceScheduleId: 0,
+      MaintenanceTypeId: 0,
+      ServiceLocationId: 0,
+      PriorityCode: ''
+    }, { emitEvent: false });
   }
  
  loadUI(): void {
@@ -211,6 +314,10 @@ InsuranceClaimId: obj.InsuranceClaimId || 0,
   } 
 
   Save(): void {    
+        if (this.isSourceRequestLoading) {
+            this.messageService.showError('Please wait for the maintenance request details to load.');
+            return;
+        }
    
         if (!this.editForm.valid) {
             this.messageService.showError('One or more validation failed. Please clear error to continue...');
@@ -218,7 +325,7 @@ InsuranceClaimId: obj.InsuranceClaimId || 0,
         }	
   
   
-	const formValues  = this.editForm.value ;
+	const formValues  = this.editForm.getRawValue();
 	var createdObj = { 
       TenantId: this.loggedInUserService.loggedInUser.Tenant.Id,
       Id: this.objMaster.Id,
@@ -246,8 +353,16 @@ RecordStatus: 'Active',
 
     } as IMaintenanceWorkOrder ; 
 	
+	  const requestId = Number(formValues.MaintenanceRequestId);
+	  if (Number.isInteger(requestId) && requestId > 0 && this.loadedSourceRequestId !== requestId) {
+      this.messageService.showError('The selected maintenance request details could not be loaded.');
+      return;
+    }
 	  this.spinner.show(); 
-    this.maintenanceWorkOrderService.create(createdObj).subscribe({
+	  const saveRequest = Number.isInteger(requestId) && requestId > 0
+      ? this.maintenanceWorkOrderService.createFromRequest(requestId, createdObj)
+      : this.maintenanceWorkOrderService.create(createdObj);
+	  saveRequest.subscribe({
       next: data => {	   
          // this.messageService.showSuccess(MaintenanceWorkOrder +  'Details Updated sucessfully.');
 		 this._location.back();     
