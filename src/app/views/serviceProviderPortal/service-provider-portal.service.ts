@@ -18,6 +18,7 @@ export interface ServiceProviderWorkOrder {
     Id: number;
     WorkOrderNo: string;
     WorkOrderStatusCode: string;
+    CurrencyCode?: string;
     AssetName: string;
     MaintenanceTypeName: string;
     ExpectedCompletionAt?: string;
@@ -56,7 +57,7 @@ export interface ServiceProviderActualCost {
 }
 
 export interface ServiceProviderDocumentRequirement {
-    Id: number; DisplayName: string; Description?: string; RequiredMode: number; MinCount: number;
+    Id: number; Code?: string; DisplayName: string; Description?: string; RequiredMode: number; MinCount: number;
     MaxCount: number; AllowedExtensionsJson?: string; MaxFileSizeBytes: number;
 }
 
@@ -104,6 +105,45 @@ export interface ServiceProviderInvoice {
     Status: string;
 }
 
+export interface ServiceProviderInvoiceDraftLine {
+    MaintenanceWorkOrderActualCostId?: number | null;
+    LineNo: number;
+    Description: string;
+    CostTypeCode: string;
+    Quantity: number;
+    UnitRate: number;
+    TaxAmount: number;
+    DiscountAmount?: number;
+    LineTotal: number;
+}
+
+export interface ServiceProviderInvoicePreviewItem extends ServiceProviderInvoiceDraftLine {
+    PageReferences?: number[];
+}
+
+export interface ServiceProviderInvoicePreview {
+    WorkOrderNo: string;
+    CurrencyCode: string;
+    ExtractionStatus: string;
+    ReasonCode: string;
+    Message: string;
+    NeedsReview: boolean;
+    Extracted: { WorkOrderNo?: string; SupplierName?: string; InvoiceNumber?: string; InvoiceDate?: string; TaxableAmount?: string; TaxAmount?: string; DiscountAmount?: string; GrandTotal?: string; };
+    UploadedItems: ServiceProviderInvoicePreviewItem[];
+    ApprovedEstimateItems: ServiceProviderInvoiceDraftLine[];
+    Differences: { Description: string; ApprovedQuantity?: number; ApprovedAmount?: number; UploadedQuantity?: number; UploadedAmount?: number; QuantityDifference: number; AmountDifference: number; IsDifferent: boolean; }[];
+    ExtractionErrors: string[];
+}
+
+export interface ServiceProviderInvoiceSubmission {
+    MaintenanceWorkOrderId: number;
+    SupplierInvoiceNo: string;
+    InvoiceDate: string;
+    CurrencyCode: string;
+    Remarks?: string;
+    Lines: ServiceProviderInvoiceDraftLine[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ServiceProviderPortalService {
     private readonly endpoint: string;
@@ -134,6 +174,12 @@ export class ServiceProviderPortalService {
     uploadDocument(id: number, requirementId: number, file: File): Observable<ServiceProviderDocument> { const body = new FormData(); body.append('documentRequirementId', String(requirementId)); body.append('file', file, file.name); return this.http.post<{ data: ServiceProviderDocument }>(`${this.endpoint}/work-orders/${id}/documents`, body, { headers: this.multipartHeaders() }).pipe(map(response => response.data), catchError(this.baseService.handleError)); }
     downloadDocument(id: number, documentId: number): Observable<Blob> { return this.http.get(`${this.endpoint}/work-orders/${id}/documents/${documentId}/download`, { headers: this.baseService.getHeaders(), responseType: 'blob' }).pipe(catchError(this.baseService.handleError)); }
     invoices(): Observable<ServiceProviderInvoice[]> { return this.get<ServiceProviderInvoice[]>('invoices'); }
+    invoiceDraftLines(workOrderId: number): Observable<ServiceProviderInvoiceDraftLine[]> { return this.get<ServiceProviderInvoiceDraftLine[]>(`work-orders/${workOrderId}/invoice-draft-lines`); }
+    previewInvoice(workOrderId: number, file: File): Observable<ServiceProviderInvoicePreview> { const body = new FormData(); body.append('file', file, file.name); return this.http.post<{ data: ServiceProviderInvoicePreview }>(`${this.endpoint}/work-orders/${workOrderId}/invoice-preview`, body, { headers: this.multipartHeaders() }).pipe(map(response => response.data), catchError(this.baseService.handleError)); }
+    createInvoice(invoice: ServiceProviderInvoiceSubmission): Observable<{ id: number }> { return this.post<{ id: number }>('invoices', invoice); }
+    invoiceDocumentRequirements(invoiceId: number): Observable<ServiceProviderDocumentRequirement[]> { return this.get<ServiceProviderDocumentRequirement[]>(`invoices/${invoiceId}/documents/requirements`); }
+    uploadInvoiceDocument(invoiceId: number, requirementId: number, file: File): Observable<ServiceProviderDocument> { const body = new FormData(); body.append('documentRequirementId', String(requirementId)); body.append('file', file, file.name); return this.http.post<{ data: ServiceProviderDocument }>(`${this.endpoint}/invoices/${invoiceId}/documents`, body, { headers: this.multipartHeaders() }).pipe(map(response => response.data), catchError(this.baseService.handleError)); }
+    submitInvoice(invoiceId: number): Observable<void> { return this.post<void>(`invoices/${invoiceId}/submit`, {}); }
 
     private get<T>(path: string): Observable<T> {
         return this.http.get<{ data: T }>(`${this.endpoint}/${path}`, { headers: this.baseService.getHeaders() }).pipe(
