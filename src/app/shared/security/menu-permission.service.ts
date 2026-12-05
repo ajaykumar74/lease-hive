@@ -160,6 +160,7 @@ export class MenuPermissionService {
         { route: '/billing-finance/receipts', resource: 'finance.paymentreceipt' },
         { route: '/billing-finance/accounting/journals', resource: 'finance.journalentry' },
         { route: '/billing-finance', resource: 'finance.customerinvoice' },
+        { route: '/maintenance-insurance/dashboard', resource: 'maintenance.maintenancedashboard' },
         { route: '/maintenance-insurance/maintenance/work-orders', resource: 'maintenance.maintenanceworkorder' },
         { route: '/maintenance-insurance/maintenance', resource: 'maintenance.maintenancerequest' },
         { route: '/maintenance-insurance/insurance/claims', resource: 'insurance.insuranceclaim' },

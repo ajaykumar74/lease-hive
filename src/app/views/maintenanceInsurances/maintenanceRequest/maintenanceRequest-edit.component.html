@@ -7,6 +7,9 @@
 					[PageType]="'Details'" [form]="editForm">
 				</app-toolbar-buttons> 
 				<app-spinner></app-spinner>
+				<div class="flex justify-content-end mb-3" *ngIf="canApprove">
+					<p-button label="Approve" icon="pi pi-check" severity="success" [disabled]="isApproving" (onClick)="approve()"></p-button>
+				</div>
 				
 		       <form [formGroup]="editForm" (ngSubmit)="Save()">
  				<p-fluid>

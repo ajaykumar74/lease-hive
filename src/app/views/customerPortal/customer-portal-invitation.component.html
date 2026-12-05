@@ -1,12 +1,12 @@
 <section class="invite-page">
     <div class="invite-heading">
-        <div><p class="eyebrow">Portal Access</p><h1>Invite Portal User</h1><p>Select an existing party and authorised contact. They will set their own password from a one-time activation link.</p></div>
+        <div><p class="eyebrow">Portal Access</p><h1>Invite Portal User</h1><p>Select an active {{ portalLabel }} party and authorised contact. They will set their own password from a one-time activation link.</p></div>
         <a routerLink="/business/parties">Back to parties</a>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="invite-form">
         <label>Portal type
-            <select formControlName="PortalType"><option value="Customer">Customer</option><option value="Supplier">Supplier</option></select>
+            <select formControlName="PortalType"><option value="Customer">Customer</option><option value="Supplier">Supplier</option><option value="ServiceProvider">Service Provider</option></select>
         </label>
         <label>Party
             <select formControlName="PartyId"><option [ngValue]="null">Select party</option><option *ngFor="let party of partyOptions" [value]="party.Id">{{ party.Text }}</option></select>
@@ -18,14 +18,17 @@
         </label>
         <label>Portal role
             <select formControlName="PortalRole">
-                <ng-container *ngIf="isSupplierPortal; else customerRoles">
-                    <option value="SUPPLIER_PORTAL_ADMIN">Supplier administrator</option><option value="SUPPLIER_PORTAL_USER">Supplier user</option>
+                <ng-container *ngIf="isServiceProviderPortal; else nonProviderRoles">
+                    <option value="SERVICE_PROVIDER_PORTAL_ADMIN">Service Provider administrator</option><option value="SERVICE_PROVIDER_PORTAL_USER">Service Provider user</option>
                 </ng-container>
+                <ng-template #nonProviderRoles><ng-container *ngIf="isSupplierPortal; else customerRoles">
+                    <option value="SUPPLIER_PORTAL_ADMIN">Supplier administrator</option><option value="SUPPLIER_PORTAL_USER">Supplier user</option>
+                </ng-container></ng-template>
                 <ng-template #customerRoles><option value="CUSTOMER_PORTAL_ADMIN">Customer administrator</option><option value="CUSTOMER_PORTAL_USER">Customer user</option></ng-template>
             </select>
             <span>Administrators can manage users belonging to their assigned party.</span>
         </label>
-        <p class="info"><i class="pi pi-shield"></i> The account receives explicit {{ isSupplierPortal ? 'supplier' : 'customer' }} access only to this party. No password is shown or emailed.</p>
+        <p class="info"><i class="pi pi-shield"></i> The account receives explicit {{ portalLabel }} access only to this party. No password is shown or emailed.</p>
         <p *ngIf="message" class="success">{{ message }}</p><p *ngIf="error" class="error">{{ error }}</p>
         <div class="actions"><button type="button" (click)="cancel()">Cancel</button><button type="submit" [disabled]="submitting">{{ submitting ? 'Sending…' : 'Send activation invite' }}</button></div>
     </form>

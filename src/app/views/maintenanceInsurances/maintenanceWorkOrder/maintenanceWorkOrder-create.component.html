@@ -12,19 +12,8 @@
   			<p-fluid>
 		      		<div class="flex mt-8">
 					<div class="card flex flex-col gap-4 w-full"> 
- 					<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"> <label for="Asset Id" class="mb-1">AssetId</label>
-        <p-dropdown
-            inputId="AssetId" 
-            [options]="assetidOptions"
-            optionLabel="Text"
-	    optionValue="Value"
-	    formControlName="AssetId"
-            placeholder="Select One"
-            class="w-full">
-        </p-dropdown>
-      <app-validation-errors [type]="'text'" [control]="editForm.get('AssetId')"
-											label="Asset Id">
-										</app-validation-errors></div><div class="flex flex-col w-full"> <label for="Maintenance Request Id" class="mb-1">MaintenanceRequestId</label>
+ 					<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">
+ <label for="Maintenance Request Id" class="mb-1">Maintenance Request</label>
         <p-dropdown
             inputId="MaintenanceRequestId" 
             [options]="maintenancerequestidOptions"
@@ -36,8 +25,21 @@
         </p-dropdown>
       <app-validation-errors [type]="'text'" [control]="editForm.get('MaintenanceRequestId')"
 											label="Maintenance Request Id">
+										</app-validation-errors></div><div class="flex flex-col w-full">
+ <label for="Asset Id" class="mb-1">Asset</label>
+        <p-dropdown
+            inputId="AssetId" 
+            [options]="assetidOptions"
+            optionLabel="Text"
+	    optionValue="Value"
+	    formControlName="AssetId"
+            placeholder="Select One"
+            class="w-full">
+        </p-dropdown>
+      <app-validation-errors [type]="'text'" [control]="editForm.get('AssetId')"
+											label="Asset Id">
 										</app-validation-errors></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"> <label for="Maintenance Schedule Id" class="mb-1">MaintenanceScheduleId</label>
+<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"> <label for="Maintenance Schedule Id" class="mb-1">Maintenance Schedule</label>
         <p-dropdown
             inputId="MaintenanceScheduleId" 
             [options]="maintenancescheduleidOptions"
@@ -74,7 +76,7 @@
         </p-dropdown>
       <app-validation-errors [type]="'text'" [control]="editForm.get('LeaseContractAssetId')"
 											label="Lease Contract Asset Id">
-										</app-validation-errors></div><div class="flex flex-col w-full"> <label for="Maintenance Type Id" class="mb-1">MaintenanceTypeId</label>
+										</app-validation-errors></div><div class="flex flex-col w-full"> <label for="Maintenance Type Id" class="mb-1">Maintenance Type</label>
         <p-dropdown
             inputId="MaintenanceTypeId" 
             [options]="maintenancetypeidOptions"
@@ -99,7 +101,7 @@
         </p-dropdown>
       <app-validation-errors [type]="'text'" [control]="editForm.get('ServiceProviderPartyId')"
 											label="Service Provider Party Id">
-										</app-validation-errors></div><div class="flex flex-col w-full"> <label for="Service Location Id" class="mb-1">ServiceLocationId</label>
+										</app-validation-errors></div><div class="flex flex-col w-full"> <label for="Service Location Id" class="mb-1">Service Location</label>
         <p-dropdown
             inputId="ServiceLocationId" 
             [options]="servicelocationidOptions"
@@ -125,9 +127,16 @@
       <app-validation-errors [type]="'text'" [control]="editForm.get('ResponsibleOrganisationUnitId')"
 											label="Responsible Organisation Unit Id">
 										</app-validation-errors></div><div class="flex flex-col w-full">					
-							<label for="PriorityCode">Priority Code 
-							</label> 
-							<input pInputText id="PriorityCode" type="text" pSize="small"	formControlName="PriorityCode"  />
+							<label for="PriorityCode">Priority Code</label>
+							<p-dropdown
+								inputId="PriorityCode"
+								[options]="prioritycodeOptions"
+								optionLabel="Text"
+								optionValue="Value"
+								formControlName="PriorityCode"
+								placeholder="Select One"
+								class="w-full">
+							</p-dropdown>
 							<app-validation-errors [type]="'text'" [control]="editForm.get('PriorityCode')"
 											label="Priority Code">
 										</app-validation-errors>

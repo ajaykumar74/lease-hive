@@ -31,7 +31,7 @@ export class MaintenanceWorkOrderListComponent implements OnInit {
   isLoading: boolean = false;
   maxPageCount: number = 10;
   permission = {} as IPermission;
-  objSearch: any = { Name: '',  RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
+  objSearch: any = { WorkOrderNo: '', EstimateApprovalStatus: '', RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
 
   @ViewChild(SpinnerComponent) spinner: SpinnerComponent;
   @ViewChild(MessageComponent) messageService: MessageComponent;
@@ -65,7 +65,7 @@ export class MaintenanceWorkOrderListComponent implements OnInit {
   }
 
   clearSearch(): void {
-    this.objSearch = { Name: '', Code: '', RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
+    this.objSearch = { WorkOrderNo: '', EstimateApprovalStatus: '', RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
     this.searchData(this.pgEvent, true);
   }
 
@@ -112,10 +112,13 @@ export class MaintenanceWorkOrderListComponent implements OnInit {
     Items = [
        { DBName: 'TenantId', Value: this.loggedInUserService.loggedInUser.Tenant.Id.toString(), DataType: DataType.Int, Operator: Operator.EqualTo },
        { DBName: 'RecordStatus', Value: this.objSearch.RecordStatus, DataType: DataType.Text, Operator: Operator.EqualTo },
-      { DBName: 'Name', Value: this.objSearch.Name, DataType: DataType.Text, Operator: Operator.Contains },
-      { DBName: 'Code', Value: this.objSearch.Code, DataType: DataType.Text, Operator: Operator.Contains },
+      { DBName: 'WorkOrderNo', Value: this.objSearch.WorkOrderNo, DataType: DataType.Text, Operator: Operator.Contains },
      
     ];
+
+    if (this.objSearch.EstimateApprovalStatus) {
+      Items.push({ DBName: 'EstimateApprovalStatus', Value: this.objSearch.EstimateApprovalStatus, DataType: DataType.Text, Operator: Operator.EqualTo });
+    }
 
 
     var auditCriteria = null;
@@ -136,14 +139,12 @@ export class MaintenanceWorkOrderListComponent implements OnInit {
   }
 
   onDetailsClick(obj: any): void {
-    if (this.permission.CanCreate || this.permission.CanUpdate) {
-        this.router.navigate(['/maintenance-insurance/maintenance/work-orders/edit/' + obj.Id]);
-    }
-    else {
-        this.router.navigate(['/maintenance-insurance/maintenance/work-orders/view/' + obj.Id]);
-    } 
-  
-  };
+    this.router.navigate(['/maintenance-insurance/maintenance/work-orders/view/' + obj.Id]);
+  }
+
+  onEditClick(obj: any): void {
+    this.router.navigate(['/maintenance-insurance/maintenance/work-orders/edit/' + obj.Id]);
+  }
 
   onOptionItemClicked(key: string): void {
     if (key == "Create") {

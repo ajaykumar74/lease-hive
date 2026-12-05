@@ -35,6 +35,11 @@ export class AuthGuard implements CanActivate, CanActivateChild {
       return false;
     } 
 
+    if (this.loggedInUserService.isServiceProviderPortalUser && !state.url.startsWith('/service-provider')) {
+      this.router.navigate(['/service-provider/dashboard']);
+      return false;
+    }
+
     if (this.loggedInUserService.isSupplierPortalUser && !state.url.startsWith('/supplier')) {
       this.router.navigate(['/supplier/dashboard']);
       return false;
