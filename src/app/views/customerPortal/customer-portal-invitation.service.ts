@@ -10,6 +10,7 @@ export interface CustomerPortalInvitation {
     PortalRole: 'CUSTOMER_PORTAL_ADMIN' | 'CUSTOMER_PORTAL_USER' | 'SUPPLIER_PORTAL_ADMIN' | 'SUPPLIER_PORTAL_USER' | 'SERVICE_PROVIDER_PORTAL_ADMIN' | 'SERVICE_PROVIDER_PORTAL_USER';
     PartyLocationId?: number;
     CustomerDepartmentId?: number;
+    AssetUserId?: number;
 }
 
 @Injectable({ providedIn: 'root' })

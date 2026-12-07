@@ -18,6 +18,9 @@ interface MaintenanceRequestFilters {
   requestedAtRange: Date[] | null;
   priority: string | null;
   status: string | null;
+  requestSource: string;
+  customer: string;
+  preferredDateRange: Date[] | null;
   location: string;
 }
 
@@ -101,6 +104,9 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
       this.filters.requestedAtRange?.some(Boolean) ? 1 : 0,
       this.filters.priority,
       this.filters.status,
+      this.filters.requestSource,
+      this.filters.customer,
+      this.filters.preferredDateRange?.some(Boolean) ? 1 : 0,
       this.filters.location
     ].filter(value => !!value).length;
   }
@@ -230,6 +236,8 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
     addContains('MaintenanceRequestNo', this.filters.requestNumber);
     addContains('AssetDisplayName', this.filters.asset);
     addContains('LocationDisplayName', this.filters.location);
+    addContains('RequestSourceCode', this.filters.requestSource);
+    addContains('CustomerDisplayName', this.filters.customer);
 
     if (this.filters.priority) {
       conditions.push({ DBName: 'PriorityCode', Value: this.filters.priority, DataType: DataType.Text, Operator: Operator.EqualTo });
@@ -245,6 +253,9 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
     if (to) {
       conditions.push({ DBName: 'RequestedAt', Value: String(this.loggedInUserService.formatDate(to)), DataType: DataType.Date, Operator: Operator.LessThanEqualTo });
     }
+    const [preferredFrom, preferredTo] = this.filters.preferredDateRange || [];
+    if (preferredFrom) conditions.push({ DBName: 'PreferredDate', Value: String(this.loggedInUserService.formatDate(preferredFrom)), DataType: DataType.Date, Operator: Operator.GreaterThanEqualTo });
+    if (preferredTo) conditions.push({ DBName: 'PreferredDate', Value: String(this.loggedInUserService.formatDate(preferredTo)), DataType: DataType.Date, Operator: Operator.LessThanEqualTo });
 
     return conditions;
   }
@@ -277,7 +288,7 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
   }
 
   private createEmptyFilters(): MaintenanceRequestFilters {
-    return { requestNumber: '', asset: '', requestedAtRange: null, priority: null, status: null, location: '' };
+    return { requestNumber: '', asset: '', requestedAtRange: null, priority: null, status: null, location: '', requestSource: '', customer: '', preferredDateRange: null };
   }
 
   private resetToFirstPage(): void {
@@ -308,6 +319,7 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
       filters: {
         ...this.filters,
         requestedAtRange: this.filters.requestedAtRange ? [...this.filters.requestedAtRange] : null
+        , preferredDateRange: this.filters.preferredDateRange ? [...this.filters.preferredDateRange] : null
       },
       pagination: { ...this.pgEvent }
     };
@@ -326,6 +338,7 @@ export class MaintenanceRequestListComponent implements OnInit, AfterViewInit, O
       ...this.createEmptyFilters(),
       ...state.filters,
       requestedAtRange: this.deserializeDateRange(state.filters?.requestedAtRange)
+      , preferredDateRange: this.deserializeDateRange(state.filters?.preferredDateRange)
     };
     this.pgEvent = {
       first: state.pagination.first ?? 0,

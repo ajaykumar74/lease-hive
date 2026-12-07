@@ -22,5 +22,21 @@ MaintenanceTypeDisplayName?: string;
 RequestedByPartyDisplayName?: string;
 RequestedByUserDisplayName?: string;
 LocationDisplayName?: string;
+	AssetUserId?: number;
+	AssetUserDisplayName?: string;
+	CustomerPartyId?: number;
+	CustomerDisplayName?: string;
+	PreferredDate?: Date;
+	PreferredTimeSlot?: string;
+	PreferredServiceMode?: string;
+	ConfirmedScheduledAt?: Date;
+	ProposedScheduledAt?: Date;
+	RescheduleReason?: string;
+	RejectionReason?: string;
+	ServiceProviderPartyId?: number;
+	ServiceProviderDisplayName?: string;
+	ServiceInstructions?: string;
+	WorkOrderId?: number;
+	WorkOrderNo?: string;
 
 }

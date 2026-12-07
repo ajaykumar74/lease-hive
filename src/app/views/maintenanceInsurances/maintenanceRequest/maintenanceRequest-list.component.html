@@ -38,20 +38,22 @@
                     </div>
 
                     <ng-template #requestTable>
-                        <p-table [value]="lstMain" [loading]="isLoading" [scrollable]="true" scrollHeight="flex" responsiveLayout="scroll" styleClass="list-table maintenance-request-table" [tableStyle]="{ 'min-width': '1250px' }">
+                        <p-table [value]="lstMain" [loading]="isLoading" [scrollable]="true" scrollHeight="flex" responsiveLayout="scroll" styleClass="list-table maintenance-request-table" [tableStyle]="{ 'min-width': '1900px' }">
                             <ng-template pTemplate="header">
                                 <tr>
-                                    <th>Maintenance Request No.</th><th>Asset</th><th>Problem Description</th><th>Requested At</th><th>Requested By</th><th>Priority</th><th>Status</th><th>Location</th><th class="list-actions-column">Actions</th>
+                                    <th>Maintenance Request No.</th><th>Source</th><th>Customer</th><th>Asset User</th><th>Asset</th><th>Problem Description</th><th>Preferred Schedule</th><th>Confirmed Schedule</th><th>Service Provider</th><th>Work Order</th><th>Priority</th><th>Status</th><th class="list-actions-column">Actions</th>
                                 </tr>
                                 <tr *ngIf="filterControlsVisible" class="maintenance-request-filter-row">
                                     <th><input type="search" pInputText [(ngModel)]="filters.requestNumber" (keyup.enter)="onFiltersChanged()" (blur)="onFiltersChanged()" placeholder="Request no." aria-label="Filter by maintenance request number" /></th>
+                                    <th><input type="search" pInputText [(ngModel)]="filters.requestSource" (keyup.enter)="onFiltersChanged()" (blur)="onFiltersChanged()" placeholder="Source" aria-label="Filter by source" /></th>
+                                    <th><input type="search" pInputText [(ngModel)]="filters.customer" (keyup.enter)="onFiltersChanged()" (blur)="onFiltersChanged()" placeholder="Customer" aria-label="Filter by customer" /></th>
+                                    <th></th>
                                     <th><input type="search" pInputText [(ngModel)]="filters.asset" (keyup.enter)="onFiltersChanged()" (blur)="onFiltersChanged()" placeholder="Asset" aria-label="Filter by asset" /></th>
                                     <th></th>
-                                    <th><p-calendar [(ngModel)]="filters.requestedAtRange" selectionMode="range" [readonlyInput]="true" [showIcon]="true" [showButtonBar]="true" dateFormat="dd-M-yy" appendTo="body" (onSelect)="onFiltersChanged()" (onClearClick)="onFiltersChanged()" placeholder="Date range" ariaLabel="Filter by requested date range"></p-calendar></th>
-                                    <th></th>
+                                    <th><p-calendar [(ngModel)]="filters.preferredDateRange" selectionMode="range" [readonlyInput]="true" [showIcon]="true" [showButtonBar]="true" dateFormat="dd-M-yy" appendTo="body" (onSelect)="onFiltersChanged()" (onClearClick)="onFiltersChanged()" placeholder="Preferred date"></p-calendar></th>
+                                    <th></th><th></th><th></th>
                                     <th><p-dropdown [options]="priorityOptions" optionLabel="Text" optionValue="Value" [(ngModel)]="filters.priority" (onChange)="onFiltersChanged()" [showClear]="true" appendTo="body" placeholder="Priority" ariaLabel="Filter by priority"></p-dropdown></th>
                                     <th><p-dropdown [options]="statusOptions" optionLabel="Text" optionValue="Value" [(ngModel)]="filters.status" (onChange)="onFiltersChanged()" [showClear]="true" appendTo="body" placeholder="Status" ariaLabel="Filter by status"></p-dropdown></th>
-                                    <th><input type="search" pInputText [(ngModel)]="filters.location" (keyup.enter)="onFiltersChanged()" (blur)="onFiltersChanged()" placeholder="Location" aria-label="Filter by location" /></th>
                                     <th class="maintenance-request-filter-actions"><button *ngIf="hasActiveFilters" type="button" pButton label="Clear filters" [text]="true" size="small" (click)="clearFilters()"></button></th>
                                 </tr>
                             </ng-template>
@@ -59,13 +61,11 @@
                             <ng-template pTemplate="body" let-obj>
                                 <tr>
                                     <td><button type="button" class="list-primary-link" (click)="onViewClick(obj)" [attr.aria-label]="'View maintenance request ' + obj.MaintenanceRequestNo">{{ obj.MaintenanceRequestNo || '—' }}</button></td>
-                                    <td>{{ obj.AssetDisplayName || '—' }}</td>
+                                    <td>{{ obj.RequestSourceCode || '—' }}</td><td>{{ obj.CustomerDisplayName || '—' }}</td><td>{{ obj.AssetUserDisplayName || '—' }}</td><td>{{ obj.AssetDisplayName || '—' }}</td>
                                     <td><span class="maintenance-request-description" [pTooltip]="obj.ProblemDescription" [tooltipDisabled]="!isLongDescription(obj.ProblemDescription)" tooltipPosition="top">{{ obj.ProblemDescription || '—' }}</span></td>
-                                    <td>{{ obj.RequestedAt ? (obj.RequestedAt | date:'dd MMM y, h:mm a') : '—' }}</td>
-                                    <td>{{ obj.RequestedByUserDisplayName || '—' }}</td>
+                                    <td>{{ obj.PreferredDate ? (obj.PreferredDate | date:'dd MMM y') : '—' }} {{ obj.PreferredTimeSlot || '' }}</td><td>{{ obj.ConfirmedScheduledAt ? (obj.ConfirmedScheduledAt | date:'dd MMM y, h:mm a') : (obj.ProposedScheduledAt ? 'Proposed: ' + (obj.ProposedScheduledAt | date:'dd MMM y, h:mm a') : '—') }}</td><td>{{ obj.ServiceProviderDisplayName || '—' }}</td><td><a *ngIf="obj.WorkOrderId" [routerLink]="['/maintenance-insurance/maintenance/work-orders/view', obj.WorkOrderId]">{{ obj.WorkOrderNo || obj.WorkOrderId }}</a><span *ngIf="!obj.WorkOrderId">—</span></td>
                                     <td><p-tag [value]="obj.PriorityCode || '—'" [severity]="getPrioritySeverity(obj.PriorityCode)"></p-tag></td>
                                     <td><app-status-pill [value]="obj.StatusCode"></app-status-pill></td>
-                                    <td>{{ obj.LocationDisplayName || '—' }}</td>
                                     <td><div class="list-actions">
                                         <button type="button" class="list-action view" (click)="onViewClick(obj)" pTooltip="View" tooltipPosition="top" aria-label="View maintenance request"><i class="pi pi-eye" aria-hidden="true"></i></button>
                                         <button *ngIf="permission.CanUpdate" type="button" class="list-action edit" [disabled]="!isEditable(obj)" (click)="onEditClick(obj)" [pTooltip]="isEditable(obj) ? 'Edit' : 'This request is not editable'" tooltipPosition="top" aria-label="Edit maintenance request"><i class="pi pi-pencil" aria-hidden="true"></i></button>

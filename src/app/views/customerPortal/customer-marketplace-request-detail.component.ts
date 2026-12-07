@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { MarketplaceQuoteRequest, CustomerMarketplaceService } from './customer-marketplace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-customer-marketplace-request-detail',
@@ -39,16 +41,22 @@ import { workspaceStyles } from './customer-portal-contracts.component';
     `
 })
 export class CustomerMarketplaceRequestDetailComponent implements OnInit {
+    private readonly destroyRef = inject(DestroyRef);
     request?: MarketplaceQuoteRequest;
     loading = true;
     error = '';
 
-    constructor(private readonly route: ActivatedRoute, private readonly marketplace: CustomerMarketplaceService) {}
+    constructor(private readonly route: ActivatedRoute, private readonly marketplace: CustomerMarketplaceService, private readonly userContext: CustomerPortalUserContextService) {}
 
     ngOnInit(): void {
         const id = Number(this.route.snapshot.paramMap.get('id'));
         if (!Number.isInteger(id) || id <= 0) { this.error = 'The quote request could not be found.'; this.loading = false; return; }
-        this.marketplace.request(id).subscribe({
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load(id));
+    }
+
+    private load(id: number): void {
+        this.loading = true; this.error = ''; this.request = undefined;
+        this.marketplace.request(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: request => { this.request = request; this.loading = false; },
             error: () => { this.error = 'The quote request could not be loaded.'; this.loading = false; }
         });

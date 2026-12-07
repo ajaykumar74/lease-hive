@@ -10,6 +10,7 @@ import {
     CustomerPortalWorkspaceService
 } from './customer-portal-workspace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 
 @Component({
     selector: 'app-customer-portal-support-detail',
@@ -118,7 +119,7 @@ export class CustomerPortalSupportDetailComponent implements OnInit {
     attachmentError = '';
     attachmentNotice = '';
 
-    constructor(private readonly route: ActivatedRoute, private readonly workspace: CustomerPortalWorkspaceService) {}
+    constructor(private readonly route: ActivatedRoute, private readonly workspace: CustomerPortalWorkspaceService, private readonly userContext: CustomerPortalUserContextService) {}
 
     ngOnInit(): void {
         if (this.route.snapshot.queryParamMap.get('attachments') === 'retry') {
@@ -131,7 +132,7 @@ export class CustomerPortalSupportDetailComponent implements OnInit {
             return;
         }
 
-        this.loadTicket(ticketId);
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadTicket(ticketId));
     }
 
     postReply(): void {

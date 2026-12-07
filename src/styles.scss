@@ -21,6 +21,20 @@
 .bi-page-header__caption small { display: block; margin-top: .35rem; color: var(--text-color-secondary); }
 .bi-page-header__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 
+// Tax context controls for provider-submitted maintenance estimates.
+.workspace .tax-context {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-top: 1rem;
+}
+
+.workspace .tax-context label { display: grid; gap: .35rem; font-size: .8rem; }
+
+@media (max-width: 800px) {
+    .workspace .tax-context { grid-template-columns: 1fr; }
+}
+
 // Status treatment for invoices originating from a non-issuable TEST billing run.
 .invoice-test-banner {
     display: flex;

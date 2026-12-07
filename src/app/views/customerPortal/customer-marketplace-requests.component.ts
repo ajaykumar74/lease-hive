@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CustomerMarketplaceService, MarketplaceQuoteRequest } from './customer-marketplace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CustomerPortalSupportParty, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
 
 @Component({
@@ -87,7 +89,8 @@ import { CustomerPortalSupportParty, CustomerPortalWorkspaceService } from './cu
                     <div class="request-form__body">
                         <div class="form-grid">
                             <div class="field field--full"><label>Customer account</label><div class="customer-account" *ngIf="selectedParty; else loadingParty"><i class="pi pi-building"></i><span>{{ selectedParty.Name }}</span></div><ng-template #loadingParty><div class="customer-account customer-account--loading"><i class="pi pi-spin pi-spinner"></i><span>{{ partiesLoading ? 'Loading your customer account…' : 'Customer account unavailable' }}</span></div></ng-template></div>
-                            <div class="field"><label for="requested-for">Requested for</label><select id="requested-for" class="p-inputtext" formControlName="RequestedFor"><option value="MYSELF">Myself</option><option value="EXISTING_ASSET_USER">Existing asset user</option><option value="NEW_INTENDED_USER">New intended user</option><option value="COMPANY_POOL">Company pool / unassigned</option></select></div>
+                            <div class="field"><label for="requested-for">Requested for</label><select id="requested-for" class="p-inputtext" formControlName="RequestedFor" [disabled]="!!selectedAssetUserId"><option value="MYSELF">Myself</option><option value="EXISTING_ASSET_USER">Existing asset user</option><option value="NEW_INTENDED_USER">New intended user</option><option value="COMPANY_POOL">Company pool / unassigned</option></select></div>
+                            <p class="submission-note field--full" *ngIf="selectedAssetUserId"><i class="pi pi-user"></i><span>Submitting this quote request for <strong>{{ actingForLabel }}</strong>.</span></p>
                             <div class="field field--full" *ngIf="form.value.RequestedFor === 'EXISTING_ASSET_USER'"><label for="asset-user-id">Existing asset user ID</label><input id="asset-user-id" class="p-inputtext" type="number" min="1" formControlName="ExistingAssetUserId" placeholder="Enter the existing asset user ID"></div>
                             <div class="field field--full" *ngIf="form.value.RequestedFor === 'NEW_INTENDED_USER'"><label for="intended-user-name">Intended user name</label><input id="intended-user-name" class="p-inputtext" formControlName="NewIntendedUserName" placeholder="Enter the intended user's name"></div>
                             <div class="field field--full"><label for="remarks">Remarks for our leasing team <small>(optional)</small></label><textarea id="remarks" class="p-inputtext" formControlName="Remarks" placeholder="Add delivery, usage, or other requirements that will help us prepare your quotation."></textarea></div>
@@ -107,6 +110,7 @@ import { CustomerPortalSupportParty, CustomerPortalWorkspaceService } from './cu
     `
 })
 export class CustomerMarketplaceRequestsComponent implements OnInit {
+    private readonly destroyRef = inject(DestroyRef);
     requests: MarketplaceQuoteRequest[] = [];
     isNew = false;
     saving = false;
@@ -126,14 +130,19 @@ export class CustomerMarketplaceRequestsComponent implements OnInit {
     constructor(
         private readonly marketplace: CustomerMarketplaceService,
         private readonly workspace: CustomerPortalWorkspaceService,
-        private readonly router: Router
+        private readonly router: Router,
+        private readonly userContext: CustomerPortalUserContextService
     ) {}
+
+    get selectedAssetUserId(): number | null { return this.userContext.selectedAssetUserId; }
+    get actingForLabel(): string { return this.userContext.selectedUserLabel; }
 
     ngOnInit(): void {
         this.configuration = history.state?.configuration;
         this.selectedOffer = history.state?.offer;
         this.isNew = this.router.url.startsWith('/customer-portal/quote-requests/new');
-        if (!this.isNew) this.load();
+        if (this.selectedAssetUserId) this.form.patchValue({ RequestedFor: 'EXISTING_ASSET_USER', ExistingAssetUserId: this.selectedAssetUserId });
+        if (!this.isNew) this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
         if (this.isNew && !this.configuration) this.error = 'Choose an offering before submitting a request.';
         if (this.isNew) this.loadAvailableParties();
     }
@@ -177,7 +186,7 @@ export class CustomerMarketplaceRequestsComponent implements OnInit {
             Remarks: value.Remarks,
             IntendedUsers: [{
                 RequestedFor: value.RequestedFor,
-                ExistingAssetUserId: value.ExistingAssetUserId,
+                ExistingAssetUserId: this.selectedAssetUserId || value.ExistingAssetUserId,
                 NewIntendedUserName: value.NewIntendedUserName,
                 Quantity: this.configuration.Quantity
             }]

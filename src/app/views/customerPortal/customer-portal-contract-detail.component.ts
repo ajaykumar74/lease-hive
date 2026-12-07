@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CustomerPortalContract, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 
 @Component({
     selector: 'app-customer-portal-contract-detail', standalone: true,
@@ -26,9 +27,10 @@ import { workspaceStyles } from './customer-portal-contracts.component';
 })
 export class CustomerPortalContractDetailComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef); contract?: CustomerPortalContract; loading = true; error = '';
-    constructor(private readonly route: ActivatedRoute, private readonly workspace: CustomerPortalWorkspaceService) {}
+    constructor(private readonly route: ActivatedRoute, private readonly workspace: CustomerPortalWorkspaceService, private readonly userContext: CustomerPortalUserContextService) {}
     get currencyCode(): string { return this.contract?.CurrencyCode || 'USD'; }
-    ngOnInit(): void { const id = Number(this.route.snapshot.paramMap.get('id')); if (!id) { this.error = 'The contract reference is invalid.'; this.loading = false; return; } this.workspace.contract(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: value => this.contract = value, error: () => { this.error = 'This contract is unavailable.'; this.loading = false; }, complete: () => this.loading = false }); }
+    ngOnInit(): void { const id = Number(this.route.snapshot.paramMap.get('id')); if (!id) { this.error = 'The contract reference is invalid.'; this.loading = false; return; } this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load(id)); }
+    private load(id: number): void { this.loading = true; this.error = ''; this.contract = undefined; this.workspace.contract(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: value => this.contract = value, error: () => { this.error = 'This contract is unavailable.'; this.loading = false; }, complete: () => this.loading = false }); }
     displayCode(value?: string): string { return (value || '').split('_').filter(Boolean).map(word => word.charAt(0) + word.slice(1).toLowerCase()).join(' '); }
     viewAgreement(): void { this.openAgreement(false); }
     downloadAgreement(): void { this.openAgreement(true); }

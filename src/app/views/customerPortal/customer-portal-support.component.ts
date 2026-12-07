@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CustomerPortalSupportTicket, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
 
 @Component({
@@ -67,9 +68,15 @@ export class CustomerPortalSupportComponent implements OnInit {
     loading = true;
     error = '';
 
-    constructor(private readonly workspace: CustomerPortalWorkspaceService) {}
+    constructor(private readonly workspace: CustomerPortalWorkspaceService, private readonly userContext: CustomerPortalUserContextService) {}
 
     ngOnInit(): void {
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+    }
+
+    private load(): void {
+        this.loading = true;
+        this.error = '';
         this.workspace.supportTickets().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: tickets => this.tickets = tickets || [],
             error: () => {

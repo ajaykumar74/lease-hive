@@ -12,6 +12,7 @@ import {
     CustomerPortalWorkspaceService
 } from './customer-portal-workspace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 
 @Component({
     selector: 'app-customer-portal-support-create',
@@ -28,13 +29,14 @@ import { workspaceStyles } from './customer-portal-contracts.component';
       <p *ngIf="loading" class="state">Loading ticket options…</p>
 
       <form *ngIf="!loading" class="form-card" (ngSubmit)="create()">
+        <p *ngIf="actingForLabel" class="context-note"><i class="pi pi-user"></i> Creating this ticket for <strong>{{ actingForLabel }}</strong>.</p>
         <div class="form-grid">
           <div class="field required"><label for="party">Party</label><select id="party" [(ngModel)]="draft.PartyId" name="PartyId" (ngModelChange)="onPartyChanged()"><option [ngValue]="null">Select party</option><option *ngFor="let party of parties" [ngValue]="party.Id">{{ party.Name }}</option></select></div>
           <div class="field"><label for="location">Party Location</label><select id="location" [(ngModel)]="draft.PartyLocationId" name="PartyLocationId" [disabled]="!draft.PartyId"><option [ngValue]="null">Select location</option><option *ngFor="let item of partyLocations" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
           <div class="field"><label for="profile">Customer Profile</label><select id="profile" [(ngModel)]="draft.CustomerProfileId" name="CustomerProfileId" [disabled]="!draft.PartyId"><option [ngValue]="null">Select customer profile</option><option *ngFor="let item of customerProfiles" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
           <div class="field"><label for="contract">Lease Contract</label><select id="contract" [(ngModel)]="draft.LeaseContractId" name="LeaseContractId" [disabled]="!draft.PartyId"><option [ngValue]="null">Select lease contract</option><option *ngFor="let item of leaseContracts" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
           <div class="field"><label for="asset">Asset</label><select id="asset" [(ngModel)]="draft.AssetId" name="AssetId" [disabled]="!draft.PartyId" (ngModelChange)="onAssetChanged()"><option [ngValue]="null">Select asset</option><option *ngFor="let item of assets" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
-          <div class="field"><label for="assetUser">Asset User</label><select id="assetUser" [(ngModel)]="draft.AssetUserId" name="AssetUserId" [disabled]="!draft.AssetId"><option [ngValue]="null">Select asset user</option><option *ngFor="let item of assetUsers" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
+          <div class="field"><label for="assetUser">Asset User</label><select id="assetUser" [(ngModel)]="draft.AssetUserId" name="AssetUserId" [disabled]="!draft.AssetId || !!selectedAssetUserId"><option [ngValue]="null">Select asset user</option><option *ngFor="let item of assetUsers" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
           <div class="field"><label for="contact">Party Contact</label><select id="contact" [(ngModel)]="draft.RequesterPartyContactId" name="RequesterPartyContactId" [disabled]="!draft.PartyId"><option [ngValue]="null">Select party contact</option><option *ngFor="let item of partyContacts" [ngValue]="item.Id">{{ item.DisplayText }}</option></select></div>
           <div class="field required"><label for="ticketType">Ticket Type</label><select id="ticketType" [(ngModel)]="draft.TicketTypeCode" name="TicketTypeCode"><option [ngValue]="''">Select ticket type</option><option *ngFor="let item of ticketTypes" [value]="item.Value">{{ item.Text }}</option></select></div>
           <div class="field required"><label for="category">Category</label><select id="category" [(ngModel)]="draft.CategoryCode" name="CategoryCode"><option [ngValue]="''">Select category</option><option *ngFor="let item of categories" [value]="item.Value">{{ item.Text }}</option></select></div>
@@ -62,7 +64,7 @@ import { workspaceStyles } from './customer-portal-contracts.component';
     </section>
     `,
     styles: [workspaceStyles, `
-      .form-card{padding:1.25rem;border:1px solid var(--surface-border);border-radius:.75rem;background:var(--surface-card)}
+      .form-card{padding:1.25rem;border:1px solid var(--surface-border);border-radius:.75rem;background:var(--surface-card)}.context-note{margin:0 0 1rem;padding:.7rem;border-radius:.45rem;background:#eaf5fa;color:#165a72}
       .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
       .field{display:flex;flex-direction:column;gap:.35rem}.field.full{grid-column:1 / -1}.field label{font-weight:700}.field.required label:after{content:' *';color:#b42318}
       .field input,.field select,.field textarea{width:100%;box-sizing:border-box;padding:.65rem;border:1px solid var(--surface-border);border-radius:.4rem;background:var(--surface-card);color:var(--text-color)}
@@ -95,9 +97,13 @@ export class CustomerPortalSupportCreateComponent implements OnInit {
     error = '';
     draft = this.emptyDraft();
 
-    constructor(private readonly workspace: CustomerPortalWorkspaceService, private readonly router: Router) {}
+    constructor(private readonly workspace: CustomerPortalWorkspaceService, private readonly router: Router, private readonly userContext: CustomerPortalUserContextService) {}
+
+    get selectedAssetUserId(): number | null { return this.userContext.selectedAssetUserId; }
+    get actingForLabel(): string | null { return this.selectedAssetUserId ? this.userContext.selectedUserLabel : null; }
 
     ngOnInit(): void {
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(assetUserId => this.draft.AssetUserId = assetUserId);
         this.workspace.supportTicketPicklists().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: picklists => {
                 this.ticketTypes = picklists?.TicketTypes || [];
@@ -138,14 +144,14 @@ export class CustomerPortalSupportCreateComponent implements OnInit {
         this.draft.CustomerProfileId = null;
         this.draft.LeaseContractId = null;
         this.draft.AssetId = null;
-        this.draft.AssetUserId = null;
+        this.draft.AssetUserId = this.selectedAssetUserId;
         this.draft.RequesterPartyContactId = null;
         this.clearRelatedLookups();
         this.loadRelatedLookups();
     }
 
     onAssetChanged(): void {
-        this.draft.AssetUserId = null;
+        this.draft.AssetUserId = this.selectedAssetUserId;
         this.assetUsers = [];
         this.loadRelatedLookups();
     }
@@ -223,6 +229,7 @@ export class CustomerPortalSupportCreateComponent implements OnInit {
                 this.leaseContracts = lookups?.LeaseContracts || [];
                 this.assets = lookups?.Assets || [];
                 this.assetUsers = lookups?.AssetUsers || [];
+                if (this.selectedAssetUserId) this.draft.AssetUserId = this.selectedAssetUserId;
                 this.partyContacts = lookups?.PartyContacts || [];
             },
             error: () => this.error = 'Ticket lookup options could not be loaded for the selected party.'

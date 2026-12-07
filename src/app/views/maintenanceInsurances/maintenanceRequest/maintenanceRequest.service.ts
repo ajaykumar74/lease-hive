@@ -62,6 +62,22 @@ export class MaintenanceRequestService extends BaseCrudService<any> {
       );
   }
 
+  reject(id: number, reason: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/reject`, { reason }, { headers: this.headers }).pipe(catchError(this.baseService.handleError));
+  }
+
+  setSchedule(id: number, schedule: { confirmedScheduledAt?: string; proposedScheduledAt?: string; reason?: string }): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/schedule`, schedule, { headers: this.headers }).pipe(catchError(this.baseService.handleError));
+  }
+
+  assignProvider(id: number, assignment: { serviceProviderPartyId: number; serviceLocationId?: number; serviceInstructions?: string }): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/provider`, assignment, { headers: this.headers }).pipe(catchError(this.baseService.handleError));
+  }
+
+  getScheduleHistory(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${id}/schedule-history`, { headers: this.headers }).pipe(catchError(this.baseService.handleError));
+  }
+
   GetAll(IsDeleted: Boolean): Observable<any> {
     return this.getAll();
   }
