@@ -28,6 +28,7 @@ export class CustomerInvoiceViewComponent implements OnInit {
     receivable: any = null;
     taxBreakdown: any[] = [];
     taxClassifications: any[] = [];
+    accountingEntries: any[] = [];
     
 
     constructor( 
@@ -66,6 +67,7 @@ export class CustomerInvoiceViewComponent implements OnInit {
                 this.loadReceivable();
                 this.loadTaxBreakdown();
                 this.loadTaxClassifications();
+                this.loadAccountingEntries();
             },
             error: err => { },
             complete: () => { this.spinner.hide(); this.isLoading = false; }
@@ -169,6 +171,7 @@ export class CustomerInvoiceViewComponent implements OnInit {
             error: () => this.taxClassifications = []
         });
     }
+    private loadAccountingEntries(): void { if (!this.isIssued) { this.accountingEntries=[]; return; } this.customerInvoiceService.getAccountingEntries(this.selectedId).subscribe({ next: r => this.accountingEntries=r?.data||[], error: () => this.accountingEntries=[] }); }
 
     private openPdf(blob: Blob, filename: string): void {
         const url = URL.createObjectURL(blob);

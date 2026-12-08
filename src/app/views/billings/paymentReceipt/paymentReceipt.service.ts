@@ -63,6 +63,7 @@ export class PaymentReceiptService extends BaseCrudService<any> {
     return this.http.post<any>(`${this.baseUrl}/${id}/allocations`, request, { headers: this.headers })
       .pipe(catchError(this.baseService.handleError));
   }
+  getAccountingEntries(id: number): Observable<any> { return this.http.get<any>(`${this.baseUrl}/${id}/accounting-entries`, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
 }
 
 

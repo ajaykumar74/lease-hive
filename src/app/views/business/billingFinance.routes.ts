@@ -65,6 +65,7 @@ const moduleRoutes: Routes = [
     route('customer-statements', 'Customer Statements', () => import('@/views/billings/customerStatementSnapshot/customerStatementSnapshot.module').then(m => m.CustomerStatementSnapshotModule)),
     route('payments/receipts', 'Payment Receipts', () => import('@/views/billings/paymentReceipt/paymentReceipt.module').then(m => m.PaymentReceiptModule)),
     route('payments/allocation', 'Payment Allocation', () => import('@/views/billings/paymentAllocation/paymentAllocation.module').then(m => m.PaymentAllocationModule)),
+    route('payables', 'Payables', () => import('@/views/expensePayables/expense-payables.module').then(m => m.ExpensePayablesModule)),
     route('deposits/transactions', 'Deposit Transactions', () => import('@/views/billings/depositTransaction/depositTransaction.module').then(m => m.DepositTransactionModule)),
     route('deposits', 'Customer Deposits', () => import('@/views/billings/customerDeposit/customerDeposit.module').then(m => m.CustomerDepositModule)),
     route('accounting/events', 'Accounting Events', () => import('@/views/billings/accountingEvent/accountingEvent.module').then(m => m.AccountingEventModule)),

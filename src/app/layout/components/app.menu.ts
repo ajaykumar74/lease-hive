@@ -2142,6 +2142,14 @@ export class AppMenu implements OnInit, OnDestroy {
                                     ]
                                 },
                                 {
+                                    label: 'Payables', icon: 'pi pi-fw pi-wallet', items: [
+                                        { label: 'Supplier Payables', icon: 'pi pi-fw pi-building', routerLink: ['/billing-finance/payables'] },
+                                        { label: 'Service Provider Payables', icon: 'pi pi-fw pi-wrench', routerLink: ['/billing-finance/payables'] },
+                                        { label: 'Insurance Payables', icon: 'pi pi-fw pi-shield', routerLink: ['/billing-finance/payables'] },
+                                        { label: 'Outgoing Payments', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/payables'] }
+                                    ]
+                                },
+                                {
                                     label: 'Deposits',
                                     icon: 'pi pi-fw pi-inbox',
                                     items: [

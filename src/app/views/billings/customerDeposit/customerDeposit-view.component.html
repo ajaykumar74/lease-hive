@@ -1,45 +1,140 @@
 <div class="container">
-	<div class="grid">
-		<div class="col-12 md:col-12">
-			<div class="card p-fluid">
-				<app-message [AlertType]="'message'"></app-message>
-				<app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission"
-					[Caption]="Caption" [PageType]="'View'"></app-toolbar-buttons>
-					<app-spinner></app-spinner>
-					<form> 
-				<p-fluid>
-		      			<div class="flex mt-8">
-						<div class="card flex flex-col gap-4 w-full"> 
- 						<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Lease Contract Id" [value]="customerDeposit.LeaseContractId">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Lease Contract Deposit Id" [value]="customerDeposit.LeaseContractDepositId">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Customer Party Id" [value]="customerDeposit.CustomerPartyId">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Billing Organisation Id" [value]="customerDeposit.BillingOrganisationId">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Deposit Type Code" [value]="customerDeposit.DepositTypeCode">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Currency Code" [value]="customerDeposit.CurrencyCode">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Required Amount" [value]="customerDeposit.RequiredAmount">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Received Amount" [value]="customerDeposit.ReceivedAmount">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Utilized Amount" [value]="customerDeposit.UtilizedAmount">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Refunded Amount" [value]="customerDeposit.RefundedAmount">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Forfeited Amount" [value]="customerDeposit.ForfeitedAmount">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Available Balance" [value]="customerDeposit.AvailableBalance">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Deposit Status" [value]="customerDeposit.DepositStatus">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Record Status" [value]="customerDeposit.RecordStatus">
-								</app-view-field></div></div>
+    <div class="grid">
+        <div class="col-12 md:col-12">
+            <div class="card p-fluid">
+                <app-message [AlertType]="'message'"></app-message>
+                <app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission" [Caption]="Caption" [PageType]="'View'"></app-toolbar-buttons>
+                <app-spinner></app-spinner>
+                <section class="card mb-4">
+                    <h4 class="mt-0">Security Deposit Accounting</h4>
+                    <div class="grid" *ngIf="accountingBalance">
+                        <div class="col-6 md:col-3">
+                            <small>Collected</small>
+                            <div class="text-xl font-semibold">{{ accountingBalance.CollectedAmount | number: '1.2-2' }}</div>
+                        </div>
+                        <div class="col-6 md:col-3">
+                            <small>Adjusted</small>
+                            <div class="text-xl font-semibold">{{ accountingBalance.AdjustedAmount | number: '1.2-2' }}</div>
+                        </div>
+                        <div class="col-6 md:col-3">
+                            <small>Refunded</small>
+                            <div class="text-xl font-semibold">{{ accountingBalance.RefundedAmount | number: '1.2-2' }}</div>
+                        </div>
+                        <div class="col-6 md:col-3">
+                            <small>Available</small>
+                            <div class="text-xl font-semibold">{{ accountingBalance.AvailableAmount | number: '1.2-2' }}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 align-items-end mt-3" *ngIf="permission?.CanUpdate">
+                        <div>
+                            <label class="block mb-1">Action</label
+                            ><p-dropdown
+                                [options]="[
+                                    { label: 'Collect', value: 'collections' },
+                                    { label: 'Refund', value: 'refunds' },
+                                    { label: 'Adjust to receivable', value: 'adjustments' }
+                                ]"
+                                [(ngModel)]="transactionType"
+                                [ngModelOptions]="{ standalone: true }"
+                            ></p-dropdown>
+                        </div>
+                        <div><label class="block mb-1">Amount</label><p-inputNumber [(ngModel)]="transactionAmount" [ngModelOptions]="{ standalone: true }" [min]="0.01" mode="decimal" [minFractionDigits]="2"></p-inputNumber></div>
+                        <button pButton type="button" label="Post accounting transaction" icon="pi pi-send" [loading]="isPostingTransaction" (click)="postAccountingTransaction()"></button>
+                    </div>
+                </section>
+                <section class="card mb-4">
+                    <h4 class="mt-0">Transaction History</h4>
+                    <p-table [value]="accountingHistory"
+                        ><ng-template pTemplate="header"
+                            ><tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Journal</th>
+                            </tr></ng-template
+                        ><ng-template pTemplate="body" let-row
+                            ><tr>
+                                <td>{{ row.TransactionType }}</td>
+                                <td>{{ row.TransactionDate | date: 'mediumDate' }}</td>
+                                <td>{{ row.Amount | number: '1.2-2' }}</td>
+                                <td>{{ row.PostingStatus }}</td>
+                                <td>{{ row.JournalId || '—' }}</td>
+                            </tr></ng-template
+                        ><ng-template pTemplate="emptymessage"
+                            ><tr>
+                                <td colspan="5">No accounting transactions have been posted for this deposit.</td>
+                            </tr></ng-template
+                        ></p-table
+                    >
+                </section>
+                <form>
+                    <p-fluid>
+                        <div class="flex mt-8">
+                            <div class="card flex flex-col gap-4 w-full">
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Lease Contract Id" [value]="customerDeposit.LeaseContractId"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Lease Contract Deposit Id" [value]="customerDeposit.LeaseContractDepositId"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Customer Party Id" [value]="customerDeposit.CustomerPartyId"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Billing Organisation Id" [value]="customerDeposit.BillingOrganisationId"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Deposit Type Code" [value]="customerDeposit.DepositTypeCode"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Currency Code" [value]="customerDeposit.CurrencyCode"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Required Amount" [value]="customerDeposit.RequiredAmount"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Received Amount" [value]="customerDeposit.ReceivedAmount"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Utilized Amount" [value]="customerDeposit.UtilizedAmount"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Refunded Amount" [value]="customerDeposit.RefundedAmount"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Forfeited Amount" [value]="customerDeposit.ForfeitedAmount"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Available Balance" [value]="customerDeposit.AvailableBalance"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Deposit Status" [value]="customerDeposit.DepositStatus"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Record Status" [value]="customerDeposit.RecordStatus"> </app-view-field>
+                                    </div>
+                                </div>
 
-						<app-audit-details [model]="customerDeposit"></app-audit-details>
-						</div>
-					</div>
- 				</p-fluid> 	
-
-
-					</form>
-			</div>
-		</div>
-	</div>
+                                <app-audit-details [model]="customerDeposit"></app-audit-details>
+                            </div>
+                        </div>
+                    </p-fluid>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
