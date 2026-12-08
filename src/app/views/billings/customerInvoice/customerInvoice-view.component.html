@@ -201,6 +201,7 @@
                                 </div>
 
                                 <app-audit-details [model]="customerInvoice"></app-audit-details>
+                                <app-financial-adjustment-related-details [sourceType]="'CustomerInvoice'" [sourceReference]="'' + customerInvoice.Id" [allowCreate]="!!permission.CanCreate" [adjustments]="true" [context]="{ organisationId: customerInvoice.BillingOrganisationId, partyId: customerInvoice.CustomerPartyId, partyRole: 'CUSTOMER', contractId: customerInvoice.LeaseContractId, originalInvoiceReference: customerInvoice.InvoiceId, currencyCode: customerInvoice.CurrencyCode, exchangeRate: customerInvoice.ExchangeRate, originalExpenseAmount: customerInvoice.GrossAmount, eligibleRecoveryAmount: customerInvoice.GrossAmount, netAmount: customerInvoice.SubtotalAmount, taxAmount: customerInvoice.TaxAmount, lineDescription: 'Customer invoice adjustment - ' + customerInvoice.InvoiceId, reasonCode: 'CUSTOMER_INVOICE_ADJUSTMENT' }"></app-financial-adjustment-related-details>
                             </div>
                         </div>
                     </p-fluid>

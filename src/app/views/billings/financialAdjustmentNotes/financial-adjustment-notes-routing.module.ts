@@ -1,0 +1,2 @@
+import { NgModule } from '@angular/core'; import { RouterModule, Routes } from '@angular/router'; import { FinancialAdjustmentNotesComponent } from './financial-adjustment-notes.component';
+const routes: Routes = [{ path: '', component: FinancialAdjustmentNotesComponent }]; @NgModule({ imports: [RouterModule.forChild(routes)], exports: [RouterModule] }) export class FinancialAdjustmentNotesRoutingModule {}

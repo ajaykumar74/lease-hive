@@ -21,6 +21,7 @@ import { InsurancePolicyCreateComponent } from './insurancePolicy-create.compone
 import { InsurancePolicyEditComponent } from './insurancePolicy-edit.component';
 import { InsurancePolicyViewComponent } from './insurancePolicy-view.component';
 import { InsurancePolicyRoutingModule } from './insurancePolicy-routing.module';
+import { FinancialAdjustmentRelatedDetailsModule } from '../../billings/financialAdjustmentNotes/financial-adjustment-related-details.module';
 
 
 
@@ -43,6 +44,7 @@ import { InsurancePolicyRoutingModule } from './insurancePolicy-routing.module';
 		MySharedModule, 
 		FluidModule,
 		InsurancePolicyRoutingModule,
+		FinancialAdjustmentRelatedDetailsModule,
 	],
 	declarations: [
 		InsurancePolicyCreateComponent,

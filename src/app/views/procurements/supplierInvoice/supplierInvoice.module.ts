@@ -23,6 +23,7 @@ import { SupplierInvoiceCreateComponent } from './supplierInvoice-create.compone
 import { SupplierInvoiceEditComponent } from './supplierInvoice-edit.component';
 import { SupplierInvoiceViewComponent } from './supplierInvoice-view.component';
 import { SupplierInvoiceRoutingModule } from './supplierInvoice-routing.module';
+import { FinancialAdjustmentRelatedDetailsModule } from '../../billings/financialAdjustmentNotes/financial-adjustment-related-details.module';
 
 
 
@@ -47,6 +48,7 @@ import { SupplierInvoiceRoutingModule } from './supplierInvoice-routing.module';
 		ConfirmDialogModule,
 		TagModule,
 		SupplierInvoiceRoutingModule,
+		FinancialAdjustmentRelatedDetailsModule,
 	],
 	declarations: [
 		SupplierInvoiceCreateComponent,

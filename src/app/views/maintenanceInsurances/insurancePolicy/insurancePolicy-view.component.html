@@ -36,6 +36,11 @@
 								</app-view-field></div></div>
 
 						<app-audit-details [model]="insurancePolicy"></app-audit-details>
+						<app-financial-adjustment-related-details
+							[sourceType]="'InsurancePolicy'" [sourceReference]="'' + insurancePolicy.Id"
+							[allowCreate]="!!permission.CanCreate" [recovery]="true"
+							[context]="{ organisationId: insurancePolicy.OrganisationId, partyId: insurancePolicy.InsurerPartyId, partyRole: 'CUSTOMER', originalInvoiceReference: insurancePolicy.PolicyNo, currencyCode: insurancePolicy.CurrencyCode, originalExpenseAmount: insurancePolicy.PremiumAmount + insurancePolicy.TaxAmount, eligibleRecoveryAmount: insurancePolicy.PremiumAmount + insurancePolicy.TaxAmount, netAmount: insurancePolicy.PremiumAmount, taxAmount: insurancePolicy.TaxAmount, lineDescription: 'Insurance premium recovery - ' + insurancePolicy.PolicyNo, reasonCode: 'INSURANCE_RECOVERY' }">
+						</app-financial-adjustment-related-details>
 						</div>
 					</div>
  				</p-fluid> 	

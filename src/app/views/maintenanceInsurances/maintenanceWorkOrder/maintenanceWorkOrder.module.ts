@@ -21,6 +21,7 @@ import { MaintenanceWorkOrderCreateComponent } from './maintenanceWorkOrder-crea
 import { MaintenanceWorkOrderEditComponent } from './maintenanceWorkOrder-edit.component';
 import { MaintenanceWorkOrderViewComponent } from './maintenanceWorkOrder-view.component';
 import { MaintenanceWorkOrderRoutingModule } from './maintenanceWorkOrder-routing.module';
+import { FinancialAdjustmentRelatedDetailsModule } from '../../billings/financialAdjustmentNotes/financial-adjustment-related-details.module';
 
 
 
@@ -43,6 +44,7 @@ import { MaintenanceWorkOrderRoutingModule } from './maintenanceWorkOrder-routin
 		MySharedModule, 
 		FluidModule,
 		MaintenanceWorkOrderRoutingModule,
+		FinancialAdjustmentRelatedDetailsModule,
 	],
 	declarations: [
 		MaintenanceWorkOrderCreateComponent,
