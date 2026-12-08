@@ -1,0 +1,29 @@
+<div class="ledger-page">
+    <div class="card">
+        <div class="ledger-heading"><div><h2>{{ title }}</h2><span>Posted accounting transactions only</span></div><button pButton label="Export Excel" icon="pi pi-download" (click)="export()" [disabled]="loading"></button></div>
+        <div class="ledger-filters">
+            <label>Currency<input pInputText [(ngModel)]="request.CurrencyCode" maxlength="10" /></label>
+            <label>From date<input type="date" pInputText [(ngModel)]="request.FromDate" /></label>
+            <label>To date<input type="date" pInputText [(ngModel)]="request.ToDate" /></label>
+            <label>Account head ID<input type="number" pInputText [(ngModel)]="request.AccountHeadId" /></label>
+            <label *ngIf="showParty">Party ID<input type="number" pInputText [(ngModel)]="request.PartyId" /></label>
+            <label *ngIf="showAssetUser">Asset user ID<input type="number" pInputText [(ngModel)]="request.AssetUserId" /></label>
+            <label *ngIf="showAsset">Asset ID<input type="number" pInputText [(ngModel)]="request.AssetId" /></label>
+            <button pButton label="Apply" icon="pi pi-filter" (click)="load()" [disabled]="loading"></button><button pButton label="Clear" class="p-button-text" (click)="clear()"></button>
+        </div>
+        <p-message *ngIf="error" severity="error" [text]="error"></p-message>
+    </div>
+    <div class="summary-grid" *ngIf="result.summary">
+        <div class="card"><span>Opening balance</span><strong>{{ amount(result.summary.openingBalance) | number:'1.2-2' }}</strong></div>
+        <div class="card"><span>Total debits</span><strong>{{ amount(result.summary.totalDebits) | number:'1.2-2' }}</strong></div>
+        <div class="card"><span>Total credits</span><strong>{{ amount(result.summary.totalCredits) | number:'1.2-2' }}</strong></div>
+        <div class="card"><span>Closing balance</span><strong>{{ amount(result.summary.closingBalance) | number:'1.2-2' }}</strong></div>
+        <div class="card" *ngIf="showParty || showAssetUser"><span>Receivables / Payables</span><strong>{{ amount(result.summary.outstandingReceivables) | number:'1.2-2' }} / {{ amount(result.summary.outstandingPayables) | number:'1.2-2' }}</strong></div>
+        <div class="card" *ngIf="showAsset"><span>Net book value</span><strong>{{ amount(result.summary.netBookValue) | number:'1.2-2' }}</strong></div>
+    </div>
+    <div class="card"><p-table [value]="result.records" [loading]="loading" [scrollable]="true" scrollHeight="520px" responsiveLayout="scroll">
+        <ng-template pTemplate="header"><tr><th>Date</th><th>Posting</th><th>Journal</th><th>Voucher</th><th>Account</th><th>Source</th><th>Party</th><th class="amount">Debit</th><th class="amount">Credit</th><th class="amount">Balance</th></tr></ng-template>
+        <ng-template pTemplate="body" let-row><tr><td>{{ row.transactionDate | date:'dd-MMM-yyyy' }}</td><td>{{ row.postingDate | date:'dd-MMM-yyyy' }}</td><td><a [routerLink]="['/billing-finance/accounting/journal-entries']" [queryParams]="{ id: row.journalId }">{{ row.journalNumber }}</a></td><td>{{ row.voucherType }}</td><td>{{ row.accountCode }} — {{ row.accountName }}</td><td>{{ row.sourceTransactionReference || row.sourceTransactionType }}</td><td>{{ row.partyId || '—' }}</td><td class="amount">{{ amount(row.debitAmount) | number:'1.2-2' }}</td><td class="amount">{{ amount(row.creditAmount) | number:'1.2-2' }}</td><td class="amount">{{ amount(row.runningBalance) | number:'1.2-2' }}</td></tr></ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="10">No posted transactions match the selected filters.</td></tr></ng-template>
+    </p-table></div>
+</div>

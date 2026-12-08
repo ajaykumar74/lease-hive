@@ -93,6 +93,8 @@ const moduleRoutes: Routes = [
     ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/party-opening-balances', 'Party Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('accounting/journal-entries', 'Journal Entries', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('financial-ledgers/outstanding', 'Outstanding Statements', () => import('@/views/financialLedgers/outstanding-statements.module').then(m => m.OutstandingStatementsModule))
+    ,route('financial-ledgers/:ledgerType', 'Financial Ledgers', () => import('@/views/financialLedgers/financial-ledgers.module').then(m => m.FinancialLedgersModule))
     ,route('accounting/create-journal-entry', 'Create Journal Entry', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
     ,route('configuration/accounting-posting-rules', 'Accounting Posting Rules', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
 ];
