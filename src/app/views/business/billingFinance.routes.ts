@@ -82,6 +82,13 @@ const moduleRoutes: Routes = [
     route('configuration/invoice-statuses', 'Invoice Statuses', () => import('@/views/billings/invoiceStatus/invoiceStatus.module').then(m => m.InvoiceStatusModule)),
     route('configuration/receipt-statuses', 'Receipt Statuses', () => import('@/views/billings/receiptStatus/receiptStatus.module').then(m => m.ReceiptStatusModule)),
     route('configuration/account-mapping', 'Finance Account Mapping', () => import('@/views/billings/financeAccountMapping/financeAccountMapping.module').then(m => m.FinanceAccountMappingModule))
+    ,route('configuration/account-groups', 'Account Groups', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/account-heads', 'Account Heads', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/default-account-mapping', 'Default Account Mapping', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/financial-years', 'Financial Years', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/accounting-periods', 'Accounting Periods', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/party-opening-balances', 'Party Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
 ];
 
 const modulePaths = new Set(moduleRoutes.map(item => item.path));
