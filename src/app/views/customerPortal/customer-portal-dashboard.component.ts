@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { CustomerPortalDashboard, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 
 @Component({
     selector: 'app-customer-portal-dashboard',
@@ -19,10 +20,16 @@ export class CustomerPortalDashboardComponent implements OnInit {
 
     constructor(
         private readonly loggedInUserService: LoggedInUserService,
-        private readonly workspace: CustomerPortalWorkspaceService
+        private readonly workspace: CustomerPortalWorkspaceService,
+        private readonly userContext: CustomerPortalUserContextService
     ) {}
 
     ngOnInit(): void {
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+    }
+
+    private load(): void {
+        this.loading = true;
         this.workspace.dashboard().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: summary => this.summary = summary,
             complete: () => this.loading = false,

@@ -93,7 +93,9 @@ export class PermissionService {
                     userCode: response.UserCode,
                     permissions: response.Permissions ?? [],
                     tenantContext: response.TenantContext,
-                    isPlatformAdministrator: response.IsPlatformAdministrator === true
+                    isPlatformAdministrator: response.IsPlatformAdministrator === true,
+                    customerPortalAccessType: response.CustomerPortalAccessType,
+                    assetUserId: response.AssetUserId || 0
                 })),
                 tap(context => {
 

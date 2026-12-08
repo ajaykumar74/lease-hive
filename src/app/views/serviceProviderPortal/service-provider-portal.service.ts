@@ -95,6 +95,19 @@ export interface ServiceProviderWorkOrderEstimate {
     IsEditable: boolean;
 }
 
+export interface ServiceProviderTaxState {
+    StateCode: string;
+    DisplayName: string;
+}
+
+export interface ServiceProviderEstimateTaxContext {
+    CountryCode: string;
+    ServiceProviderStates: ServiceProviderTaxState[];
+    CustomerStates: ServiceProviderTaxState[];
+    SupplierRegistrationStateCode?: string;
+    PurchasePlaceOfSupplyCode?: string;
+}
+
 export interface ServiceProviderInvoice {
     Id: number;
     WorkOrderNo: string;
@@ -156,9 +169,11 @@ export class ServiceProviderPortalService {
     workOrders(): Observable<ServiceProviderWorkOrder[]> { return this.get<ServiceProviderWorkOrder[]>('work-orders'); }
     workOrder(id: number): Observable<ServiceProviderWorkOrderDetail> { return this.get<ServiceProviderWorkOrderDetail>(`work-orders/${id}`); }
     estimate(id: number): Observable<ServiceProviderWorkOrderEstimate> { return this.get<ServiceProviderWorkOrderEstimate>(`work-orders/${id}/estimate`); }
+    estimateTaxContext(id: number): Observable<ServiceProviderEstimateTaxContext> { return this.get<ServiceProviderEstimateTaxContext>(`work-orders/${id}/estimate-tax-context`); }
     estimateLines(id: number, type: 'labour' | 'parts' | 'services'): Observable<ServiceProviderEstimateLine[]> { return this.get<ServiceProviderEstimateLine[]>(`work-orders/${id}/${type}`); }
     acknowledgeWorkOrder(id: number): Observable<void> { return this.post<void>(`work-orders/${id}/acknowledge`, {}); }
     addEstimateLine(id: number, type: 'labour' | 'parts' | 'services', line: Partial<ServiceProviderEstimateLine>): Observable<{ id: number }> { return this.post<{ id: number }>(`work-orders/${id}/${type}`, line); }
+    deleteEstimateLine(id: number, type: 'labour' | 'parts' | 'services', lineId: number): Observable<void> { return this.delete<void>(`work-orders/${id}/${type}/${lineId}`); }
     submitEstimate(id: number, taxContext?: { CountryCode?: string; SupplierRegistrationStateCode?: string; PurchasePlaceOfSupplyCode?: string }): Observable<void> { return this.post<void>(`work-orders/${id}/submit-estimate`, taxContext ? { TaxContext: taxContext } : {}); }
     reviseEstimate(id: number, reason: string): Observable<void> { return this.post<void>(`work-orders/${id}/revise-estimate`, { Reason: reason }); }
     tasks(id: number): Observable<ServiceProviderTask[]> { return this.get<ServiceProviderTask[]>(`work-orders/${id}/tasks`); }

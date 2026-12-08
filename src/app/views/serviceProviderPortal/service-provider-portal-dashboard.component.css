@@ -1,0 +1,20 @@
+.service-provider-dashboard { max-width: 1120px; margin: 0 auto; padding: 1.5rem; }
+.service-provider-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 2rem; border-radius: 1rem; color: #fff; background: linear-gradient(120deg, #14532d, #0f766e); }
+.service-provider-hero h1 { margin: .25rem 0 .5rem; font-size: 2rem; }
+.service-provider-hero p { margin: 0; opacity: .9; }
+.service-provider-action { padding: .75rem 1rem; border-radius: .5rem; color: #14532d; background: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.service-provider-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.service-provider-metric { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; border: 1px solid var(--surface-border); border-radius: .75rem; background: var(--surface-card); }
+.service-provider-metric i, .service-provider-card i { color: #0f766e; font-size: 1.4rem; }
+.service-provider-metric small, .service-provider-card small { color: var(--text-color-secondary); }
+.service-provider-metric strong { font-size: 1.2rem; }
+.service-provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.service-provider-card { display: flex; flex-direction: column; min-height: 154px; gap: .6rem; padding: 1.25rem; border: 1px solid var(--surface-border); border-radius: .75rem; color: inherit; background: var(--surface-card); box-shadow: 0 1px 3px rgba(0, 0, 0, .04); text-decoration: none; }
+.service-provider-card:hover { border-color: #0f766e; transform: translateY(-1px); }
+.service-provider-card span { font-weight: 700; }
+.service-provider-note { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: .75rem; background: #ecfdf5; }
+.service-provider-note i { color: #047857; font-size: 1.3rem; }
+.service-provider-note a { margin-left: auto; color: #065f46; font-weight: 700; text-decoration: none; }
+.service-provider-loading { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid var(--surface-border); border-radius: .75rem; background: var(--surface-card); }
+.service-provider-error { margin-top: 1rem; color: #b91c1c; }
+@media (max-width: 640px) { .service-provider-hero { align-items: flex-start; flex-direction: column; }.service-provider-note { align-items: flex-start; flex-wrap: wrap; }.service-provider-note a { margin-left: 2.2rem; } }

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DialogModule } from 'primeng/dialog';
 import { CustomerPortalInvoice, CustomerPortalPaymentHistory, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
 
 @Component({
@@ -79,11 +80,11 @@ export class CustomerPortalInvoicesComponent implements OnInit {
     amount = 0;
     paymentMethod = 'UPI';
 
-    constructor(private readonly workspace: CustomerPortalWorkspaceService) {}
-    ngOnInit(): void { this.refresh(); }
+    constructor(private readonly workspace: CustomerPortalWorkspaceService, private readonly userContext: CustomerPortalUserContextService) {}
+    ngOnInit(): void { this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refresh()); }
     get unpaidCount(): number { return this.invoices.filter(invoice => invoice.OutstandingAmount > 0).length; }
     get totalOutstanding(): number { return this.invoices.reduce((total, invoice) => total + Math.max(0, invoice.OutstandingAmount), 0); }
-    refresh(): void { this.loading = true; this.workspace.invoices().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: invoices => this.invoices = invoices || [], error: () => { this.error = 'Invoices could not be loaded.'; this.loading = false; }, complete: () => this.loading = false }); this.workspace.paymentHistory().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: history => this.history = history || [] }); }
+    refresh(): void { this.loading = true; this.error = ''; this.checkoutVisible = false; this.selected = undefined; this.pendingPayment = undefined; this.workspace.invoices().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: invoices => this.invoices = invoices || [], error: () => { this.error = 'Invoices could not be loaded.'; this.loading = false; }, complete: () => this.loading = false }); this.workspace.paymentHistory().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: history => this.history = history || [] }); }
     pendingPaymentFor(invoiceId: number): CustomerPortalPaymentHistory | undefined { return this.history.find(item => item.InvoiceId === invoiceId && item.Status.toUpperCase() === 'PENDING'); }
     openCheckout(invoice: CustomerPortalInvoice): void { this.selected = invoice; this.pendingPayment = undefined; this.amount = invoice.OutstandingAmount; this.paymentMethod = 'UPI'; this.checkoutError = ''; this.checkoutVisible = true; }
     resumeCheckout(invoice: CustomerPortalInvoice): void { const pending = this.pendingPaymentFor(invoice.InvoiceId); if (!pending) return; this.selected = invoice; this.pendingPayment = pending; this.amount = pending.Amount; this.paymentMethod = pending.PaymentMethod; this.checkoutError = ''; this.checkoutVisible = true; }

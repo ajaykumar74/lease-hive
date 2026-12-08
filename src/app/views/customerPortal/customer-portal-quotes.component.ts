@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { CustomerPortalQuote, CustomerPortalWorkspaceService } from './customer-portal-workspace.service';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
 
 type QuoteTab = 'active' | 'history';
@@ -298,11 +299,12 @@ export class CustomerPortalQuotesComponent implements OnInit {
 
     constructor(
         private readonly loggedInUserService: LoggedInUserService,
-        private readonly workspace: CustomerPortalWorkspaceService
+        private readonly workspace: CustomerPortalWorkspaceService,
+        private readonly userContext: CustomerPortalUserContextService
     ) {}
 
     ngOnInit(): void {
-        this.loadQuotes();
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadQuotes());
     }
 
     get isAdministrator(): boolean {

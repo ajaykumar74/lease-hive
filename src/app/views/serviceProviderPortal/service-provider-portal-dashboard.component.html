@@ -1,0 +1,39 @@
+<section class="service-provider-dashboard">
+    <div class="service-provider-hero">
+        <div>
+            <h1>Welcome back, {{ name }}</h1>
+            <p>Your workspace is limited to the service provider parties assigned to your account.</p>
+        </div>
+        <a class="service-provider-action" routerLink="/service-provider/work-orders">View work orders</a>
+    </div>
+
+    <div *ngIf="loading" class="service-provider-loading">Loading your service provider dashboard…</div>
+    <p *ngIf="error" class="service-provider-error">{{ error }}</p>
+
+    <ng-container *ngIf="dashboard">
+        <div class="service-provider-metrics">
+            <article class="service-provider-metric"><i class="pi pi-wrench"></i><small>New work orders</small><strong>{{ dashboard.NewWorkOrderCount }}</strong></article>
+            <article class="service-provider-metric"><i class="pi pi-file-edit"></i><small>Estimates awaiting approval</small><strong>{{ dashboard.PendingEstimateApprovalCount }}</strong></article>
+            <article class="service-provider-metric"><i class="pi pi-spinner"></i><small>Work in progress</small><strong>{{ dashboard.WorkInProgressCount }}</strong></article>
+            <article class="service-provider-metric"><i class="pi pi-receipt"></i><small>Submitted invoices</small><strong>{{ dashboard.SubmittedInvoiceCount }}</strong></article>
+        </div>
+
+        <div class="service-provider-grid">
+            <a class="service-provider-card" routerLink="/service-provider/work-orders">
+                <i class="pi pi-wrench"></i><span>Work orders</span><small>Review and manage maintenance work assigned to your service provider parties.</small>
+            </a>
+            <a class="service-provider-card" routerLink="/service-provider/invoices">
+                <i class="pi pi-receipt"></i><span>Invoices</span><small>Submit maintenance invoices and track their review status.</small>
+            </a>
+            <a *ngIf="dashboard.IsAdministrator" class="service-provider-card" routerLink="/service-provider/users">
+                <i class="pi pi-users"></i><span>Manage users</span><small>Manage service provider portal users for your assigned parties.</small>
+            </a>
+        </div>
+
+        <div *ngIf="dashboard.IsAdministrator" class="service-provider-note">
+            <i class="pi pi-shield"></i>
+            <div><strong>Service provider administrator</strong><br />You can manage service provider portal users for your assigned parties.</div>
+            <a routerLink="/service-provider/users">Manage users</a>
+        </div>
+    </ng-container>
+</section>

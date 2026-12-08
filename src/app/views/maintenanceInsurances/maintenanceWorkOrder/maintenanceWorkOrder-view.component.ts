@@ -146,6 +146,7 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
     }
 
     selectInvoiceForReview(invoice: any): void {
+        if (!this.canReviewInvoice(invoice)) return;
         this.selectedInvoiceId = invoice.SupplierInvoiceId;
         this.selectedInvoiceReview = undefined;
         this.invoiceReviewRemarks = '';
@@ -153,7 +154,7 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
     }
 
     reviewInvoice(action: 'ACCEPT' | 'REJECT'): void {
-        if (!this.selectedInvoiceId || this.invoiceReviewInProgress) return;
+        if (!this.selectedInvoiceId || this.invoiceReviewInProgress || !this.canReviewInvoice(this.selectedInvoiceReview)) return;
         const remarks = this.invoiceReviewRemarks.trim();
         if (action === 'REJECT' && !remarks) { this.messageService.showError('Enter a reason before rejecting the invoice.'); return; }
         this.invoiceReviewInProgress = true;
@@ -162,6 +163,11 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
             error: err => this.messageService.showError(err),
             complete: () => this.invoiceReviewInProgress = false
         });
+    }
+
+    canReviewInvoice(invoice: { InvoiceStatus?: string; Status?: string } | null | undefined): boolean {
+        const status = (invoice?.InvoiceStatus || invoice?.Status || '').trim().toUpperCase();
+        return ['SUBMITTED', 'VALIDATED', 'NEEDS_REVIEW'].includes(status);
     }
 
     viewInvoiceDocument(): void {

@@ -5,6 +5,8 @@ export interface UserSecurityContext {
     permissions: string[];
     tenantContext?: TenantContext;
     isPlatformAdministrator?: boolean;
+    customerPortalAccessType?: 'CustomerAdmin' | 'AssetUser';
+    assetUserId?: number;
 }
 
 export interface TenantContext {
@@ -30,4 +32,6 @@ export interface UserSecurityContextResponse {
     Permissions: string[];
     TenantContext?: TenantContext;
     IsPlatformAdministrator?: boolean;
+    CustomerPortalAccessType?: 'CustomerAdmin' | 'AssetUser';
+    AssetUserId?: number;
 }

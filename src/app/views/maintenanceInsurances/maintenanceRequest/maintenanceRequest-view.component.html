@@ -4,21 +4,28 @@
 			<div class="card p-fluid">
 				<app-message [AlertType]="'message'"></app-message>
 				<app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission"
-					[Caption]="Caption" [PageType]="'View'"></app-toolbar-buttons>
-					<app-spinner></app-spinner>
-					<div class="flex justify-content-end mb-3" *ngIf="canApprove">
+					[Caption]="Caption" [PageType]="'View'">
+				<div class="request-workflow-actions" *ngIf="canApprove">
 						<p-button label="Approve" icon="pi pi-check" severity="success" [disabled]="isApproving" (onClick)="approve()"></p-button>
+						<p-button label="Reject" icon="pi pi-times" severity="danger" [disabled]="isSavingWorkflow" (onClick)="reject()"></p-button>
 					</div>
-					<div class="flex justify-content-end mb-3" *ngIf="maintenanceRequest.StatusCode === 'APPROVED'">
-						<p-button label="Create Work Order" icon="pi pi-clipboard" (onClick)="createWorkOrder()"></p-button>
+					<div class="request-workflow-actions" *ngIf="maintenanceRequest.StatusCode === 'APPROVED'">
+						<p-button label="Create Work Order" icon="pi pi-clipboard" [disabled]="isSavingWorkflow" (onClick)="createWorkOrder()"></p-button>
 					</div>
+				</app-toolbar-buttons>
+					<app-spinner></app-spinner>
+					
 					<form>
 				<p-fluid>
 		      			<div class="flex mt-8">
-						<div class="card flex flex-col gap-4 w-full">
+						<div class="card flex flex-col gap-4 w-full request-details-card">
  						<div class="flex flex-col md:flex-row gap-4">
 <div class="flex flex-col w-full">
-<app-view-field label="Asset Id" [value]="maintenanceRequest.AssetId">
+<app-view-field label="Customer" [value]="maintenanceRequest.CustomerDisplayName || maintenanceRequest.CustomerPartyId">
+								</app-view-field></div><div class="flex flex-col w-full">
+<app-view-field label="Asset User" [value]="maintenanceRequest.AssetUserDisplayName || maintenanceRequest.AssetUserId">
+								</app-view-field></div></div><div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">
+<app-view-field label="Asset" [value]="maintenanceRequest.AssetDisplayName || maintenanceRequest.AssetId">
 								</app-view-field></div><div class="flex flex-col w-full">
 <app-view-field label="Maintenance Schedule Id" [value]="maintenanceRequest.MaintenanceScheduleId">
 								</app-view-field></div></div>
@@ -50,8 +57,42 @@
 <div class="flex flex-col w-full">
 <app-view-field label="Status Code" [value]="maintenanceRequest.StatusCode">
 								</app-view-field></div><div class="flex flex-col w-full">
-<app-view-field label="Record Status" [value]="maintenanceRequest.RecordStatus">
+<app-view-field label="Preferred Schedule" [value]="maintenanceRequest.PreferredDate ? (maintenanceRequest.PreferredDate | date:'dd MMM y') + ' ' + (maintenanceRequest.PreferredTimeSlot || '') : '—'">
+								</app-view-field></div></div><div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">
+<app-view-field label="Confirmed / Proposed Schedule" [value]="maintenanceRequest.ConfirmedScheduledAt || maintenanceRequest.ProposedScheduledAt || '—'">
+								</app-view-field></div><div class="flex flex-col w-full">
+<app-view-field label="Service Provider" [value]="maintenanceRequest.ServiceProviderDisplayName || '—'">
+								</app-view-field></div></div><div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">
+<app-view-field label="Service Instructions" [value]="maintenanceRequest.ServiceInstructions || '—'">
+								</app-view-field></div><div class="flex flex-col w-full">
+<app-view-field label="Rejection / Reschedule Reason" [value]="maintenanceRequest.RejectionReason || maintenanceRequest.RescheduleReason || '—'">
 								</app-view-field></div></div>
+						<div class="provider-assignment-card" *ngIf="maintenanceRequest.StatusCode === 'APPROVED'">
+							<div class="provider-assignment-copy">
+								<span class="provider-assignment-eyebrow">Service provider</span>
+								<strong>Assign a provider</strong>
+								<small>Select the provider who will receive and execute this request.</small>
+							</div>
+							<div class="provider-assignment-controls">
+								<p-dropdown name="serviceProviderId" [options]="providerOptions" optionLabel="Text" optionValue="Value" [(ngModel)]="selectedProviderId" (onChange)="selectedProviderId = $event.value" [showClear]="true" placeholder="Select service provider" appendTo="body"></p-dropdown>
+								<p-button label="Assign Provider" icon="pi pi-user-plus" severity="secondary" [disabled]="!canAssignProvider" (onClick)="assignProvider()"></p-button>
+							</div>
+						</div>
+						<div class="provider-assignment-card appointment-card" *ngIf="maintenanceRequest.StatusCode === 'APPROVED'">
+							<div class="provider-assignment-copy">
+								<span class="provider-assignment-eyebrow">Appointment</span>
+								<strong>Set the service appointment</strong>
+								<small>Choose a date and time, then confirm it or propose it to the customer.</small>
+							</div>
+							<div class="appointment-controls">
+								<p-calendar inputId="appointmentAt" name="appointmentAt" [(ngModel)]="appointmentAt" [showTime]="true" [showIcon]="true" hourFormat="24" dateFormat="dd M yy" [showButtonBar]="true" placeholder="Choose date and time" appendTo="body"></p-calendar>
+								<input pInputText id="appointmentReason" name="appointmentReason" [(ngModel)]="appointmentReason" maxlength="1000" placeholder="Reason for proposed appointment">
+								<div class="appointment-actions">
+									<p-button label="Confirm Appointment" icon="pi pi-calendar-check" [disabled]="isSavingWorkflow || !appointmentAt" (onClick)="confirmSchedule()"></p-button>
+									<p-button label="Propose Appointment" icon="pi pi-calendar-clock" severity="secondary" [disabled]="isSavingWorkflow || !appointmentAt" (onClick)="proposeSchedule()"></p-button>
+								</div>
+							</div>
+						</div>
 
 						<app-audit-details [model]="maintenanceRequest"></app-audit-details>
 						</div>

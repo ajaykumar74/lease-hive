@@ -9,6 +9,7 @@ import {
     CustomerPortalWorkspaceService
 } from './customer-portal-workspace.service';
 import { workspaceStyles } from './customer-portal-contracts.component';
+import { CustomerPortalUserContextService } from './customer-portal-user-context.service';
 
 @Component({
     selector: 'app-customer-portal-documents',
@@ -46,7 +47,7 @@ export class CustomerPortalDocumentsComponent implements OnInit {
     uploading = false;
     error = '';
 
-    constructor(private readonly workspace: CustomerPortalWorkspaceService) {}
+    constructor(private readonly workspace: CustomerPortalWorkspaceService, private readonly userContext: CustomerPortalUserContextService) {}
 
     get selectedOwnerKey(): string { return this.selectedOwner ? this.ownerKey(this.selectedOwner) : ''; }
     get showsValidation(): boolean {
@@ -55,6 +56,11 @@ export class CustomerPortalDocumentsComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        this.userContext.selectedAssetUserId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadOwners());
+    }
+
+    private loadOwners(): void {
+        this.loading = true; this.error = ''; this.owners = []; this.requirements = []; this.documents = []; this.selectedOwner = undefined; this.selectedRequirement = undefined;
         this.workspace.documentOwners().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: owners => { this.owners = owners || []; this.selectedOwner = this.owners[0]; if (this.selectedOwner) this.loadRequirements(); },
             error: () => { this.error = 'Documents could not be loaded.'; this.loading = false; },

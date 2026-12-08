@@ -20,6 +20,9 @@ import { CustomerMarketplaceExploreComponent } from './customer-marketplace-expl
 import { CustomerMarketplaceConfigureComponent } from './customer-marketplace-configure.component';
 import { CustomerMarketplaceRequestsComponent } from './customer-marketplace-requests.component';
 import { CustomerMarketplaceRequestDetailComponent } from './customer-marketplace-request-detail.component';
+import { CustomerPortalMaintenanceRequestsComponent } from './customer-portal-maintenance-requests.component';
+import { CustomerPortalMaintenanceCreateComponent } from './customer-portal-maintenance-create.component';
+import { CustomerPortalMaintenanceDetailComponent } from './customer-portal-maintenance-detail.component';
 
 const workspace = (title: string, description: string) => ({
     component: CustomerPortalWorkspaceComponent,
@@ -47,13 +50,15 @@ export const CUSTOMER_PORTAL_ROUTES: Routes = [
             { path: 'quote-requests/:id', component: CustomerMarketplaceRequestDetailComponent, canActivate: [CustomerPortalGuard], data: { title: 'Quote Request' } },
             { path: 'documents', component: CustomerPortalDocumentsComponent, canActivate: [CustomerPortalGuard], data: { title: 'Documents' } },
             { path: 'invoices', component: CustomerPortalInvoicesComponent, canActivate: [CustomerPortalGuard], data: { title: 'Invoices & payments' } },
-            { path: 'maintenance', ...workspace('Maintenance', 'Maintenance schedules and service requests will be connected in the next portal phase.') },
+            { path: 'maintenance', component: CustomerPortalMaintenanceRequestsComponent, canActivate: [CustomerPortalGuard], data: { title: 'Maintenance Requests' } },
+            { path: 'maintenance/new', component: CustomerPortalMaintenanceCreateComponent, canActivate: [CustomerPortalGuard], data: { title: 'Request Maintenance' } },
+            { path: 'maintenance/:id', component: CustomerPortalMaintenanceDetailComponent, canActivate: [CustomerPortalGuard], data: { title: 'Maintenance Request' } },
             { path: 'end-of-lease', ...workspace('End of Lease', 'Return instructions, inspections, and settlement steps will be connected in the next portal phase.') },
             { path: 'support', component: CustomerPortalSupportComponent, canActivate: [CustomerPortalGuard], data: { title: 'Support Tickets' } },
             { path: 'support/create', component: CustomerPortalSupportCreateComponent, canActivate: [CustomerPortalGuard], data: { title: 'Create Support Ticket' } },
             { path: 'support/:id', component: CustomerPortalSupportDetailComponent, canActivate: [CustomerPortalGuard], data: { title: 'Support Ticket' } },
-            { path: 'contacts', ...workspace('Party Contacts', 'Manage authorised contacts for your party here.') },
-            { path: 'users', ...workspace('Customer Users', 'Manage customer users for your party here.') },
+            { path: 'contacts', component: CustomerPortalWorkspaceComponent, canActivate: [CustomerPortalGuard], data: { title: 'Party Contacts', description: 'Manage authorised contacts for your party here.', customerAdminOnly: true } },
+            { path: 'users', component: CustomerPortalWorkspaceComponent, canActivate: [CustomerPortalGuard], data: { title: 'Customer Users', description: 'Manage customer users for your party here.', customerAdminOnly: true } },
             { path: 'profile', ...workspace('Profile', 'Review your portal profile and contact preferences here.') },
             // This staff-only route is further restricted to tenant administrators.
             { path: 'invite', component: CustomerPortalInvitationComponent, canActivate: [PermissionGuard], data: { title: 'Invite Portal User' } }

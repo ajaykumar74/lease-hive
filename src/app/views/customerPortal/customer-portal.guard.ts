@@ -10,8 +10,9 @@ export class CustomerPortalGuard implements CanActivate, CanActivateChild {
         private readonly router: Router
     ) {}
 
-    canActivate(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): boolean {
-        if (this.loggedInUserService.isCustomerPortalUser) {
+    canActivate(route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): boolean {
+        if (this.loggedInUserService.isCustomerPortalUser &&
+            (!route.data['customerAdminOnly'] || this.loggedInUserService.isCustomerPortalAdmin)) {
             return true;
         }
 
