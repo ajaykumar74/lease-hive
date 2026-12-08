@@ -1986,6 +1986,7 @@ export class AppMenu implements OnInit, OnDestroy {
                                     routerLink: ['/billing-finance/funding'],
                                     requiredPermission: 'finance.assetfunding.view'
                                 },
+                                { label: 'Asset Accounting', icon: 'pi pi-fw pi-calculator', routerLink: ['/billing-finance/asset-accounting'], requiredPermission: 'finance.journalentry.view' },
                                 {
                                     label: 'Dashboard',
                                     icon: 'pi pi-fw pi-chart-bar',
