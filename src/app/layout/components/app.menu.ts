@@ -2223,6 +2223,20 @@ export class AppMenu implements OnInit, OnDestroy {
                                     ]
                                 },
                                 {
+                                    label: 'Financial Reports',
+                                    icon: 'pi pi-fw pi-chart-line',
+                                    requiredPermission: 'finance.financialreports.view',
+                                    items: [
+                                        { label: 'Accounting Dashboard', icon: 'pi pi-fw pi-chart-line', routerLink: ['/billing-finance/financial-reports/dashboard'] },
+                                        { label: 'Trial Balance', icon: 'pi pi-fw pi-table', routerLink: ['/billing-finance/financial-reports/trial-balance'] },
+                                        { label: 'Income & Expense Statement', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-reports/profit-loss'] },
+                                        { label: 'Balance Sheet', icon: 'pi pi-fw pi-wallet', routerLink: ['/billing-finance/financial-reports/balance-sheet'] },
+                                        { label: 'Receivables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/receivables/ageing'] },
+                                        { label: 'Payables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/financial-ledgers/outstanding'], queryParams: { view: 'PAYABLES' } },
+                                        { label: 'Outstanding Statements', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
+                                    ]
+                                },
+                                {
                                     label: 'Financial Ledgers',
                                     icon: 'pi pi-fw pi-book',
                                     requiredPermission: 'finance.financialledger.view',

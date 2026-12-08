@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FinancialLedgersService } from './financial-ledgers.service';
 
 @Component({ selector: 'app-outstanding-statements', standalone: false, templateUrl: './outstanding-statements.component.html', styleUrl: './financial-ledgers.component.scss' })
@@ -6,8 +7,8 @@ export class OutstandingStatementsComponent implements OnInit {
     loading = false; error = ''; view = 'RECEIVABLES';
     request: any = { View: 'RECEIVABLES', CurrencyCode: 'INR', AsOfDate: new Date().toISOString().slice(0, 10), Take: 100, Skip: 0, PartyId: null, AssetUserId: null, OrganisationId: null };
     result: any = { summary: {}, records: [], totalRecords: 0 };
-    constructor(private readonly ledgers: FinancialLedgersService) { }
-    ngOnInit(): void { this.load(); }
+    constructor(private readonly ledgers: FinancialLedgersService, private readonly route: ActivatedRoute) { }
+    ngOnInit(): void { this.route.queryParamMap.subscribe(params => { const view = params.get('view')?.toUpperCase(); if (view === 'PAYABLES' || view === 'RECEIVABLES' || view === 'ASSET_USER') { this.view = view; this.request.View = view; } this.load(); }); }
     select(view: string): void { this.view = view; this.request.View = view; if (view !== 'ASSET_USER') this.request.AssetUserId = null; this.load(); }
     load(): void { this.loading = true; this.error = ''; this.ledgers.outstanding(this.request).subscribe({ next: res => this.result = res.data, error: err => { this.result = { summary: {}, records: [] }; this.error = err?.error?.message || err?.message || 'Unable to load outstanding statement.'; }, complete: () => this.loading = false }); }
     amount(value: any): number { return Number(value || 0); }
