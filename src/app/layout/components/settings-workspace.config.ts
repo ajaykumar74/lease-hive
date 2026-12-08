@@ -107,7 +107,8 @@ export const SETTINGS_WORKSPACE_GROUPS: SettingsWorkspaceGroup[] = [
         item('Financial Years', 'pi pi-calendar', '/billing-finance/configuration/financial-years'),
         item('Accounting Periods', 'pi pi-calendar-clock', '/billing-finance/configuration/accounting-periods'),
         item('Account Opening Balances', 'pi pi-wallet', '/billing-finance/configuration/account-opening-balances'),
-        item('Party Opening Balances', 'pi pi-users', '/billing-finance/configuration/party-opening-balances')
+        item('Party Opening Balances', 'pi pi-users', '/billing-finance/configuration/party-opening-balances'),
+        item('Accounting Posting Rules', 'pi pi-directions-alt', '/billing-finance/configuration/accounting-posting-rules')
     ] },
     { label: 'Maintenance & Insurance', icon: 'pi pi-wrench', items: [
         item('Maintenance Types', 'pi pi-wrench', '/maintenance-insurance/maintenance/configuration/types'),

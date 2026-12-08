@@ -2184,7 +2184,12 @@ export class AppMenu implements OnInit, OnDestroy {
                                         {
                                             label: 'Journal Entries',
                                             icon: 'pi pi-fw pi-book',
-                                            routerLink: ['/billing-finance/accounting/journals']
+                                            routerLink: ['/billing-finance/accounting/journal-entries']
+                                        },
+                                        {
+                                            label: 'Create Journal Entry',
+                                            icon: 'pi pi-plus',
+                                            routerLink: ['/billing-finance/accounting/create-journal-entry']
                                         },
                                         {
                                             label: 'Journal Entry Lines',

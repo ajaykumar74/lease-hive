@@ -89,6 +89,9 @@ const moduleRoutes: Routes = [
     ,route('configuration/accounting-periods', 'Accounting Periods', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/party-opening-balances', 'Party Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('accounting/journal-entries', 'Journal Entries', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('accounting/create-journal-entry', 'Create Journal Entry', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('configuration/accounting-posting-rules', 'Accounting Posting Rules', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
 ];
 
 const modulePaths = new Set(moduleRoutes.map(item => item.path));
