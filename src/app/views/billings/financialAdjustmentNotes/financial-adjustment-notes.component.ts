@@ -36,8 +36,8 @@ export class FinancialAdjustmentNotesComponent implements OnInit {
     const sourceType = q.get('sourceType'); const sourceReference = q.get('sourceReference');
     if (!sourceType || !sourceReference) return;
     this.note = { ...this.note, partyRole: q.get('partyRole') || this.note.partyRole, organisationId: number('organisationId'), partyId: number('partyId'), assetUserId: number('assetUserId'), assetId: number('assetId'), contractId: number('contractId'), originalInvoiceReference: q.get('originalInvoiceReference') || undefined, sourceTransactionType: sourceType, sourceTransactionReference: sourceReference, currencyCode: q.get('currencyCode') || this.note.currencyCode, exchangeRate: Number(q.get('exchangeRate')) || 1, originalExpenseAmount: amount('originalExpenseAmount'), eligibleRecoveryAmount: amount('eligibleRecoveryAmount'), recoveryPercentage: amount('recoveryPercentage'), reasonCode: q.get('reasonCode') || this.note.reasonCode };
-    const net = amount('netAmount'); const tax = amount('taxAmount');
-    if (net || tax) this.note.lines = [{ description: q.get('lineDescription') || `${sourceType} adjustment`, quantity: 1, netAmount: net, taxRate: net ? +(tax * 100 / net).toFixed(4) : 0, taxAmount: tax, grossAmount: net + tax }];
+    const net = amount('netAmount'); const tax = amount('taxAmount'); const lineDescription = q.get('lineDescription');
+    if (net || tax || lineDescription) this.note.lines = [{ description: lineDescription || `${sourceType} adjustment`, quantity: 1, netAmount: net, taxRate: net ? +(tax * 100 / net).toFixed(4) : 0, taxAmount: tax, grossAmount: net + tax }];
   }
   private fail(e: any) { this.loading = false; this.error = e?.error?.message || 'The financial adjustment request could not be completed.'; }
 }

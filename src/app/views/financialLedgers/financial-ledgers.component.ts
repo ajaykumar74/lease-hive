@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { FinancialLedgersService } from './financial-ledgers.service';
@@ -44,10 +45,13 @@ export class FinancialLedgersComponent implements OnInit {
         }
 
         this.loading = true; this.error = '';
-        this.ledgers.get(this.ledgerType, this.request).subscribe({
+        this.ledgers.get(this.ledgerType, this.request).pipe(
+            // RxJS does not invoke `complete` after an error.  Always clear the table overlay
+            // so a failed request leaves filters and retry actions available.
+            finalize(() => { if (loadSequence === this.loadSequence) this.loading = false; })
+        ).subscribe({
             next: response => { if (loadSequence === this.loadSequence) this.result = this.normalizeResult(response?.data ?? response); },
-            error: error => { if (loadSequence === this.loadSequence) { this.result = { summary: {}, records: [], totalRecords: 0 }; this.error = error?.error?.message || error?.message || 'Unable to load the ledger.'; } },
-            complete: () => { if (loadSequence === this.loadSequence) this.loading = false; }
+            error: error => { if (loadSequence === this.loadSequence) { this.result = { summary: {}, records: [], totalRecords: 0 }; this.error = error?.error?.message || error?.message || 'Unable to load the ledger.'; } }
         });
     }
 

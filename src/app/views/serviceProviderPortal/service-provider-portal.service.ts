@@ -153,6 +153,7 @@ export interface ServiceProviderInvoiceSubmission {
     SupplierInvoiceNo: string;
     InvoiceDate: string;
     CurrencyCode: string;
+    DeclaredTaxAmount: number;
     Remarks?: string;
     Lines: ServiceProviderInvoiceDraftLine[];
 }
