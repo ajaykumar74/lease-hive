@@ -5,12 +5,13 @@
             <label>Currency<input pInputText [(ngModel)]="request.CurrencyCode" maxlength="10" /></label>
             <label>From date<input type="date" pInputText [(ngModel)]="request.FromDate" /></label>
             <label>To date<input type="date" pInputText [(ngModel)]="request.ToDate" /></label>
-            <label>Account head ID<input type="number" pInputText [(ngModel)]="request.AccountHeadId" /></label>
-            <label *ngIf="showParty">Party ID<input type="number" pInputText [(ngModel)]="request.PartyId" /></label>
-            <label *ngIf="showAssetUser">Asset user ID<input type="number" pInputText [(ngModel)]="request.AssetUserId" /></label>
-            <label *ngIf="showAsset">Asset ID<input type="number" pInputText [(ngModel)]="request.AssetId" /></label>
+            <label>Account head<p-dropdown [options]="accountOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="request.AccountHeadId" placeholder="All accounts" [filter]="true" filterBy="Text" [showClear]="true" appendTo="body"></p-dropdown></label>
+            <label *ngIf="showParty">Party<p-dropdown [options]="partyOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="request.PartyId" placeholder="Select party" [filter]="true" appendTo="body"></p-dropdown></label>
+            <label *ngIf="showAssetUser">Asset user<p-dropdown [options]="assetUserOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="request.AssetUserId" placeholder="Select asset user" [filter]="true" appendTo="body"></p-dropdown></label>
+            <label *ngIf="showAsset">Asset<p-dropdown [options]="assetOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="request.AssetId" placeholder="Select asset" [filter]="true" appendTo="body"></p-dropdown></label>
             <button pButton label="Apply" icon="pi pi-filter" (click)="load()" [disabled]="loading"></button><button pButton label="Clear" class="p-button-text" (click)="clear()"></button>
         </div>
+        <p-message *ngIf="requiredFilterMessage" severity="info" [text]="requiredFilterMessage"></p-message>
         <p-message *ngIf="error" severity="error" [text]="error"></p-message>
     </div>
     <div class="summary-grid" *ngIf="result.summary">

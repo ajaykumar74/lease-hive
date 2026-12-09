@@ -2219,6 +2219,20 @@ export class AppMenu implements OnInit, OnDestroy {
                                             label: 'Posting History',
                                             icon: 'pi pi-fw pi-history',
                                             routerLink: ['/billing-finance/accounting/posting-history']
+                                        },
+                                        {
+                                            label: 'Financial Ledgers',
+                                            icon: 'pi pi-fw pi-book',
+                                            requiredPermission: 'finance.financialledger.view',
+                                            items: [
+                                                { label: 'Party Accounts', icon: 'pi pi-fw pi-users', routerLink: ['/billing-finance/financial-ledgers/party'] },
+                                                { label: 'Asset User Accounts', icon: 'pi pi-fw pi-user', routerLink: ['/billing-finance/financial-ledgers/asset-users'] },
+                                                { label: 'General Ledger', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/general'] },
+                                                { label: 'Asset Ledger', icon: 'pi pi-fw pi-box', routerLink: ['/billing-finance/financial-ledgers/assets'] },
+                                                { label: 'Bank Book', icon: 'pi pi-fw pi-building-columns', routerLink: ['/billing-finance/financial-ledgers/bank-book'] },
+                                                { label: 'Cash Book', icon: 'pi pi-fw pi-money-bill', routerLink: ['/billing-finance/financial-ledgers/cash-book'] },
+                                                { label: 'Outstanding Statements', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
+                                            ]
                                         }
                                     ]
                                 },
@@ -2234,20 +2248,6 @@ export class AppMenu implements OnInit, OnDestroy {
                                         { label: 'Receivables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/receivables/ageing'] },
                                         { label: 'Payables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/financial-ledgers/outstanding'], queryParams: { view: 'PAYABLES' } },
                                         { label: 'Outstanding Statements', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
-                                    ]
-                                },
-                                {
-                                    label: 'Financial Ledgers',
-                                    icon: 'pi pi-fw pi-book',
-                                    requiredPermission: 'finance.financialledger.view',
-                                    items: [
-                                        { label: 'Party Accounts', icon: 'pi pi-fw pi-users', routerLink: ['/billing-finance/financial-ledgers/party'] },
-                                        { label: 'Asset User Accounts', icon: 'pi pi-fw pi-user', routerLink: ['/billing-finance/financial-ledgers/asset-users'] },
-                                        { label: 'General Ledger', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/general'] },
-                                        { label: 'Asset Ledger', icon: 'pi pi-fw pi-box', routerLink: ['/billing-finance/financial-ledgers/assets'] },
-                                        { label: 'Bank Book', icon: 'pi pi-fw pi-building-columns', routerLink: ['/billing-finance/financial-ledgers/bank-book'] },
-                                        { label: 'Cash Book', icon: 'pi pi-fw pi-money-bill', routerLink: ['/billing-finance/financial-ledgers/cash-book'] },
-                                        { label: 'Outstanding Statements', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
                                     ]
                                 },
                                 {

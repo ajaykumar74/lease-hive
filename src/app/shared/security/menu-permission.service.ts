@@ -159,6 +159,8 @@ export class MenuPermissionService {
         { route: '/contracts', resource: 'contract.leasecontract' },
         { route: '/billing-finance/receipts', resource: 'finance.paymentreceipt' },
         { route: '/billing-finance/accounting/journals', resource: 'finance.journalentry' },
+        { route: '/billing-finance/financial-ledgers', resource: 'finance.financialledger' },
+        { route: '/billing-finance/financial-reports', resource: 'finance.financialreports' },
         { route: '/billing-finance', resource: 'finance.customerinvoice' },
         { route: '/maintenance-insurance/dashboard', resource: 'maintenance.maintenancedashboard' },
         { route: '/maintenance-insurance/maintenance/work-orders', resource: 'maintenance.maintenanceworkorder' },

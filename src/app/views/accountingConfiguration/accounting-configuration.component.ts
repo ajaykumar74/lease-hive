@@ -20,6 +20,7 @@ export class AccountingConfigurationComponent implements OnInit {
     initialize(): void { this.loading = true; this.api.initializeDefaults().subscribe({ next: () => { this.message = 'Default accounts are ready.'; this.load(); }, error: e => this.fail(e) }); }
     editGroup(row: any): void { this.group = { ...row }; this.activeTab = 'groups'; }
     editHead(row: any): void { this.head = { ...row }; this.activeTab = 'heads'; }
+    startNewHead(): void { this.head = this.newHead(); this.error = ''; this.message = ''; }
     editMapping(row: any): void { this.mapping = { ...row }; this.activeTab = 'defaults'; }
     saveGroup(): void { this.save(this.api.saveGroup(this.group), () => this.group = this.newGroup()); }
     saveHead(): void { this.save(this.api.saveHead(this.head), () => this.head = this.newHead()); }
