@@ -88,6 +88,7 @@ const moduleRoutes: Routes = [
     ,route('configuration/account-groups', 'Account Groups', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
     ,route('configuration/account-heads', 'Account Heads', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
     ,route('configuration/default-account-mapping', 'Default Account Mapping', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/external-accounting-integration', 'External Accounting Integration', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
     ,route('configuration/financial-years', 'Financial Years', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/accounting-periods', 'Accounting Periods', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
