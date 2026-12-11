@@ -117,6 +117,7 @@
 						<div class="execution-metric"><span>Signature request</span><strong>{{ workflow.SignatureRequestSentOnUtc ? 'Queued' : 'Not queued' }}</strong><small *ngIf="workflow.SignatureRequestSentOnUtc">{{ workflow.SignatureRequestSentOnUtc | date:'medium' }}</small></div>
 						<div class="execution-metric"><span>Signed agreement</span><strong>{{ workflow.SignedAgreementFileName || 'Not uploaded' }}</strong><small *ngIf="workflow.SignedAgreementUploadedOnUtc">{{ workflow.SignedAgreementUploadedOnUtc | date:'medium' }}</small></div>
 						<div class="execution-metric"><span>Execution date</span><strong>{{ workflow.ExecutedOnUtc ? (workflow.ExecutedOnUtc | date:'medium') : 'Not executed' }}</strong></div>
+						<div class="execution-metric"><span>Document AI</span><strong>{{ workflow.AiProcessingStatus || 'NOT_INDEXED' }}</strong><small *ngIf="workflow.AiProcessingFailureReason">{{ workflow.AiProcessingFailureReason }}</small></div>
 					</div>
 
 					<div *ngIf="isPendingExecution" class="grid">
@@ -169,6 +170,7 @@
 								<p class="text-sm text-color-secondary mt-0 mb-0">Queues the exact immutable signed PDF. The same view-only copy appears in My Documents once tenant portal access is configured.</p>
 							</div>
 							<button type="button" pButton label="Send executed agreement" icon="pi pi-send" class="p-button-outlined" (click)="sendExecutedAgreement()" [disabled]="isLoading || !permission?.CanUpdate"></button>
+							<button type="button" pButton [label]="workflow.AiProcessingStatus === 'FAILED' ? 'Reprocess Document AI' : 'Process Document AI'" icon="pi pi-sparkles" class="p-button-outlined" (click)="processDocumentAi()" [disabled]="isLoading || !permission?.CanUpdate"></button>
 						</div>
 						<div class="mt-3">
 							<label class="block text-sm mb-1" for="executedAgreementRecipient">Customer email</label>

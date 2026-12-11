@@ -6,7 +6,7 @@ import { ILeaseContract } from './leaseContract';
 import { ICacheData } from '@/shared/ICacheData';
 import { BaseCrudService } from '@/shared/baseCrudService';
 import { ILeaseContractApprovalActionResult, ILeaseContractApprovalSubmission, ILeaseContractReadiness } from './leaseContract-readiness';
-import { ILeaseContractExecutedAgreementSendResult, ILeaseContractExecutionResult, ILeaseContractExecutionWorkflow, ILeaseContractSignatureSendResult, ILeaseContractSignedAgreementUploadResult } from './leaseContract-execution';
+import { ILeaseContractDocumentAiQueueResult, ILeaseContractExecutedAgreementSendResult, ILeaseContractExecutionResult, ILeaseContractExecutionWorkflow, ILeaseContractSignatureSendResult, ILeaseContractSignedAgreementUploadResult } from './leaseContract-execution';
 import { HttpHeaders } from '@angular/common/http';
 import { ILeaseContractActivationReadiness, ILeaseContractActivationResult } from './leaseContract-activation';
 import { ListPageState } from '@/shared/list-page.models';
@@ -122,6 +122,11 @@ export class LeaseContractService extends BaseCrudService<any> {
 
   executeContract(id: number): Observable<{ data: ILeaseContractExecutionResult }> {
     return this.http.post<{ data: ILeaseContractExecutionResult }>(`${this.baseUrl}/${id}/execute`, {}, { headers: this.headers })
+      .pipe(tap(data => this.baseService.onTapData(data)), catchError(this.baseService.handleError));
+  }
+
+  processDocumentAi(id: number): Observable<{ data: ILeaseContractDocumentAiQueueResult }> {
+    return this.http.post<{ data: ILeaseContractDocumentAiQueueResult }>(`${this.baseUrl}/${id}/document-ai/process`, {}, { headers: this.headers })
       .pipe(tap(data => this.baseService.onTapData(data)), catchError(this.baseService.handleError));
   }
 

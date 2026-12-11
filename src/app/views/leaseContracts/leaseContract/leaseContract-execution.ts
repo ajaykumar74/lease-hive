@@ -28,6 +28,8 @@ export interface ILeaseContractExecutionWorkflow {
     LessorSignatureStatusCode: string;
     LessorSignedOnUtc?: string | null;
     ExecutedOnUtc?: string | null;
+    AiProcessingStatus: string;
+    AiProcessingFailureReason?: string | null;
 }
 
 export interface ILeaseContractSignatureSendResult {
@@ -57,5 +59,13 @@ export interface ILeaseContractSignedAgreementUploadResult {
 export interface ILeaseContractExecutionResult {
     Execution: ILeaseContractExecutionWorkflow;
     AlreadyExecuted: boolean;
+    Message: string;
+}
+
+export interface ILeaseContractDocumentAiQueueResult {
+    LeaseContractId: number;
+    DocumentId: number;
+    DocumentVersionId: number;
+    ProcessingStatus: string;
     Message: string;
 }

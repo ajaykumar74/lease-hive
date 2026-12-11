@@ -343,6 +343,21 @@ export class LeaseContractViewComponent implements OnInit {
         });
     }
 
+    processDocumentAi(): void {
+        this.isLoading = true;
+        this.spinner.show();
+        this.leaseContractService.processDocumentAi(this.leaseContract.Id).pipe(finalize(() => {
+            this.spinner.hide();
+            this.isLoading = false;
+        })).subscribe({
+            next: response => {
+                if (this.execution) this.execution = { ...this.execution, AiProcessingStatus: response.data.ProcessingStatus, AiProcessingFailureReason: null };
+                this.messageService.showSuccess(response.data.Message);
+            },
+            error: err => this.messageService.showError(err)
+        });
+    }
+
     selectAllocation(requirement: ILeaseContractActivationRequirement, assetId: number | null): void {
         this.allocationSelections[requirement.LeaseContractAssetId] = assetId;
     }
