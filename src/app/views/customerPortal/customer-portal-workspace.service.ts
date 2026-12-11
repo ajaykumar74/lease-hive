@@ -8,7 +8,9 @@ export interface CustomerPortalDashboard {
     ActiveContractCount: number;
     LeasedAssetCount: number;
     OpenInvoiceCount: number;
+    OpenDebitNoteCount: number;
     OutstandingBalance: number;
+    DebitNoteOutstandingBalance: number;
     OutstandingDocumentRequirementCount: number;
     CurrencyCode: string;
 }
@@ -105,6 +107,12 @@ export interface CustomerPortalInvoice {
     HasIssuedPdf: boolean;
     PaymentStatus: string;
     CanPay: boolean;
+}
+export interface CustomerPortalDebitNote {
+    DebitNoteId: number; DebitNoteNo: string; NoteDate: string; CustomerPartyId: number; AssetId?: number; AssetUserId?: number;
+    AssetReference: string; AssetUserName: string; SourceReference: string; Description: string; CurrencyCode: string;
+    TaxableAmount: number; TaxAmount: number; GrossAmount: number; PaidAmount: number; OutstandingAmount: number;
+    SettlementStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'; CanPay: boolean;
 }
 
 export interface CustomerPortalPaymentTransaction { Id:number; PartyId:number; CustomerInvoiceId:number; Amount:number; CurrencyCode:string; PaymentMethod:string; GatewayTransactionId?:string; Status:string; PaymentReceiptId?:number; AttemptedAtUtc:string; }
@@ -246,7 +254,9 @@ export class CustomerPortalWorkspaceService {
     assets(): Observable<CustomerPortalAsset[]> { return this.get<CustomerPortalAsset[]>('assets'); }
     catalogue(): Observable<CustomerCatalogueItem[]> { return this.get<CustomerCatalogueItem[]>('catalogue'); }
     invoices(): Observable<CustomerPortalInvoice[]> { return this.get<CustomerPortalInvoice[]>('invoices'); }
-    initiatePayment(input: { InvoiceId:number; Amount:number; PaymentMethod:string }): Observable<CustomerPortalPaymentTransaction> { return this.post<CustomerPortalPaymentTransaction>('payments', input); }
+    debitNotes(): Observable<CustomerPortalDebitNote[]> { return this.get<CustomerPortalDebitNote[]>('debit-notes'); }
+    debitNotePdf(debitNoteId: number): Observable<Blob> { return this.http.get(this.url(`debit-notes/${debitNoteId}/pdf`), { headers: this.baseService.getHeaders(), responseType: 'blob' }).pipe(catchError(this.baseService.handleError)); }
+    initiatePayment(input: { InvoiceId:number; DebitNoteId?:number; Amount:number; PaymentMethod:string }): Observable<CustomerPortalPaymentTransaction> { return this.post<CustomerPortalPaymentTransaction>('payments', input); }
     completePayment(id: number, outcome: 'SUCCESS'|'FAILED'|'CANCELLED'): Observable<CustomerPortalPaymentTransaction> { return this.post<CustomerPortalPaymentTransaction>(`payments/${id}/complete`, { Outcome: outcome }); }
     paymentHistory(): Observable<CustomerPortalPaymentHistory[]> { return this.get<CustomerPortalPaymentHistory[]>('payments/history'); }
     invoicePdf(customerInvoiceId: number): Observable<Blob> {

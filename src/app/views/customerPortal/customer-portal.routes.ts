@@ -12,6 +12,7 @@ import { CustomerPortalContractDetailComponent } from './customer-portal-contrac
 import { CustomerPortalAssetsComponent } from './customer-portal-assets.component';
 import { CustomerPortalCatalogueComponent } from './customer-portal-catalogue.component';
 import { CustomerPortalInvoicesComponent } from './customer-portal-invoices.component';
+import { CustomerPortalDebitNotesComponent } from './customer-portal-debit-notes.component';
 import { CustomerPortalDocumentsComponent } from './customer-portal-documents.component';
 import { CustomerPortalSupportComponent } from './customer-portal-support.component';
 import { CustomerPortalSupportCreateComponent } from './customer-portal-support-create.component';
@@ -50,6 +51,7 @@ export const CUSTOMER_PORTAL_ROUTES: Routes = [
             { path: 'quote-requests/:id', component: CustomerMarketplaceRequestDetailComponent, canActivate: [CustomerPortalGuard], data: { title: 'Quote Request' } },
             { path: 'documents', component: CustomerPortalDocumentsComponent, canActivate: [CustomerPortalGuard], data: { title: 'Documents' } },
             { path: 'invoices', component: CustomerPortalInvoicesComponent, canActivate: [CustomerPortalGuard], data: { title: 'Invoices & payments' } },
+            { path: 'debit-notes', component: CustomerPortalDebitNotesComponent, canActivate: [CustomerPortalGuard], data: { title: 'Debit Notes' } },
             { path: 'maintenance', component: CustomerPortalMaintenanceRequestsComponent, canActivate: [CustomerPortalGuard], data: { title: 'Maintenance Requests' } },
             { path: 'maintenance/new', component: CustomerPortalMaintenanceCreateComponent, canActivate: [CustomerPortalGuard], data: { title: 'Request Maintenance' } },
             { path: 'maintenance/:id', component: CustomerPortalMaintenanceDetailComponent, canActivate: [CustomerPortalGuard], data: { title: 'Maintenance Request' } },

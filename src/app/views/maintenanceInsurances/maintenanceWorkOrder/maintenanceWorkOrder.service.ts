@@ -50,6 +50,11 @@ export class MaintenanceWorkOrderService extends BaseCrudService<any> {
       .pipe(tap(data => this.baseService.onTapData(data)), catchError(this.baseService.handleError));
   }
 
+  activeLeaseAllocation(assetId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/assets/${assetId}/lease-allocation`, { headers: this.headers })
+      .pipe(tap(data => this.baseService.onTapData(data)), catchError(this.baseService.handleError));
+  }
+
   createFromRequest(requestId: number, draft: any): Observable<any> {
     return this.http.post<any>(`${this.baseService.C_APP_URL}/MaintenanceRequests/${requestId}/create-work-order`, draft, { headers: this.headers })
       .pipe(tap(data => this.baseService.onTapData(data)), catchError(this.baseService.handleError));

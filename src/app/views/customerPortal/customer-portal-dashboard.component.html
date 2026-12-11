@@ -11,7 +11,9 @@
         <div><small>Active contracts</small><strong>{{ summary.ActiveContractCount }}</strong></div>
         <div><small>Leased assets</small><strong>{{ summary.LeasedAssetCount }}</strong></div>
         <div><small>Open invoices</small><strong>{{ summary.OpenInvoiceCount }}</strong></div>
+        <div><small>Open debit notes</small><strong>{{ summary.OpenDebitNoteCount }}</strong></div>
         <div><small>Outstanding balance</small><strong>{{ summary.OutstandingBalance | currency:(summary.CurrencyCode || 'INR'):'symbol':'1.2-2' }}</strong></div>
+        <div><small>Debit note outstanding</small><strong>{{ summary.DebitNoteOutstandingBalance | currency:(summary.CurrencyCode || 'INR'):'symbol':'1.2-2' }}</strong></div>
     </div>
 
     <div class="portal-grid">
@@ -23,6 +25,9 @@
         </a>
         <a class="portal-card" routerLink="/customer-portal/invoices">
             <i class="pi pi-wallet"></i><span>Invoices & payments</span><small>Track balances and payment history.</small>
+        </a>
+        <a class="portal-card" routerLink="/customer-portal/debit-notes">
+            <i class="pi pi-file-plus"></i><span>Debit notes</span><small>Review issued recovery and adjustment debit notes.</small>
         </a>
         <a class="portal-card" routerLink="/customer-portal/documents">
             <i class="pi pi-folder"></i><span>Documents</span><small>{{ summary?.OutstandingDocumentRequirementCount || 0 }} required party document{{ summary?.OutstandingDocumentRequirementCount === 1 ? '' : 's' }} outstanding.</small>

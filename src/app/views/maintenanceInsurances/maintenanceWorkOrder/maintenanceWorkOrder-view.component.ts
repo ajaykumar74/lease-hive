@@ -202,7 +202,15 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
 
     actualTotal(): number { return this.actualCosts.reduce((total, line) => total + Number(line.Amount ?? (Number(line.Quantity || 0) * Number(line.UnitRate || 0))), 0); }
     actualTaxTotal(): number { return this.actualCosts.reduce((total, line) => total + Number(line.TaxAmount || 0), 0); }
-    actualRecoveryGrossAmount(): number { return this.actualTotal() + this.actualTaxTotal(); }
+    canCreateRecoveryDebitNote(): boolean { return !this.recoveryDebitNoteUnavailableReason(); }
+    recoveryDebitNoteUnavailableReason(): string {
+        if (!this.permission?.CanCreate) return 'You do not have permission to create a recovery debit note.';
+        if (this.maintenanceWorkOrder.WorkOrderStatusCode !== 'COMPLETED') return 'Complete the work order before creating a recovery debit note.';
+        if (!this.maintenanceWorkOrder.CustomerChargeable) return 'This work order is not marked as customer chargeable.';
+        if (!this.maintenanceWorkOrder.OrganisationId || !this.maintenanceWorkOrder.CustomerPartyId) return 'Link the work order or its asset to an active customer lease contract before creating a recovery debit note.';
+        if (this.actualTotal() <= 0) return 'Add an actual maintenance cost before creating a recovery debit note.';
+        return '';
+    }
     isInProgress(): boolean { return this.maintenanceWorkOrder.WorkOrderStatusCode === 'IN_PROGRESS'; }
     startExecution(): void {
         this.maintenanceWorkOrderService.startExecution(this.selectedId, { ...this.execution, RowVersionStr: this.maintenanceWorkOrder.RowVersionStr }).subscribe({ next: () => this.loadUI(), error: err => this.messageService.showError(err) });
