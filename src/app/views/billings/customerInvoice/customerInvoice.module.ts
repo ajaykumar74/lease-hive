@@ -22,6 +22,7 @@ import { CustomerInvoiceCreateComponent } from './customerInvoice-create.compone
 import { CustomerInvoiceEditComponent } from './customerInvoice-edit.component';
 import { CustomerInvoiceViewComponent } from './customerInvoice-view.component';
 import { CustomerInvoiceRoutingModule } from './customerInvoice-routing.module';
+import { FinancialAdjustmentRelatedDetailsModule } from '../financialAdjustmentNotes/financial-adjustment-related-details.module';
 
 
 
@@ -45,6 +46,7 @@ import { CustomerInvoiceRoutingModule } from './customerInvoice-routing.module';
 		FluidModule,
 		PaginatorModule,
 		CustomerInvoiceRoutingModule,
+		FinancialAdjustmentRelatedDetailsModule,
 	],
 	declarations: [
 		CustomerInvoiceCreateComponent,

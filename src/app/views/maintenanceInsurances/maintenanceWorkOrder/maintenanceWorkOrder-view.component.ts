@@ -2,6 +2,7 @@ import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { finalize } from 'rxjs';
 
 
 import { IPermission } from '@/shared/IPermission';
@@ -158,16 +159,37 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
         const remarks = this.invoiceReviewRemarks.trim();
         if (action === 'REJECT' && !remarks) { this.messageService.showError('Enter a reason before rejecting the invoice.'); return; }
         this.invoiceReviewInProgress = true;
-        this.maintenanceWorkOrderService.reviewInvoice(this.selectedInvoiceId, action, remarks).subscribe({
+        this.maintenanceWorkOrderService.reviewInvoice(this.selectedInvoiceId, action, remarks).pipe(finalize(() => this.invoiceReviewInProgress = false)).subscribe({
             next: () => { this.messageService.showSuccess(action === 'ACCEPT' ? 'Invoice accepted and approved for payment.' : 'Invoice rejected. The provider can submit a replacement.'); this.selectedInvoiceReview = undefined; this.selectedInvoiceId = undefined; this.invoiceReviewRemarks = ''; this.loadInvoicePayments(); },
-            error: err => this.messageService.showError(err),
-            complete: () => this.invoiceReviewInProgress = false
+            error: err => { this.messageService.showError(err); this.loadInvoicePayments(); this.reloadSelectedInvoiceReview(); }
+        });
+    }
+
+    repostInvoiceJournal(invoice: { SupplierInvoiceId?: number; InvoiceStatus?: string }): void {
+        if (!invoice.SupplierInvoiceId || this.invoiceReviewInProgress || !this.canRetryInvoiceAccounting(invoice)) return;
+        if (!window.confirm('Retry accounting posting for this approved invoice? Existing journals will not be duplicated.')) return;
+        this.invoiceReviewInProgress = true;
+        this.maintenanceWorkOrderService.retryInvoiceAccounting(invoice.SupplierInvoiceId).pipe(finalize(() => this.invoiceReviewInProgress = false)).subscribe({
+            next: () => { this.messageService.showSuccess('Invoice journal posted successfully.'); this.loadInvoicePayments(); },
+            error: err => { this.messageService.showError(err); this.loadInvoicePayments(); }
+        });
+    }
+
+    private reloadSelectedInvoiceReview(): void {
+        if (!this.selectedInvoiceId) return;
+        this.maintenanceWorkOrderService.invoiceReview(this.selectedInvoiceId).subscribe({
+            next: data => this.selectedInvoiceReview = data?.data,
+            error: () => { }
         });
     }
 
     canReviewInvoice(invoice: { InvoiceStatus?: string; Status?: string } | null | undefined): boolean {
         const status = (invoice?.InvoiceStatus || invoice?.Status || '').trim().toUpperCase();
         return ['SUBMITTED', 'VALIDATED', 'NEEDS_REVIEW'].includes(status);
+    }
+
+    canRetryInvoiceAccounting(invoice: { SupplierInvoiceId?: number; InvoiceStatus?: string } | null | undefined): boolean {
+        return !!invoice?.SupplierInvoiceId && (invoice.InvoiceStatus || '').trim().toUpperCase() === 'APPROVED';
     }
 
     viewInvoiceDocument(): void {
@@ -179,6 +201,16 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
     }
 
     actualTotal(): number { return this.actualCosts.reduce((total, line) => total + Number(line.Amount ?? (Number(line.Quantity || 0) * Number(line.UnitRate || 0))), 0); }
+    actualTaxTotal(): number { return this.actualCosts.reduce((total, line) => total + Number(line.TaxAmount || 0), 0); }
+    canCreateRecoveryDebitNote(): boolean { return !this.recoveryDebitNoteUnavailableReason(); }
+    recoveryDebitNoteUnavailableReason(): string {
+        if (!this.permission?.CanCreate) return 'You do not have permission to create a recovery debit note.';
+        if (this.maintenanceWorkOrder.WorkOrderStatusCode !== 'COMPLETED') return 'Complete the work order before creating a recovery debit note.';
+        if (!this.maintenanceWorkOrder.CustomerChargeable) return 'This work order is not marked as customer chargeable.';
+        if (!this.maintenanceWorkOrder.OrganisationId || !this.maintenanceWorkOrder.CustomerPartyId) return 'Link the work order or its asset to an active customer lease contract before creating a recovery debit note.';
+        if (this.actualTotal() <= 0) return 'Add an actual maintenance cost before creating a recovery debit note.';
+        return '';
+    }
     isInProgress(): boolean { return this.maintenanceWorkOrder.WorkOrderStatusCode === 'IN_PROGRESS'; }
     startExecution(): void {
         this.maintenanceWorkOrderService.startExecution(this.selectedId, { ...this.execution, RowVersionStr: this.maintenanceWorkOrder.RowVersionStr }).subscribe({ next: () => this.loadUI(), error: err => this.messageService.showError(err) });
@@ -197,6 +229,11 @@ export class MaintenanceWorkOrderViewComponent implements OnInit {
     verifyComplete(): void {
         const remarks = window.prompt('Verification remarks (optional)');
         this.maintenanceWorkOrderService.verifyAndComplete(this.selectedId, { Remarks: remarks || '', RowVersionStr: this.maintenanceWorkOrder.RowVersionStr }).subscribe({ next: () => this.loadUI(), error: err => this.messageService.showError(err) });
+    }
+
+    retryCompletionAccounting(): void {
+        if (!this.selectedId || this.maintenanceWorkOrder?.WorkOrderStatusCode !== 'COMPLETED') return;
+        this.maintenanceWorkOrderService.retryAccounting(this.selectedId).subscribe({ next: () => this.messageService.showSuccess('Maintenance accrual is posted or was already posted.'), error: err => this.messageService.showError(err) });
     }
     returnForRework(): void {
         const remarks = window.prompt('Reason for return to rework');

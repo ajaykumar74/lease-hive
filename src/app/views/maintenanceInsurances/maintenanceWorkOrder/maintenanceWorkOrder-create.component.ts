@@ -32,6 +32,8 @@ export class MaintenanceWorkOrderCreateComponent implements OnInit {
   isSourceRequestLoading = false;
   private loadedSourceRequestId?: number;
   private sourceRequestLoadId = 0;
+  private leaseAllocationLoadId = 0;
+  isLeaseAllocationLoading = false;
   isLoading : boolean = false;
   permission = {} as IPermission;
   Caption: string = 'Loading...';
@@ -137,6 +139,9 @@ this.loggedInUserService.bindEntityLookup(this.editForm, 'InsuranceClaimId', 'in
     this.editForm.get('MaintenanceRequestId')?.valueChanges
       .pipe(takeUntilDestroyed(this.entityLookupDestroyRef))
       .subscribe((id: number) => this.onMaintenanceRequestChanged(id));
+    this.editForm.get('AssetId')?.valueChanges
+      .pipe(takeUntilDestroyed(this.entityLookupDestroyRef))
+      .subscribe((id: number) => this.onAssetChanged(id));
 
     if (this.sourceRequestId) {
       this.editForm.patchValue({ MaintenanceRequestId: this.sourceRequestId }, { emitEvent: false });
@@ -165,6 +170,36 @@ this.loggedInUserService.bindEntityLookup(this.editForm, 'InsuranceClaimId', 'in
     }
 
     this.loadMaintenanceRequest(this.sourceRequestId);
+  }
+
+  onAssetChanged(value: number): void {
+    const assetId = Number(value);
+    const loadId = ++this.leaseAllocationLoadId;
+    this.isLeaseAllocationLoading = false;
+    this.editForm.patchValue({ LeaseContractId: 0, LeaseContractAssetId: 0 }, { emitEvent: false });
+    if (!Number.isInteger(assetId) || assetId <= 0) return;
+
+    this.isLeaseAllocationLoading = true;
+    this.maintenanceWorkOrderService.activeLeaseAllocation(assetId)
+      .pipe(takeUntilDestroyed(this.entityLookupDestroyRef))
+      .subscribe({
+        next: response => {
+          if (loadId !== this.leaseAllocationLoadId) return;
+          const allocation = response?.data;
+          if (Number(allocation?.LeaseContractId) > 0 && Number(allocation?.LeaseContractAssetId) > 0) {
+            this.editForm.patchValue({
+              LeaseContractId: Number(allocation.LeaseContractId),
+              LeaseContractAssetId: Number(allocation.LeaseContractAssetId)
+            });
+          }
+        },
+        error: err => {
+          if (loadId === this.leaseAllocationLoadId) this.messageService?.showError(err);
+        },
+        complete: () => {
+          if (loadId === this.leaseAllocationLoadId) this.isLeaseAllocationLoading = false;
+        }
+      });
   }
 
   private loadMaintenanceRequest(requestId: number): void {
@@ -316,6 +351,10 @@ InsuranceClaimId: obj.InsuranceClaimId || 0,
   Save(): void {    
         if (this.isSourceRequestLoading) {
             this.messageService.showError('Please wait for the maintenance request details to load.');
+            return;
+        }
+        if (this.isLeaseAllocationLoading) {
+            this.messageService.showError('Please wait for the active lease contract allocation to load.');
             return;
         }
    

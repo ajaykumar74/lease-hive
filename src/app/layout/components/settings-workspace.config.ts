@@ -100,6 +100,17 @@ export const SETTINGS_WORKSPACE_GROUPS: SettingsWorkspaceGroup[] = [
         item('Approval Rules', 'pi pi-check-circle'),
         item('Integration Setup', 'pi pi-link')
     ] },
+    { label: 'Accounting Configuration', icon: 'pi pi-book', items: [
+        item('Account Groups', 'pi pi-sitemap', '/billing-finance/configuration/account-groups'),
+        item('Account Heads', 'pi pi-list', '/billing-finance/configuration/account-heads'),
+        item('Default Account Mapping', 'pi pi-link', '/billing-finance/configuration/default-account-mapping'),
+        item('External Accounting Integration', 'pi pi-link', '/billing-finance/configuration/external-accounting-integration'),
+        item('Financial Years', 'pi pi-calendar', '/billing-finance/configuration/financial-years'),
+        item('Accounting Periods', 'pi pi-calendar-clock', '/billing-finance/configuration/accounting-periods'),
+        item('Account Opening Balances', 'pi pi-wallet', '/billing-finance/configuration/account-opening-balances'),
+        item('Party Opening Balances', 'pi pi-users', '/billing-finance/configuration/party-opening-balances'),
+        item('Accounting Posting Rules', 'pi pi-directions-alt', '/billing-finance/configuration/accounting-posting-rules')
+    ] },
     { label: 'Maintenance & Insurance', icon: 'pi pi-wrench', items: [
         item('Maintenance Types', 'pi pi-wrench', '/maintenance-insurance/maintenance/configuration/types'),
         item('Coverage Types', 'pi pi-shield', '/maintenance-insurance/insurance/configuration/coverage-types'),

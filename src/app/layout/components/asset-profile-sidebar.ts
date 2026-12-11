@@ -28,7 +28,8 @@ interface AssetProfileMenuItem {
                 <div class="asset-profile-sidebar__label">Asset workspace</div>
                 <nav>
                     <a *ngFor="let item of visibleItems"
-                        [routerLink]="profileLink(item.path)"
+                        [routerLink]="item.path === 'ledger' ? ['/billing-finance/financial-ledgers/assets'] : profileLink(item.path)"
+                        [queryParams]="item.path === 'ledger' ? { AssetId: assetId } : null"
                         routerLinkActive="active"
                         class="asset-profile-sidebar__item">
                         <i [class]="item.icon"></i><span>{{ item.label }}</span>
@@ -59,6 +60,7 @@ export class AssetProfileSidebar implements OnInit, OnDestroy {
         { label: 'Acquisition & Purchase', path: 'acquisition', icon: 'pi pi-shopping-cart' },
         { label: 'Contracts', path: 'contracts', icon: 'pi pi-file-edit' },
         { label: 'Billing & Finance', path: 'finance', icon: 'pi pi-wallet' },
+        { label: 'Asset Ledger', path: 'ledger', icon: 'pi pi-book' },
         { label: 'Customer & Assigned Users', path: 'users', icon: 'pi pi-users' },
         { label: 'Deliveries', path: 'deliveries', icon: 'pi pi-truck' },
         { label: 'Insurance', path: 'insurance', icon: 'pi pi-shield' },

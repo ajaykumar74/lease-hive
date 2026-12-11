@@ -45,6 +45,11 @@
 								</app-view-field></div></div>
 
 						<app-audit-details [model]="supplierInvoice"></app-audit-details>
+						<app-financial-adjustment-related-details
+							[sourceType]="'SupplierInvoice'" [sourceReference]="'' + supplierInvoice.Id"
+							[allowCreate]="!!permission.CanCreate" [adjustments]="true" [recovery]="supplierInvoice.SourceCode === 'MAINTENANCE'"
+							[context]="{ organisationId: supplierInvoice.BuyingOrganisationId, partyId: supplierInvoice.SupplierPartyId, partyRole: 'SUPPLIER', originalInvoiceReference: supplierInvoice.SupplierInvoiceNo, currencyCode: supplierInvoice.CurrencyCode, originalExpenseAmount: supplierInvoice.TotalAmount, eligibleRecoveryAmount: supplierInvoice.TotalAmount, netAmount: supplierInvoice.Subtotal, taxAmount: supplierInvoice.TaxAmount, lineDescription: 'Supplier invoice adjustment - ' + supplierInvoice.SupplierInvoiceNo, reasonCode: 'SUPPLIER_INVOICE_ADJUSTMENT' }">
+						</app-financial-adjustment-related-details>
 						</div>
 					</div>
  				</p-fluid> 	

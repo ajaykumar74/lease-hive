@@ -61,6 +61,8 @@
             placeholder="Select One"
             class="w-full">
         </p-dropdown>
+
+      <small *ngIf="isLeaseAllocationLoading" class="text-color-secondary">Loading active lease allocation…</small>
       <app-validation-errors [type]="'text'" [control]="editForm.get('LeaseContractId')"
 											label="Lease Contract Id">
 										</app-validation-errors></div></div>

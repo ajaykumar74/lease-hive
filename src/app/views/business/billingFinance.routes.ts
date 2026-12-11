@@ -53,18 +53,21 @@ const moduleRoutes: Routes = [
     },
     route('billing/runs', 'Billing Runs', () => import('@/views/billings/billingRun/billingRun.module').then(m => m.BillingRunModule)),
     route('funding', 'Asset Funding', () => import('@/views/billings/assetFunding/assetFunding.module').then(m => m.AssetFundingModule)),
+    route('asset-accounting', 'Asset Accounting', () => import('@/views/billings/assetAccounting/asset-accounting.module').then(m => m.AssetAccountingModule)),
     route('billing/exceptions', 'Billing Exceptions', () => import('@/views/billings/financeException/financeException.module').then(m => m.FinanceExceptionModule)),
     route('invoices/lines', 'Invoice Lines', () => import('@/views/billings/CustomerInvoiceLine/customerInvoiceLine/customerInvoiceLine.module').then(m => m.CustomerInvoiceLineModule)),
     route('invoices/taxes', 'Invoice Taxes', () => import('@/views/billings/customerInvoiceTax/customerInvoiceTax.module').then(m => m.CustomerInvoiceTaxModule)),
     route('invoices', 'Customer Invoices', () => import('@/views/billings/customerInvoice/customerInvoice.module').then(m => m.CustomerInvoiceModule)),
     route('credit-notes/lines', 'Credit Note Lines', () => import('@/views/billings/creditNoteLine/creditNoteLine.module').then(m => m.CreditNoteLineModule)),
-    route('credit-notes', 'Credit Notes', () => import('@/views/billings/creditNote/creditNote.module').then(m => m.CreditNoteModule)),
+    route('credit-notes', 'Credit Notes', () => import('@/views/billings/financialAdjustmentNotes/financial-adjustment-notes.module').then(m => m.FinancialAdjustmentNotesModule)),
     route('debit-notes/lines', 'Debit Note Lines', () => import('@/views/billings/debitNoteLine/debitNoteLine.module').then(m => m.DebitNoteLineModule)),
-    route('debit-notes', 'Debit Notes', () => import('@/views/billings/debitNote/debitNote.module').then(m => m.DebitNoteModule)),
+    route('debit-notes', 'Debit Notes', () => import('@/views/billings/financialAdjustmentNotes/financial-adjustment-notes.module').then(m => m.FinancialAdjustmentNotesModule)),
+    route('expense-recoveries', 'Expense Recoveries', () => import('@/views/billings/financialAdjustmentNotes/financial-adjustment-notes.module').then(m => m.FinancialAdjustmentNotesModule)),
     route('receivables', 'Accounts Receivable', () => import('@/views/billings/receivable/receivable.module').then(m => m.ReceivableModule)),
     route('customer-statements', 'Customer Statements', () => import('@/views/billings/customerStatementSnapshot/customerStatementSnapshot.module').then(m => m.CustomerStatementSnapshotModule)),
     route('payments/receipts', 'Payment Receipts', () => import('@/views/billings/paymentReceipt/paymentReceipt.module').then(m => m.PaymentReceiptModule)),
     route('payments/allocation', 'Payment Allocation', () => import('@/views/billings/paymentAllocation/paymentAllocation.module').then(m => m.PaymentAllocationModule)),
+    route('payables', 'Payables', () => import('@/views/expensePayables/expense-payables.module').then(m => m.ExpensePayablesModule)),
     route('deposits/transactions', 'Deposit Transactions', () => import('@/views/billings/depositTransaction/depositTransaction.module').then(m => m.DepositTransactionModule)),
     route('deposits', 'Customer Deposits', () => import('@/views/billings/customerDeposit/customerDeposit.module').then(m => m.CustomerDepositModule)),
     route('accounting/events', 'Accounting Events', () => import('@/views/billings/accountingEvent/accountingEvent.module').then(m => m.AccountingEventModule)),
@@ -82,6 +85,20 @@ const moduleRoutes: Routes = [
     route('configuration/invoice-statuses', 'Invoice Statuses', () => import('@/views/billings/invoiceStatus/invoiceStatus.module').then(m => m.InvoiceStatusModule)),
     route('configuration/receipt-statuses', 'Receipt Statuses', () => import('@/views/billings/receiptStatus/receiptStatus.module').then(m => m.ReceiptStatusModule)),
     route('configuration/account-mapping', 'Finance Account Mapping', () => import('@/views/billings/financeAccountMapping/financeAccountMapping.module').then(m => m.FinanceAccountMappingModule))
+    ,route('configuration/account-groups', 'Account Groups', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/account-heads', 'Account Heads', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/default-account-mapping', 'Default Account Mapping', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/external-accounting-integration', 'External Accounting Integration', () => import('@/views/accountingConfiguration/accounting-configuration.module').then(m => m.AccountingConfigurationModule))
+    ,route('configuration/financial-years', 'Financial Years', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/accounting-periods', 'Accounting Periods', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('configuration/party-opening-balances', 'Party Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
+    ,route('accounting/journal-entries', 'Journal Entries', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('financial-reports', 'Accounting Dashboard', () => import('@/views/financialReports/financial-reports.module').then(m => m.FinancialReportsModule))
+    ,route('financial-ledgers/outstanding', 'Outstanding Statements', () => import('@/views/financialLedgers/outstanding-statements.module').then(m => m.OutstandingStatementsModule))
+    ,route('financial-ledgers/:ledgerType', 'Financial Ledgers', () => import('@/views/financialLedgers/financial-ledgers.module').then(m => m.FinancialLedgersModule))
+    ,route('accounting/create-journal-entry', 'Create Journal Entry', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('configuration/accounting-posting-rules', 'Accounting Posting Rules', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
 ];
 
 const modulePaths = new Set(moduleRoutes.map(item => item.path));

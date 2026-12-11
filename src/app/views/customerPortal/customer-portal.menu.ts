@@ -18,6 +18,7 @@ export function buildCustomerPortalMenu(isAdmin: boolean): AppMenuItem[] {
                 visible({ label: 'Lease Catalogue', icon: 'pi pi-shopping-bag', routerLink: ['/customer-portal/catalogue'] }),
                 visible({ label: 'My Documents', icon: 'pi pi-folder', routerLink: ['/customer-portal/documents'] }),
                 visible({ label: 'Invoices & Payments', icon: 'pi pi-wallet', routerLink: ['/customer-portal/invoices'] }),
+                visible({ label: 'Debit Notes', icon: 'pi pi-file-plus', routerLink: ['/customer-portal/debit-notes'] }),
                 visible({ label: 'Maintenance Requests', icon: 'pi pi-wrench', routerLink: ['/customer-portal/maintenance'] }),
                 visible({ label: 'End of Lease', icon: 'pi pi-flag', routerLink: ['/customer-portal/end-of-lease'] }),
                 visible({ label: 'Support Tickets', icon: 'pi pi-comments', routerLink: ['/customer-portal/support'] }),

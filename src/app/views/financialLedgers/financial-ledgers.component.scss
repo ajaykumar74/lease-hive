@@ -1,0 +1,5 @@
+.ledger-page { display: grid; gap: 1rem; }
+.ledger-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; }
+.ledger-heading h2 { margin:0; }.ledger-heading span { color:var(--text-color-secondary); font-size:.9rem; }
+.ledger-filters { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end; }.ledger-filters label { display:grid; gap:.3rem; color:var(--text-color-secondary); font-size:.78rem; }.ledger-filters input { min-width:8rem; }
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:1rem; }.summary-grid .card { display:grid; gap:.4rem; }.summary-grid span { color:var(--text-color-secondary); font-size:.82rem; }.summary-grid strong { font-size:1.12rem; }.amount { text-align:right; white-space:nowrap; }

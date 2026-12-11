@@ -6,6 +6,8 @@ export interface ISupplierInvoice extends IBase {
 SupplierInvoiceId :string;
 TenantId :number;
 PurchaseOrderId :number | null;
+MaintenanceWorkOrderId?: number | null;
+SourceCode?: string;
 SupplierPartyId :number;
 BuyingOrganisationId :number;
 SupplierInvoiceNo :string;

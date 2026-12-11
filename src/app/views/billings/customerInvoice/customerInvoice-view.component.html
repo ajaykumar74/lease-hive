@@ -1,111 +1,214 @@
 <div class="container">
-	<div class="grid">
-		<div class="col-12 md:col-12">
-			<div class="card p-fluid">
-				<app-message [AlertType]="'message'"></app-message>
-				<app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission"
-					[Caption]="Caption" [PageType]="'View'"></app-toolbar-buttons>
-					<app-spinner></app-spinner>
-					<form>
-				<p-fluid>
-		      			<div class="flex mt-8">
-						<div class="card flex flex-col gap-4 w-full"> 
-						<section class="border-1 border-round border-200 p-3 surface-50">
-							<aside *ngIf="isTestBillingRun" class="invoice-test-banner" aria-label="Preview-only test invoice notice">
-								<div class="invoice-test-banner__icon" aria-hidden="true"><i class="pi pi-eye"></i></div>
-								<div class="invoice-test-banner__content">
-									<div class="invoice-test-banner__heading">
-										<div><span>TEST BILLING RUN</span><strong>Preview-only invoice</strong></div>
-										<span class="invoice-test-banner__status"><i class="pi pi-lock"></i> Issuing disabled</span>
-									</div>
-									<p>This draft is for review only. You can preview it, but it cannot be issued, emailed, posted, or create a receivable.</p>
-								</div>
-							</aside>
-							<div class="flex flex-column gap-1 mb-3">
-								<strong>Quick options</strong>
-								<span class="text-sm text-color-secondary">Preview draft output, issue a validated invoice, and manage the immutable issued document.</span>
-							</div>
-							<div class="flex gap-2 flex-wrap">
-								<button type="button" pButton label="Preview Invoice" icon="pi pi-eye" severity="secondary"
-									[disabled]="isWorkflowActionInProgress" (click)="previewInvoice()"></button>
-								<button *ngIf="isIssued" type="button" pButton label="Download PDF" icon="pi pi-download" severity="secondary"
-									[disabled]="isWorkflowActionInProgress" (click)="downloadInvoice()"></button>
-								<button *ngIf="!isIssued" type="button" pButton label="Issue Invoice" icon="pi pi-check-circle"
-									[disabled]="!canIssueInvoice" (click)="issueInvoice()"></button>
-								<button *ngIf="isIssued" type="button" pButton label="View Customer Portal Invoice" icon="pi pi-external-link" severity="secondary"
-									(click)="viewCustomerPortalInvoice()"></button>
-								<button *ngIf="receivable?.ReceivableId" type="button" pButton label="View Receivable" icon="pi pi-money-bill" severity="secondary"
-									(click)="viewReceivable()"></button>
-								<button *ngIf="isIssued" type="button" pButton label="Resend Invoice Email" icon="pi pi-send"
-									[disabled]="!canManageInvoice" (click)="resendInvoiceEmail()"></button>
-							</div>
-							<small *ngIf="!isIssued" class="block mt-3 text-color-secondary">Draft previews are watermarked DRAFT and are not tax invoices. Issuing validates saved customer, tax, line, and total values.</small>
-							<small *ngIf="isIssued" class="block mt-3 text-color-secondary">This invoice is issued. Financial values and its final PDF are immutable.</small>
-							<small *ngIf="receivable?.ReceivableId" class="block mt-2 text-color-secondary">Receivable {{ receivable.ReceivableStatus }} · {{ receivable.CurrencyCode }} {{ receivable.OutstandingAmount | number:'1.2-2' }}</small>
-						</section>
-						<section class="border-1 border-round border-200 p-3 surface-50" *ngIf="customerInvoice.TaxDeterminationStatus || taxBreakdown.length">
-							<div class="flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-								<div><strong>Tax determination</strong><div class="text-sm text-color-secondary mt-1">{{ customerInvoice.PlaceOfSupplyCode || 'Place of supply not recorded' }}</div></div>
-								<span class="font-semibold" [class.text-red-600]="customerInvoice.TaxDeterminationStatus === 'REQUIRED'" [class.text-green-700]="customerInvoice.TaxDeterminationStatus === 'DETERMINED' || customerInvoice.TaxDeterminationStatus === 'EXEMPT' || customerInvoice.TaxDeterminationStatus === 'ZERO_RATED'">{{ customerInvoice.TaxDeterminationStatus || 'Historical snapshot' }}</span>
-							</div>
-							<small *ngIf="customerInvoice.TaxDeterminationReason" class="block mb-3 text-color-secondary">{{ customerInvoice.TaxDeterminationReason }}</small>
-							<p-table *ngIf="taxBreakdown.length" [value]="taxBreakdown" styleClass="p-datatable-sm">
-								<ng-template pTemplate="header"><tr><th>Tax code</th><th class="text-right">Rate</th><th class="text-right">Taxable amount</th><th class="text-right">Tax amount</th></tr></ng-template>
-								<ng-template pTemplate="body" let-tax><tr><td>{{ tax.TaxCode }}</td><td class="text-right">{{ tax.TaxRate | number:'1.0-4' }}%</td><td class="text-right">{{ tax.TaxableAmount | number:'1.2-4' }}</td><td class="text-right font-semibold">{{ tax.TaxAmount | number:'1.2-4' }}</td></tr></ng-template>
-							</p-table>
-						</section>
-						<section class="border-1 border-round border-200 p-3 surface-50" *ngIf="taxClassifications.length">
-							<div class="flex flex-column gap-1 mb-3"><strong>Tax classifications</strong><span class="text-sm text-color-secondary">HSN, SAC, or other statutory classification snapshots on invoice lines.</span></div>
-							<p-table [value]="taxClassifications" styleClass="p-datatable-sm">
-								<ng-template pTemplate="header"><tr><th>Line</th><th>Classification</th><th>Description</th></tr></ng-template>
-								<ng-template pTemplate="body" let-classification><tr><td>{{ classification.LineNo }}<span class="block text-sm text-color-secondary">{{ classification.Description }}</span></td><td class="font-semibold">{{ classification.ClassificationType }} · {{ classification.ClassificationCode }}</td><td>{{ classification.ClassificationDescription }}</td></tr></ng-template>
-							</p-table>
-						</section>
- 						<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">							<app-view-field label="Invoice number" [value]="customerInvoice.InvoiceId">
-								</app-view-field></div><div class="flex flex-col w-full">
-<app-view-field label="Invoice status" [value]="customerInvoice.InvoiceStatusName || customerInvoice.InvoiceStatusCode || (isIssued ? 'Issued' : 'Draft / pending issue')">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Billing Organisation Id" [value]="customerInvoice.BillingOrganisationId">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Customer Party Id" [value]="customerInvoice.CustomerPartyId">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Lease Contract Id" [value]="customerInvoice.LeaseContractId">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Invoice Date" [value]="customerInvoice.InvoiceDate">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Due Date" [value]="customerInvoice.DueDate">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Currency Code" [value]="customerInvoice.CurrencyCode">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Exchange Rate" [value]="customerInvoice.ExchangeRate">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Subtotal Amount" [value]="customerInvoice.SubtotalAmount">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Tax Amount" [value]="customerInvoice.TaxAmount">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Gross Amount" [value]="customerInvoice.GrossAmount">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Outstanding Amount" [value]="customerInvoice.OutstandingAmount">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Payment Term Days" [value]="customerInvoice.PaymentTermDays">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Billing Address Snapshot" [value]="customerInvoice.BillingAddressSnapshot">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Customer Tax Registration Snapshot" [value]="customerInvoice.CustomerTaxRegistrationSnapshot">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Organisation Tax Registration Snapshot" [value]="customerInvoice.OrganisationTaxRegistrationSnapshot">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="Place Of Supply Code" [value]="customerInvoice.PlaceOfSupplyCode">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Issued At Utc" [value]="customerInvoice.IssuedAtUtc">
-								</app-view-field></div></div>
-<div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full"><app-view-field label="External E Invoice Ref" [value]="customerInvoice.ExternalEInvoiceRef">
-								</app-view-field></div><div class="flex flex-col w-full"><app-view-field label="Record Status" [value]="customerInvoice.RecordStatus">
-								</app-view-field></div></div>
+    <div class="grid">
+        <div class="col-12 md:col-12">
+            <div class="card p-fluid">
+                <app-message [AlertType]="'message'"></app-message>
+                <app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission" [Caption]="Caption" [PageType]="'View'"></app-toolbar-buttons>
+                <app-spinner></app-spinner>
+                <form>
+                    <p-fluid>
+                        <div class="flex mt-8">
+                            <div class="card flex flex-col gap-4 w-full">
+                                <section class="border-1 border-round border-200 p-3 surface-50">
+                                    <aside *ngIf="isTestBillingRun" class="invoice-test-banner" aria-label="Preview-only test invoice notice">
+                                        <div class="invoice-test-banner__icon" aria-hidden="true"><i class="pi pi-eye"></i></div>
+                                        <div class="invoice-test-banner__content">
+                                            <div class="invoice-test-banner__heading">
+                                                <div><span>TEST BILLING RUN</span><strong>Preview-only invoice</strong></div>
+                                                <span class="invoice-test-banner__status"><i class="pi pi-lock"></i> Issuing disabled</span>
+                                            </div>
+                                            <p>This draft is for review only. You can preview it, but it cannot be issued, emailed, posted, or create a receivable.</p>
+                                        </div>
+                                    </aside>
+                                    <div class="flex flex-column gap-1 mb-3">
+                                        <strong>Quick options</strong>
+                                        <span class="text-sm text-color-secondary">Preview draft output, issue a validated invoice, and manage the immutable issued document.</span>
+                                    </div>
+                                    <div class="flex gap-2 flex-wrap">
+                                        <button type="button" pButton label="Preview Invoice" icon="pi pi-eye" severity="secondary" [disabled]="isWorkflowActionInProgress" (click)="previewInvoice()"></button>
+                                        <button *ngIf="isIssued" type="button" pButton label="Download PDF" icon="pi pi-download" severity="secondary" [disabled]="isWorkflowActionInProgress" (click)="downloadInvoice()"></button>
+                                        <button *ngIf="!isIssued" type="button" pButton label="Issue Invoice" icon="pi pi-check-circle" [disabled]="!canIssueInvoice" (click)="issueInvoice()"></button>
+                                        <button *ngIf="isIssued" type="button" pButton label="View Customer Portal Invoice" icon="pi pi-external-link" severity="secondary" (click)="viewCustomerPortalInvoice()"></button>
+                                        <button *ngIf="receivable?.ReceivableId" type="button" pButton label="View Receivable" icon="pi pi-money-bill" severity="secondary" (click)="viewReceivable()"></button>
+                                        <button *ngIf="isIssued" type="button" pButton label="Resend Invoice Email" icon="pi pi-send" [disabled]="!canManageInvoice" (click)="resendInvoiceEmail()"></button>
+                                    </div>
+                                    <small *ngIf="!isIssued" class="block mt-3 text-color-secondary">Draft previews are watermarked DRAFT and are not tax invoices. Issuing validates saved customer, tax, line, and total values.</small>
+                                    <small *ngIf="isIssued" class="block mt-3 text-color-secondary">This invoice is issued. Financial values and its final PDF are immutable.</small>
+                                    <small *ngIf="receivable?.ReceivableId" class="block mt-2 text-color-secondary"
+                                        >Receivable {{ receivable.ReceivableStatus }} · {{ receivable.CurrencyCode }} {{ receivable.OutstandingAmount | number: '1.2-2' }}</small
+                                    >
+                                </section>
+                                <section class="border-1 border-round border-200 p-3 surface-50" *ngIf="accountingEntries.length">
+                                    <strong>Accounting Entries</strong
+                                    ><p-table [value]="accountingEntries" styleClass="p-datatable-sm"
+                                        ><ng-template pTemplate="header"
+                                            ><tr>
+                                                <th>Journal</th>
+                                                <th>Voucher</th>
+                                                <th>Posting date</th>
+                                                <th>Debit</th>
+                                                <th>Credit</th>
+                                                <th>Status</th>
+                                            </tr></ng-template
+                                        ><ng-template pTemplate="body" let-entry
+                                            ><tr>
+                                                <td>{{ entry.JournalNumber }}</td>
+                                                <td>{{ entry.VoucherType }}</td>
+                                                <td>{{ entry.PostingDate }}</td>
+                                                <td>{{ entry.TotalDebitAmount | number: '1.2-2' }}</td>
+                                                <td>{{ entry.TotalCreditAmount | number: '1.2-2' }}</td>
+                                                <td>{{ entry.PostingStatus }}</td>
+                                            </tr></ng-template
+                                        ></p-table
+                                    >
+                                </section>
+                                <section class="border-1 border-round border-200 p-3 surface-50" *ngIf="customerInvoice.TaxDeterminationStatus || taxBreakdown.length">
+                                    <div class="flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                                        <div>
+                                            <strong>Tax determination</strong>
+                                            <div class="text-sm text-color-secondary mt-1">{{ customerInvoice.PlaceOfSupplyCode || 'Place of supply not recorded' }}</div>
+                                        </div>
+                                        <span
+                                            class="font-semibold"
+                                            [class.text-red-600]="customerInvoice.TaxDeterminationStatus === 'REQUIRED'"
+                                            [class.text-green-700]="customerInvoice.TaxDeterminationStatus === 'DETERMINED' || customerInvoice.TaxDeterminationStatus === 'EXEMPT' || customerInvoice.TaxDeterminationStatus === 'ZERO_RATED'"
+                                            >{{ customerInvoice.TaxDeterminationStatus || 'Historical snapshot' }}</span
+                                        >
+                                    </div>
+                                    <small *ngIf="customerInvoice.TaxDeterminationReason" class="block mb-3 text-color-secondary">{{ customerInvoice.TaxDeterminationReason }}</small>
+                                    <p-table *ngIf="taxBreakdown.length" [value]="taxBreakdown" styleClass="p-datatable-sm">
+                                        <ng-template pTemplate="header"
+                                            ><tr>
+                                                <th>Tax code</th>
+                                                <th class="text-right">Rate</th>
+                                                <th class="text-right">Taxable amount</th>
+                                                <th class="text-right">Tax amount</th>
+                                            </tr></ng-template
+                                        >
+                                        <ng-template pTemplate="body" let-tax
+                                            ><tr>
+                                                <td>{{ tax.TaxCode }}</td>
+                                                <td class="text-right">{{ tax.TaxRate | number: '1.0-4' }}%</td>
+                                                <td class="text-right">{{ tax.TaxableAmount | number: '1.2-4' }}</td>
+                                                <td class="text-right font-semibold">{{ tax.TaxAmount | number: '1.2-4' }}</td>
+                                            </tr></ng-template
+                                        >
+                                    </p-table>
+                                </section>
+                                <section class="border-1 border-round border-200 p-3 surface-50" *ngIf="taxClassifications.length">
+                                    <div class="flex flex-column gap-1 mb-3"><strong>Tax classifications</strong><span class="text-sm text-color-secondary">HSN, SAC, or other statutory classification snapshots on invoice lines.</span></div>
+                                    <p-table [value]="taxClassifications" styleClass="p-datatable-sm">
+                                        <ng-template pTemplate="header"
+                                            ><tr>
+                                                <th>Line</th>
+                                                <th>Classification</th>
+                                                <th>Description</th>
+                                            </tr></ng-template
+                                        >
+                                        <ng-template pTemplate="body" let-classification
+                                            ><tr>
+                                                <td>
+                                                    {{ classification.LineNo }}<span class="block text-sm text-color-secondary">{{ classification.Description }}</span>
+                                                </td>
+                                                <td class="font-semibold">{{ classification.ClassificationType }} · {{ classification.ClassificationCode }}</td>
+                                                <td>{{ classification.ClassificationDescription }}</td>
+                                            </tr></ng-template
+                                        >
+                                    </p-table>
+                                </section>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Invoice number" [value]="customerInvoice.InvoiceId"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Invoice status" [value]="customerInvoice.InvoiceStatusName || customerInvoice.InvoiceStatusCode || (isIssued ? 'Issued' : 'Draft / pending issue')"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Billing Organisation Id" [value]="customerInvoice.BillingOrganisationId"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Customer Party Id" [value]="customerInvoice.CustomerPartyId"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Lease Contract Id" [value]="customerInvoice.LeaseContractId"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Invoice Date" [value]="customerInvoice.InvoiceDate"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Due Date" [value]="customerInvoice.DueDate"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Currency Code" [value]="customerInvoice.CurrencyCode"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Exchange Rate" [value]="customerInvoice.ExchangeRate"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Subtotal Amount" [value]="customerInvoice.SubtotalAmount"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Tax Amount" [value]="customerInvoice.TaxAmount"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Gross Amount" [value]="customerInvoice.GrossAmount"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Outstanding Amount" [value]="customerInvoice.OutstandingAmount"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Payment Term Days" [value]="customerInvoice.PaymentTermDays"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Billing Address Snapshot" [value]="customerInvoice.BillingAddressSnapshot"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Customer Tax Registration Snapshot" [value]="customerInvoice.CustomerTaxRegistrationSnapshot"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Organisation Tax Registration Snapshot" [value]="customerInvoice.OrganisationTaxRegistrationSnapshot"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Place Of Supply Code" [value]="customerInvoice.PlaceOfSupplyCode"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Issued At Utc" [value]="customerInvoice.IssuedAtUtc"> </app-view-field>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="External E Invoice Ref" [value]="customerInvoice.ExternalEInvoiceRef"> </app-view-field>
+                                    </div>
+                                    <div class="flex flex-col w-full">
+                                        <app-view-field label="Record Status" [value]="customerInvoice.RecordStatus"> </app-view-field>
+                                    </div>
+                                </div>
 
-						<app-audit-details [model]="customerInvoice"></app-audit-details>
-						</div>
-					</div>
- 				</p-fluid> 	
+                                <app-audit-details [model]="customerInvoice"></app-audit-details>
+                                <app-financial-adjustment-related-details [sourceType]="'CustomerInvoice'" [sourceReference]="'' + customerInvoice.Id" [allowCreate]="!!permission.CanCreate" [adjustments]="true" [context]="{ organisationId: customerInvoice.BillingOrganisationId, partyId: customerInvoice.CustomerPartyId, partyRole: 'CUSTOMER', contractId: customerInvoice.LeaseContractId, originalInvoiceReference: customerInvoice.InvoiceId, currencyCode: customerInvoice.CurrencyCode, exchangeRate: customerInvoice.ExchangeRate, originalExpenseAmount: customerInvoice.GrossAmount, eligibleRecoveryAmount: customerInvoice.GrossAmount, netAmount: customerInvoice.SubtotalAmount, taxAmount: customerInvoice.TaxAmount, lineDescription: 'Customer invoice adjustment - ' + customerInvoice.InvoiceId, reasonCode: 'CUSTOMER_INVOICE_ADJUSTMENT' }"></app-financial-adjustment-related-details>
+                            </div>
+                        </div>
+                    </p-fluid>
+                </form>
 
-
-					</form>
-
-					<app-document-attachment-requirements [ownerType]="'CustomerInvoice'"
-					    [ownerId]="customerInvoice?.Id" [allowUpload]="false" [allowRemove]="false">
-					</app-document-attachment-requirements>
-			</div>
-		</div>
-	</div>
+                <app-document-attachment-requirements [ownerType]="'CustomerInvoice'" [ownerId]="customerInvoice?.Id" [allowUpload]="false" [allowRemove]="false"> </app-document-attachment-requirements>
+            </div>
+        </div>
+    </div>
 </div>
