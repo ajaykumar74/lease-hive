@@ -23,19 +23,9 @@ const placeholderPages: BillingFinancePage[] = [
     { path: 'deposits/utilization', title: 'Deposit Utilization', icon: 'pi pi-arrow-right' },
     { path: 'deposits/refunds', title: 'Deposit Refunds', icon: 'pi pi-replay' },
     { path: 'deposits/forfeitures', title: 'Deposit Forfeitures', icon: 'pi pi-times-circle' },
-    { path: 'accounting/posting', title: 'Posting Workbench', icon: 'pi pi-send' },
-    { path: 'accounting/posting-exceptions', title: 'Posting Exceptions', icon: 'pi pi-exclamation-triangle' },
-    { path: 'accounting/posting-history', title: 'Posting History', icon: 'pi pi-history' },
     { path: 'reconciliation/unmatched', title: 'Unmatched Transactions', icon: 'pi pi-exclamation-circle' },
     { path: 'reconciliation/history', title: 'Reconciliation History', icon: 'pi pi-history' },
-    { path: 'reports/billing-summary', title: 'Billing Summary', icon: 'pi pi-chart-bar' },
-    { path: 'reports/invoice-register', title: 'Invoice Register', icon: 'pi pi-list' },
     { path: 'reports/receivables-ageing', title: 'Receivables Ageing', icon: 'pi pi-chart-bar' },
-    { path: 'reports/collection-summary', title: 'Collection Summary', icon: 'pi pi-chart-line' },
-    { path: 'reports/deposit-register', title: 'Deposit Register', icon: 'pi pi-list' },
-    { path: 'reports/tax-summary', title: 'Tax Summary', icon: 'pi pi-percentage' },
-    { path: 'reports/journal-register', title: 'Journal Register', icon: 'pi pi-book' },
-    { path: 'reports/reconciliation', title: 'Reconciliation Report', icon: 'pi pi-sync' },
     { path: 'configuration/billing', title: 'Billing Setup', icon: 'pi pi-cog' },
     { path: 'configuration/calendars', title: 'Billing Calendars', icon: 'pi pi-calendar' },
     { path: 'configuration/payment-terms', title: 'Payment Terms', icon: 'pi pi-calendar-clock' },
@@ -94,8 +84,10 @@ const moduleRoutes: Routes = [
     ,route('configuration/account-opening-balances', 'Account Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('configuration/party-opening-balances', 'Party Opening Balances', () => import('@/views/accountingPeriods/accounting-periods.module').then(m => m.AccountingPeriodsModule))
     ,route('accounting/journal-entries', 'Journal Entries', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
+    ,route('accounting', 'Accounting', () => import('./postingWorkspace/posting-workspace.module').then(m => m.PostingWorkspaceModule))
     ,route('financial-reports', 'Accounting Dashboard', () => import('@/views/financialReports/financial-reports.module').then(m => m.FinancialReportsModule))
     ,route('financial-ledgers/outstanding', 'Outstanding Statements', () => import('@/views/financialLedgers/outstanding-statements.module').then(m => m.OutstandingStatementsModule))
+    ,route('reports', 'Billing & Finance Reports', () => import('./registerReports/register-reports.module').then(m => m.RegisterReportsModule))
     ,route('financial-ledgers/:ledgerType', 'Financial Ledgers', () => import('@/views/financialLedgers/financial-ledgers.module').then(m => m.FinancialLedgersModule))
     ,route('accounting/create-journal-entry', 'Create Journal Entry', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))
     ,route('configuration/accounting-posting-rules', 'Accounting Posting Rules', () => import('@/views/accountingJournals/accounting-journals.module').then(m => m.AccountingJournalsModule))

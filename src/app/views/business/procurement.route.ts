@@ -198,12 +198,7 @@ export const PROCUREMENT_ROUTES: Routes = [
         () => import('@/views/procurements/approvalRequest/approvalRequest.module').then(m => m.ApprovalRequestModule)
     ),
 
-    placeholderRoute('procurement/reports/spend', 'Procurement Spend', 'pi pi-chart-bar'),
-    placeholderRoute('procurement/reports/supplier-performance', 'Supplier Performance', 'pi pi-chart-line'),
-    placeholderRoute('procurement/reports/open-requisitions', 'Open Requisitions', 'pi pi-file'),
-    placeholderRoute('procurement/reports/open-pos', 'Open Purchase Orders', 'pi pi-shopping-cart'),
-    placeholderRoute('procurement/reports/receipt-exceptions', 'Receipt Exceptions', 'pi pi-exclamation-circle'),
-    placeholderRoute('procurement/reports/match-exceptions', 'Invoice Match Exceptions', 'pi pi-exclamation-triangle'),
+    moduleRoute('procurement/reports', 'Procurement Reports', () => import('./procurementReports/procurement-reports.module').then(m => m.ProcurementReportsModule)),
     placeholderRoute('procurement/config/policies', 'Procurement Policies', 'pi pi-sliders-h'),
 
     { path: 'procurement/documents', redirectTo: 'procurement/requisitions', pathMatch: 'full' },
