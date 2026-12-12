@@ -2182,75 +2182,6 @@ export class AppMenu implements OnInit, OnDestroy {
                                     ]
                                 },
                                 {
-                                    label: 'Accounting',
-                                    icon: 'pi pi-fw pi-calculator',
-                                    items: [
-                                        {
-                                            label: 'Accounting Events',
-                                            icon: 'pi pi-fw pi-bolt',
-                                            routerLink: ['/billing-finance/accounting/events']
-                                        },
-                                        {
-                                            label: 'Journal Entries',
-                                            icon: 'pi pi-fw pi-book',
-                                            routerLink: ['/billing-finance/accounting/journal-entries']
-                                        },
-                                        {
-                                            label: 'Create Journal Entry',
-                                            icon: 'pi pi-plus',
-                                            routerLink: ['/billing-finance/accounting/create-journal-entry']
-                                        },
-                                        {
-                                            label: 'Journal Entry Lines',
-                                            icon: 'pi pi-fw pi-list',
-                                            routerLink: ['/billing-finance/accounting/journals/lines']
-                                        },
-                                        {
-                                            label: 'Posting Workbench',
-                                            icon: 'pi pi-fw pi-send',
-                                            routerLink: ['/billing-finance/accounting/posting']
-                                        },
-                                        {
-                                            label: 'Posting Exceptions',
-                                            icon: 'pi pi-fw pi-exclamation-triangle',
-                                            routerLink: ['/billing-finance/accounting/posting-exceptions']
-                                        },
-                                        {
-                                            label: 'Posting History',
-                                            icon: 'pi pi-fw pi-history',
-                                            routerLink: ['/billing-finance/accounting/posting-history']
-                                        },
-                                        {
-                                            label: 'Financial Ledgers',
-                                            icon: 'pi pi-fw pi-book',
-                                            requiredPermission: 'finance.financialledger.view',
-                                            items: [
-                                                { label: 'Party Accounts', icon: 'pi pi-fw pi-users', routerLink: ['/billing-finance/financial-ledgers/party'] },
-                                                { label: 'Asset User Accounts', icon: 'pi pi-fw pi-user', routerLink: ['/billing-finance/financial-ledgers/asset-users'] },
-                                                { label: 'General Ledger', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/general'] },
-                                                { label: 'Asset Ledger', icon: 'pi pi-fw pi-box', routerLink: ['/billing-finance/financial-ledgers/assets'] },
-                                                { label: 'Bank Book', icon: 'pi pi-fw pi-building-columns', routerLink: ['/billing-finance/financial-ledgers/bank-book'] },
-                                                { label: 'Cash Book', icon: 'pi pi-fw pi-money-bill', routerLink: ['/billing-finance/financial-ledgers/cash-book'] },
-                                                { label: 'Outstanding Statements', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                {
-                                    label: 'Financial Reports',
-                                    icon: 'pi pi-fw pi-chart-line',
-                                    requiredPermission: 'finance.financialreports.view',
-                                    items: [
-                                        { label: 'Accounting Dashboard', icon: 'pi pi-fw pi-chart-line', routerLink: ['/billing-finance/financial-reports/dashboard'] },
-                                        { label: 'Trial Balance', icon: 'pi pi-fw pi-table', routerLink: ['/billing-finance/financial-reports/trial-balance'] },
-                                        { label: 'Income & Expense Statement', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-reports/profit-loss'] },
-                                        { label: 'Balance Sheet', icon: 'pi pi-fw pi-wallet', routerLink: ['/billing-finance/financial-reports/balance-sheet'] },
-                                        { label: 'Receivables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/receivables/ageing'] },
-                                        { label: 'Payables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/financial-ledgers/outstanding'], queryParams: { view: 'PAYABLES' } },
-                                        { label: 'Outstanding Statements', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
-                                    ]
-                                },
-                                {
                                     label: 'Bank & Reconciliation',
                                     icon: 'pi pi-fw pi-building-columns',
                                     items: [
@@ -2419,6 +2350,42 @@ export class AppMenu implements OnInit, OnDestroy {
                                             icon: 'pi pi-fw pi-link',
                                             routerLink: ['/billing-finance/configuration/integrations']
                                         }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            label: 'Accounting',
+                            icon: 'pi pi-fw pi-calculator',
+                            items: [
+                                { label: 'Accounting Events', icon: 'pi pi-fw pi-bolt', routerLink: ['/billing-finance/accounting/events'], requiredPermission: 'finance.accountingevent.view' },
+                                { label: 'Journal Entries', icon: 'pi pi-fw pi-book', routerLink: ['/billing-finance/accounting/journal-entries'], requiredPermission: 'finance.journalentry.view' },
+                                { label: 'Create Journal Entry', icon: 'pi pi-fw pi-plus', routerLink: ['/billing-finance/accounting/create-journal-entry'], requiredPermission: 'finance.journalentry.create' },
+                                { label: 'Posting Workbench', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/accounting/posting'], requiredPermission: 'finance.journalentry.view' },
+                                { label: 'Posting Exceptions', icon: 'pi pi-fw pi-exclamation-triangle', routerLink: ['/billing-finance/accounting/posting-exceptions'], requiredPermission: 'finance.journalentry.view' },
+                                { label: 'Posting History', icon: 'pi pi-fw pi-history', routerLink: ['/billing-finance/accounting/posting-history'], requiredPermission: 'finance.journalentry.view' },
+                                {
+                                    label: 'Financial Ledgers', icon: 'pi pi-fw pi-book', requiredPermission: 'finance.financialledger.view',
+                                    items: [
+                                        { label: 'Party Accounts', icon: 'pi pi-fw pi-users', routerLink: ['/billing-finance/financial-ledgers/party'] },
+                                        { label: 'Asset User Accounts', icon: 'pi pi-fw pi-user', routerLink: ['/billing-finance/financial-ledgers/asset-users'] },
+                                        { label: 'General Ledger', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/general'] },
+                                        { label: 'Asset Ledger', icon: 'pi pi-fw pi-box', routerLink: ['/billing-finance/financial-ledgers/assets'] },
+                                        { label: 'Bank Book', icon: 'pi pi-fw pi-building-columns', routerLink: ['/billing-finance/financial-ledgers/bank-book'] },
+                                        { label: 'Cash Book', icon: 'pi pi-fw pi-money-bill', routerLink: ['/billing-finance/financial-ledgers/cash-book'] },
+                                        { label: 'Outstanding Statements', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
+                                    ]
+                                },
+                                {
+                                    label: 'Financial Reports', icon: 'pi pi-fw pi-chart-line', requiredPermission: 'finance.financialreports.view',
+                                    items: [
+                                        { label: 'Accounting Dashboard', icon: 'pi pi-fw pi-chart-line', routerLink: ['/billing-finance/financial-reports/dashboard'] },
+                                        { label: 'Trial Balance', icon: 'pi pi-fw pi-table', routerLink: ['/billing-finance/financial-reports/trial-balance'] },
+                                        { label: 'Income & Expense Statement', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/billing-finance/financial-reports/profit-loss'] },
+                                        { label: 'Balance Sheet', icon: 'pi pi-fw pi-wallet', routerLink: ['/billing-finance/financial-reports/balance-sheet'] },
+                                        { label: 'Receivables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/receivables/ageing'] },
+                                        { label: 'Payables Ageing', icon: 'pi pi-fw pi-calendar-clock', routerLink: ['/billing-finance/financial-ledgers/outstanding'], queryParams: { view: 'PAYABLES' } },
+                                        { label: 'Outstanding Statements', icon: 'pi pi-fw pi-list', routerLink: ['/billing-finance/financial-ledgers/outstanding'] }
                                     ]
                                 }
                             ]

@@ -41,7 +41,7 @@ export class FinancialAdjustmentRelatedDetailsComponent implements OnChanges {
       });
       return;
     }
-    this.router.navigate([path], { queryParams: { ...c, sourceType: this.sourceType, sourceReference: this.sourceReference, documentKind: kind === 'CREDIT' ? 'CREDIT' : 'DEBIT', businessPurpose: 'ADJUSTMENT' } });
+    this.router.navigate([`${path}/create`], { queryParams: { ...c, sourceType: this.sourceType, sourceReference: this.sourceReference, documentKind: kind === 'CREDIT' ? 'CREDIT' : 'DEBIT', businessPurpose: 'ADJUSTMENT' } });
   }
   notePath(note: any) { return this.value(note, 'documentKind') === 'CREDIT' ? '/billing-finance/credit-notes' : this.value(note, 'businessPurpose') === 'RECOVERY' ? '/billing-finance/expense-recoveries' : '/billing-finance/debit-notes'; }
   journalPath(note: any) { return this.value(note, 'journalId') ? ['/billing-finance/accounting/journals/view', this.value(note, 'journalId')] : null; }

@@ -1,6 +1,7 @@
 <div class="grid list-page generated-list-page">
 <div class="col-12">
 		<div class="card list-card generated-list-card">
+			<p-confirmDialog></p-confirmDialog>
 			<app-message [AlertType]="'message'"></app-message>
 			<app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission"
 				[Caption]="'ApplicationUser List'" [PageType]="'List'" [createAccessPermission]="'security.applicationuser.create'">
@@ -23,6 +24,8 @@
 					
 						<th style="width:200px">User Type <p-sortIcon field="UserType" /> </th>
 						<th style="width:200px">Record Status <p-sortIcon field="RecordStatus" /> </th>
+						<th style="width:200px">Last Login At <p-sortIcon field="LastLoginDateTime" /> </th>
+						<th style="width:220px">Actions</th>
 					</tr>
 				</ng-template>
 				<ng-template pTemplate="body" let-obj>
@@ -33,6 +36,12 @@
 						<td style="width:200px">{{obj.MobileNumber}}</td>							
 						<td style="width:200px">{{obj.UserType}}</td>
 						<td style="width:200px"><app-status-pill [value]="obj.RecordStatus"></app-status-pill></td>
+						<td style="width:200px">{{obj.LastLoginDateTime ? (obj.LastLoginDateTime | date:'medium') : 'Never'}}</td>
+						<td style="width:220px" class="flex gap-2">
+							<button pButton type="button" icon="pi pi-ban" class="p-button-danger p-button-text" title="Disable user" (click)="confirmAction(obj, 'disable')" [disabled]="obj.RecordStatus !== 'Active'"></button>
+							<button *ngIf="isLocked(obj)" pButton type="button" icon="pi pi-unlock" class="p-button-success p-button-text" title="Unlock user" (click)="confirmAction(obj, 'unlock')"></button>
+							<button pButton type="button" icon="pi pi-key" class="p-button-warning p-button-text" title="Reset password" (click)="confirmAction(obj, 'resetPassword')"></button>
+						</td>
 
 					</tr>
 				</ng-template>

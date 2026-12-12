@@ -8,6 +8,7 @@ import { MessageComponent } from '@/shared/message.component';
 import { ApplicationUserService } from './applicationUser.service';
 import { IApplicationUser } from './applicationUser';
 import { PageEvent } from '@/shared/IBase';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-customer-list',
@@ -19,7 +20,8 @@ export class ApplicationUserListComponent implements OnInit {
   constructor(
     private applicationUserService: ApplicationUserService,
     private router: Router, 
-    private loggedInUserService: LoggedInUserService
+    private loggedInUserService: LoggedInUserService,
+    private confirmationService: ConfirmationService
   ) { }
   pgEvent: PageEvent = { first: 0, rows: 10 } as PageEvent;
   lstMain: IApplicationUser[]; 
@@ -153,6 +155,15 @@ export class ApplicationUserListComponent implements OnInit {
     }
     else if (key == "Cancel") {
     }    
+  }
+
+  isLocked(user: IApplicationUser): boolean { return !!user.LockedUntil && new Date(user.LockedUntil) > new Date(); }
+  confirmAction(user: IApplicationUser, action: 'disable' | 'unlock' | 'resetPassword'): void {
+    const labels = { disable: 'disable this user', unlock: 'unlock this user', resetPassword: 'send a password-reset email to this user' };
+    this.confirmationService.confirm({ header: 'Confirm user action', message: `Do you want to ${labels[action]}?`, icon: 'pi pi-exclamation-triangle', accept: () => {
+      this.spinner.show();
+      this.applicationUserService[action](user.Id).subscribe({ next: () => { this.messageService.showSuccess('User action completed.'); this.search(); }, error: error => this.messageService.showError(error), complete: () => this.spinner.hide() });
+    }});
   }
 }
 

@@ -15,6 +15,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MySharedModule } from '@/shared/shared.module';
 import { TableModule } from 'primeng/table';
 import { FluidModule } from 'primeng/fluid';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 
 import { ApplicationUserListComponent } from './applicationUser-list.component';
 import { ApplicationUserCreateComponent } from './applicationUser-create.component';
@@ -42,6 +44,7 @@ import { ApplicationUserRoutingModule } from './applicationUser-routing.module';
 		InputGroupModule, 
 		MySharedModule, 
 		FluidModule,
+		ConfirmDialogModule,
 		ApplicationUserRoutingModule,
 	],
 	declarations: [
@@ -49,7 +52,8 @@ import { ApplicationUserRoutingModule } from './applicationUser-routing.module';
 		ApplicationUserListComponent,
 		ApplicationUserEditComponent,
 		ApplicationUserViewComponent
-	]
+	],
+	providers: [ConfirmationService]
 })
 export class ApplicationUserModule { }
 

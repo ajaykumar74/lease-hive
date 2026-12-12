@@ -49,6 +49,10 @@ export class ApplicationUserService extends BaseCrudService<any> {
       );
   }
 
+  disable(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/disable`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
+  unlock(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/unlock`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
+  resetPassword(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/reset-password`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
+
   GetAll(IsDeleted: Boolean): Observable<any> {
     return this.getAll();
   }
