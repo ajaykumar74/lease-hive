@@ -1,0 +1,122 @@
+<section class="posting-page">
+    <header class="posting-heading">
+        <div>
+            <span class="eyebrow">Accounting · Posting</span>
+            <h1><i class="pi" [ngClass]="'pi ' + content[view].icon"></i>{{ content[view].title }}</h1>
+            <p>{{ content[view].description }}</p>
+        </div>
+        <button pButton type="button" label="Journal Entries" icon="pi pi-book" severity="secondary" [outlined]="true" (click)="openJournals()"></button>
+    </header>
+    <nav class="posting-tabs" aria-label="Posting workflow">
+        <button type="button" [class.active]="view === 'workbench'" (click)="navigate('workbench')"><i class="pi pi-send"></i>Workbench</button
+        ><button type="button" [class.active]="view === 'exceptions'" (click)="navigate('exceptions')"><i class="pi pi-exclamation-triangle"></i>Exceptions</button
+        ><button type="button" [class.active]="view === 'history'" (click)="navigate('history')"><i class="pi pi-history"></i>History</button>
+    </nav>
+    <ng-container [ngSwitch]="view"
+        ><section *ngSwitchCase="'workbench'">
+            <div class="card filters">
+                <label
+                    >Organisation<select>
+                        <option>All organisations</option>
+                    </select></label
+                ><label
+                    >Document type<select>
+                        <option>All approved documents</option>
+                        <option>Invoices</option>
+                        <option>Receipts</option>
+                        <option>Debit and credit notes</option>
+                    </select></label
+                ><label>Posting date<input pInputText type="date" /></label><button pButton type="button" label="Find eligible documents" icon="pi pi-filter"></button>
+            </div>
+            <section class="metric-grid">
+                <article class="card"><span>Eligible documents</span><strong>0</strong><small><b class="status-badge ready">READY</b> Approved and not posted</small></article>
+                <article class="card"><span>Selected for posting</span><strong>0</strong><small><b class="status-badge neutral">PENDING</b> Ready to validate</small></article>
+                <article class="card"><span>Mapping checks</span><strong>—</strong><small><b class="status-badge neutral">NOT RUN</b> Run before posting</small></article>
+            </section>
+            <section class="card workflow-panel">
+                <div class="workflow-title">
+                    <div>
+                        <h2>Eligible documents</h2>
+                        <p>Posting creates balanced journals using active accounting rules.</p>
+                    </div>
+                    <button pButton type="button" label="Post selected" icon="pi pi-send" [disabled]="true"></button>
+                </div>
+                <div class="empty-state"><i class="pi pi-check-circle"></i><strong>No eligible documents</strong><span>Approved documents that are ready for accounting will appear here.</span></div>
+            </section>
+        </section>
+        <section *ngSwitchCase="'exceptions'">
+            <section class="metric-grid">
+                <article class="card"><span>Open exceptions</span><strong>0</strong><small><b class="status-badge exception">ACTION REQUIRED</b> Require correction</small></article>
+                <article class="card"><span>Missing account mappings</span><strong>0</strong><small><b class="status-badge exception">CONFIGURATION</b> Configuration issues</small></article>
+                <article class="card"><span>Retry ready</span><strong>0</strong><small><b class="status-badge ready">READY TO RETRY</b> Can be posted now</small></article>
+            </section>
+            <section class="card workflow-panel">
+                <div class="workflow-title">
+                    <div>
+                        <h2>Exception queue</h2>
+                        <p>Correct the source document or accounting configuration, then retry the item.</p>
+                    </div>
+                    <button pButton type="button" label="Refresh" icon="pi pi-refresh" severity="secondary" [outlined]="true"></button>
+                </div>
+                <div class="empty-state"><i class="pi pi-shield"></i><strong>No posting exceptions</strong><span>Failed posting attempts will be listed with the exact correction required.</span></div>
+            </section>
+        </section>
+        <section *ngSwitchCase="'history'">
+            <section class="metric-grid">
+                <article class="card">
+                    <span>Posted today</span><strong>{{ postedToday }}</strong
+                    ><small><b class="status-badge ready">POSTED</b> Successful journal postings</small>
+                </article>
+                <article class="card">
+                    <span>Reversed today</span><strong>{{ reversedToday }}</strong
+                    ><small><b class="status-badge exception">REVERSED</b> Reversal journals</small>
+                </article>
+                <article class="card">
+                    <span>Posting outcome</span><strong>{{ history.length }}</strong
+                    ><small><b class="status-badge neutral">AUDIT TRAIL</b> Posted or reversed journals</small>
+                </article>
+            </section>
+            <section class="card workflow-panel">
+                <div class="workflow-title">
+                    <div>
+                        <h2>Posting audit trail</h2>
+                        <p>Posted document, journal, posting date, user and outcome are retained for audit.</p>
+                    </div>
+                    <div>
+                        <button pButton type="button" label="Refresh" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="historyLoading" (click)="loadHistory()"></button
+                        ><button pButton type="button" label="View journals" icon="pi pi-book" severity="secondary" [outlined]="true" (click)="openJournals()"></button>
+                    </div>
+                </div>
+                <p-message *ngIf="historyError" severity="error" [text]="historyError"></p-message
+                ><p-table *ngIf="history.length" [value]="history" [loading]="historyLoading" responsiveLayout="scroll"
+                    ><ng-template pTemplate="header"
+                        ><tr>
+                            <th>Document</th>
+                            <th>Journal</th>
+                            <th>Posting date</th>
+                            <th>Voucher</th>
+                            <th class="amount-col">Debit</th>
+                            <th class="amount-col">Credit</th>
+                            <th>Posted by</th>
+                            <th>Outcome</th>
+                        </tr></ng-template
+                    ><ng-template pTemplate="body" let-journal
+                        ><tr>
+                            <td>{{ journal.SourceTransactionReference || journal.Narration || 'Manual journal' }}</td>
+                            <td>{{ journal.JournalNumber }}</td>
+                            <td>{{ date(journal.PostingDate) }}</td>
+                            <td>{{ journal.VoucherType }}</td>
+                            <td class="amount-col">{{ amount(journal.TotalDebitAmount) }}</td>
+                            <td class="amount-col">{{ amount(journal.TotalCreditAmount) }}</td>
+                            <td>{{ journal.PostedById || 'System' }}</td>
+                            <td>
+                                <span class="status-badge" [class.exception]="journal.PostingStatus === 'REVERSED'">{{ journal.PostingStatus }}</span>
+                            </td>
+                        </tr></ng-template
+                    ></p-table
+                >
+                <div *ngIf="!history.length && !historyLoading" class="empty-state"><i class="pi pi-history"></i><strong>No posted journals found</strong><span>Posting History lists journals with a Posted or Reversed status.</span></div>
+            </section>
+        </section></ng-container
+    >
+</section>

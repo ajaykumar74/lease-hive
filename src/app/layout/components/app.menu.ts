@@ -2144,10 +2144,10 @@ export class AppMenu implements OnInit, OnDestroy {
                                 },
                                 {
                                     label: 'Payables', icon: 'pi pi-fw pi-wallet', items: [
-                                        { label: 'Supplier Payables', icon: 'pi pi-fw pi-building', routerLink: ['/billing-finance/payables'] },
-                                        { label: 'Service Provider Payables', icon: 'pi pi-fw pi-wrench', routerLink: ['/billing-finance/payables'] },
-                                        { label: 'Insurance Payables', icon: 'pi pi-fw pi-shield', routerLink: ['/billing-finance/payables'] },
-                                        { label: 'Outgoing Payments', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/payables'] }
+                                        { label: 'Supplier Payables', icon: 'pi pi-fw pi-building', routerLink: ['/billing-finance/payables/supplier'] },
+                                        { label: 'Service Provider Payables', icon: 'pi pi-fw pi-wrench', routerLink: ['/billing-finance/payables/service-providers'] },
+                                        { label: 'Insurance Payables', icon: 'pi pi-fw pi-shield', routerLink: ['/billing-finance/payables/insurance'] },
+                                        { label: 'Outgoing Payments', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/payables/outgoing-payments'] }
                                     ]
                                 },
                                 {
@@ -2248,16 +2248,19 @@ export class AppMenu implements OnInit, OnDestroy {
                                 {
                                     label: 'Reports',
                                     icon: 'pi pi-fw pi-chart-line',
+                                    requiredPermission: 'finance.financialreports.view',
                                     items: [
                                         {
                                             label: 'Billing Summary',
                                             icon: 'pi pi-fw pi-chart-bar',
-                                            routerLink: ['/billing-finance/reports/billing-summary']
+                                            routerLink: ['/billing-finance/reports/billing-summary'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         },
                                         {
                                             label: 'Invoice Register',
                                             icon: 'pi pi-fw pi-list',
-                                            routerLink: ['/billing-finance/reports/invoice-register']
+                                            routerLink: ['/billing-finance/reports/invoice-register'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         },
                                         {
                                             label: 'Receivables Ageing',
@@ -2267,27 +2270,26 @@ export class AppMenu implements OnInit, OnDestroy {
                                         {
                                             label: 'Collection Summary',
                                             icon: 'pi pi-fw pi-chart-line',
-                                            routerLink: ['/billing-finance/reports/collection-summary']
+                                            routerLink: ['/billing-finance/reports/collection-summary'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         },
                                         {
                                             label: 'Deposit Register',
                                             icon: 'pi pi-fw pi-list',
-                                            routerLink: ['/billing-finance/reports/deposit-register']
+                                            routerLink: ['/billing-finance/reports/deposit-register'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         },
                                         {
                                             label: 'Tax Summary',
                                             icon: 'pi pi-fw pi-percentage',
-                                            routerLink: ['/billing-finance/reports/tax-summary']
-                                        },
-                                        {
-                                            label: 'Journal Register',
-                                            icon: 'pi pi-fw pi-book',
-                                            routerLink: ['/billing-finance/reports/journal-register']
+                                            routerLink: ['/billing-finance/reports/tax-summary'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         },
                                         {
                                             label: 'Reconciliation Report',
                                             icon: 'pi pi-fw pi-sync',
-                                            routerLink: ['/billing-finance/reports/reconciliation']
+                                            routerLink: ['/billing-finance/reports/reconciliation'],
+                                            requiredPermission: 'finance.financialreports.view'
                                         }
                                     ]
                                 },
@@ -2361,7 +2363,7 @@ export class AppMenu implements OnInit, OnDestroy {
                                 { label: 'Accounting Events', icon: 'pi pi-fw pi-bolt', routerLink: ['/billing-finance/accounting/events'], requiredPermission: 'finance.accountingevent.view' },
                                 { label: 'Journal Entries', icon: 'pi pi-fw pi-book', routerLink: ['/billing-finance/accounting/journal-entries'], requiredPermission: 'finance.journalentry.view' },
                                 { label: 'Create Journal Entry', icon: 'pi pi-fw pi-plus', routerLink: ['/billing-finance/accounting/create-journal-entry'], requiredPermission: 'finance.journalentry.create' },
-                                { label: 'Posting Workbench', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/accounting/posting'], requiredPermission: 'finance.journalentry.view' },
+                                { label: 'Posting Workbench', icon: 'pi pi-fw pi-send', routerLink: ['/billing-finance/accounting/posting'], requiredPermission: 'finance.journalentry.post' },
                                 { label: 'Posting Exceptions', icon: 'pi pi-fw pi-exclamation-triangle', routerLink: ['/billing-finance/accounting/posting-exceptions'], requiredPermission: 'finance.journalentry.view' },
                                 { label: 'Posting History', icon: 'pi pi-fw pi-history', routerLink: ['/billing-finance/accounting/posting-history'], requiredPermission: 'finance.journalentry.view' },
                                 {

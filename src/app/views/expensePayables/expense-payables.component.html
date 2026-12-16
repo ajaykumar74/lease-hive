@@ -1,1 +1,43 @@
-<div class="card"><h2>Finance · Payables</h2><p>Confirm supplier, service-provider, or insurer payments against approved payable IDs.</p><p *ngIf="error" class="text-red-500">{{error}}</p><p *ngIf="success" class="text-green-600">{{success}}</p><div class="grid"><div class="col-12 md:col-4"><label>Organisation ID<input pInputText type="number" [(ngModel)]="payment.OrganisationId"></label></div><div class="col-12 md:col-4"><label>Party ID<input pInputText type="number" [(ngModel)]="payment.PartyId"></label></div><div class="col-12 md:col-4"><label>Bank account ID<input pInputText type="number" [(ngModel)]="payment.BankAccountHeadId"></label></div><div class="col-12 md:col-4"><label>Payment date<input pInputText type="date" [(ngModel)]="payment.PaymentDate"></label></div><div class="col-12 md:col-4"><label>Reference<input pInputText [(ngModel)]="payment.PaymentReference"></label></div></div><h4>Allocations</h4><div *ngFor="let allocation of payment.Allocations" class="grid"><div class="col-6"><input pInputText type="number" placeholder="Accounts payable ID" [(ngModel)]="allocation.AccountsPayableId"></div><div class="col-6"><input pInputText type="number" placeholder="Amount" [(ngModel)]="allocation.Amount"></div></div><button pButton label="Add allocation" class="p-button-text" (click)="addAllocation()"></button><button pButton label="Confirm payment" (click)="confirm()"></button></div><div class="card mt-3"><h3>Accounting entries</h3><div class="flex gap-2"><input pInputText placeholder="Source type" [(ngModel)]="lookup.sourceTransactionType"><input pInputText placeholder="Source reference" [(ngModel)]="lookup.sourceTransactionReference"><button pButton label="Load" (click)="loadEntries()"></button></div><p-table [value]="entries" responsiveLayout="scroll"><ng-template pTemplate="header"><tr><th>Journal</th><th>Date</th><th>Voucher</th><th>Debit</th><th>Credit</th><th>Status</th></tr></ng-template><ng-template pTemplate="body" let-row><tr><td>{{row.JournalNumber}}</td><td>{{row.PostingDate}}</td><td>{{row.VoucherType}}</td><td>{{row.TotalDebitAmount}}</td><td>{{row.TotalCreditAmount}}</td><td>{{row.PostingStatus}}</td></tr></ng-template></p-table></div>
+<section class="payables-page">
+    <header class="page-heading">
+        <div><span class="eyebrow">Billing &amp; Finance · Payables</span><h1>{{ context.title }}</h1><p>{{ context.description }}</p></div>
+        <span class="status-badge">PAYMENT WORKFLOW</span>
+    </header>
+
+    <section class="card form-card">
+        <div class="section-heading"><div><h2>Payment details</h2><p>Enter the payment header and allocate it to approved payables.</p></div></div>
+        <div *ngIf="error" class="message error">{{ error }}</div>
+        <div *ngIf="success" class="message success">{{ success }}</div>
+        <div class="form-grid">
+            <label>Organisation<p-dropdown [options]="organisationOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="payment.OrganisationId" placeholder="Select organisation" [filter]="true"></p-dropdown></label>
+            <label>{{ context.partyLabel }}<p-dropdown [options]="partyOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="payment.PartyId" placeholder="Select {{ context.partyLabel | lowercase }}" [filter]="true" (onChange)="onPartyChange()"></p-dropdown></label>
+            <label>Bank account<p-dropdown [options]="bankAccountOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="payment.BankAccountHeadId" placeholder="Select bank account" [filter]="true"></p-dropdown></label>
+            <label>Payment date<input pInputText type="date" [(ngModel)]="payment.PaymentDate"></label>
+            <label>Currency<p-dropdown [options]="currencyOptions" optionLabel="Text" optionValue="Value" [(ngModel)]="payment.CurrencyCode" placeholder="Select currency" [filter]="true"></p-dropdown></label>
+            <label>Payment reference<input pInputText [(ngModel)]="payment.PaymentReference" placeholder="Bank or transaction reference"></label>
+        </div>
+
+        <div class="allocation-heading"><div><h2>Payable allocations</h2><p>Only open payables for the selected {{ context.partyLabel | lowercase }} are available.</p></div><button pButton type="button" label="Add allocation" icon="pi pi-plus" severity="secondary" [outlined]="true" (click)="addAllocation()"></button></div>
+        <div class="allocation-row" *ngFor="let allocation of payment.Allocations; let index = index">
+            <span class="line-number">{{ index + 1 }}</span>
+            <label>Open payable<p-dropdown [options]="payableOptions" optionLabel="Text" optionValue="Id" [(ngModel)]="allocation.AccountsPayableId" placeholder="Select payable" [filter]="true" [disabled]="!payment.PartyId" (onChange)="onPayableChange(allocation)"></p-dropdown></label>
+            <label>Amount<input pInputText type="number" min="0" [(ngModel)]="allocation.Amount"></label>
+            <button *ngIf="payment.Allocations.length > 1" pButton type="button" icon="pi pi-trash" severity="secondary" [text]="true" (click)="removeAllocation(index)" aria-label="Remove allocation"></button>
+        </div>
+        <footer class="form-actions"><span>Confirming creates an auditable outgoing payment and journal posting.</span><button pButton type="button" label="Confirm payment" icon="pi pi-check" (click)="confirm()"></button></footer>
+    </section>
+
+    <section class="card entries-card">
+        <div class="section-heading"><div><h2>Accounting entries</h2><p>Retrieve journals posted for a source transaction.</p></div></div>
+        <div class="lookup-row">
+            <label>Source type<p-dropdown [options]="sourceTypeOptions" optionLabel="Text" optionValue="Value" [(ngModel)]="lookup.sourceTransactionType" placeholder="Select source type"></p-dropdown></label>
+            <label>Source reference<input pInputText [(ngModel)]="lookup.sourceTransactionReference" placeholder="Payment or source reference"></label>
+            <button pButton type="button" label="Load entries" icon="pi pi-search" severity="secondary" [outlined]="true" (click)="loadEntries()"></button>
+        </div>
+        <p-table [value]="entries" responsiveLayout="scroll">
+            <ng-template pTemplate="header"><tr><th>Journal</th><th>Posting date</th><th>Voucher</th><th class="amount">Debit</th><th class="amount">Credit</th><th>Status</th></tr></ng-template>
+            <ng-template pTemplate="body" let-row><tr><td class="reference">{{row.JournalNumber}}</td><td>{{row.PostingDate | date:'dd MMM yyyy'}}</td><td>{{row.VoucherType}}</td><td class="amount">{{row.TotalDebitAmount | number:'1.2-2'}}</td><td class="amount">{{row.TotalCreditAmount | number:'1.2-2'}}</td><td><span class="status-badge">{{row.PostingStatus}}</span></td></tr></ng-template>
+            <ng-template pTemplate="emptymessage"><tr><td colspan="6" class="empty">No accounting entries loaded.</td></tr></ng-template>
+        </p-table>
+    </section>
+</section>
