@@ -1,16 +1,21 @@
 import { Injectable } from '@angular/core';
 import {
-  HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse
+  HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse, HttpResponse
 } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
-import { catchError, filter, switchMap, take } from 'rxjs/operators';
+import { catchError, filter, switchMap, take, tap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
+import { LookupInvalidationService } from './lookup-invalidation.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private lookupInvalidation: LookupInvalidationService
+  ) {}
 
   private isRefreshing = false;
   private refreshTokenSubject = new BehaviorSubject<any>(null);
@@ -29,7 +34,7 @@ export class AuthInterceptor implements HttpInterceptor {
       });
     }
 
-    return next.handle(authReq).pipe( 
+    return next.handle(authReq).pipe(
       catchError((error: HttpErrorResponse) => {
         
         if (error.status === 401) {
@@ -38,8 +43,20 @@ export class AuthInterceptor implements HttpInterceptor {
           return throwError(() => error);
         }
          
+      }),
+      tap(event => {
+        if (event instanceof HttpResponse && this.isLookupAffectingWrite(req)) {
+          this.lookupInvalidation.notify(req.url);
+        }
       })
     );
+  }
+
+  private isLookupAffectingWrite(request: HttpRequest<unknown>): boolean {
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) return false;
+    // These POST endpoints only query or export data and must not evict the
+    // tenant's master-data cache.
+    return !/\/(search|open|ageing|dashboard|download|export)(\?|$)/i.test(request.url);
   }
 
   private handle401Error(request: HttpRequest<any>, next: HttpHandler) {

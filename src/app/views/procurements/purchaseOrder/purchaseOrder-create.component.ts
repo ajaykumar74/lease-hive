@@ -143,6 +143,7 @@ export class PurchaseOrderCreateComponent implements OnInit {
         );
         this.loadLineItemOptions();
         this.loadSupplierAwardContext();
+        this.loadSupplierPartyContext();
     }
 
     private loadSupplierAwardContext(): void {
@@ -192,6 +193,16 @@ export class PurchaseOrderCreateComponent implements OnInit {
                 this.isLoading = false;
             }
         });
+    }
+
+    private loadSupplierPartyContext(): void {
+        const supplierAwardId = Number(this.activatedRoute.snapshot.queryParamMap.get('supplierAwardId'));
+        const supplierPartyId = Number(this.activatedRoute.snapshot.queryParamMap.get('supplierPartyId'));
+        if (supplierAwardId > 0 || !Number.isInteger(supplierPartyId) || supplierPartyId <= 0) return;
+
+        this.editForm.patchValue({ SupplierPartyId: supplierPartyId });
+        this.editForm.get('SupplierPartyId')?.disable({ emitEvent: false });
+        this.populateSupplierNameSnapshot(supplierPartyId);
     }
 
     private applySupplierAwardContext(award: any, quotation: any, rfq: any): void {

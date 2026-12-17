@@ -9,17 +9,24 @@ import { LookupService } from './lookup.service';
 describe('Entity lookups', () => {
   let service: LoggedInUserService;
   let get: jasmine.Spy;
+  let resourceChanges: Subject<string>;
 
   beforeEach(() => {
     // Isolate lookup behavior from login/session restoration.
     service = Object.create(LoggedInUserService.prototype);
     Object.defineProperty(service, 'loggedInUser', { value: { Tenant: { Id: 7 } }, configurable: true });
     get = jasmine.createSpy('get');
-    const baseService = { C_APP_URL: '/api', getHeaders: () => ({}), isTokenUpdated: () => EMPTY };
+    resourceChanges = new Subject<string>();
+    const baseService = {
+      C_APP_URL: '/api',
+      getHeaders: () => ({}),
+      isTokenUpdated: () => EMPTY,
+      lookupResourceChanged: () => resourceChanges.asObservable()
+    };
     Object.assign(service, {
       http: { get },
       baseService,
-      lookupService: new LookupService({ get } as any, baseService as any)
+      lookupService: new LookupService({ get } as any, baseService as any, { resourceChanged: () => EMPTY } as any)
     });
   });
 
@@ -94,6 +101,47 @@ describe('Entity lookups', () => {
       { Id: 1, Value: '1', Text: 'Draft' }
     ]);
   }));
+
+  it('caches Lead master lookups for the signed-in session and reloads after invalidation', async () => {
+    get.and.returnValue(of({ data: [{ Id: 1, DisplayText: 'Option' }] }));
+
+    for (const lookupType of ['lead-sources', 'lead-statuses', 'application-users']) {
+      await firstValueFrom(service.getEntityLookupOptions(lookupType));
+      await firstValueFrom(service.getEntityLookupOptions(lookupType));
+    }
+
+    expect(get).toHaveBeenCalledTimes(3);
+
+    (service as any).lookupService.invalidateLeadSources();
+    await firstValueFrom(service.getEntityLookupOptions('lead-sources'));
+
+    expect(get).toHaveBeenCalledTimes(4);
+  });
+
+  it('invalidates affected cached lookups after a shared CRUD resource write', async () => {
+    get.and.returnValue(of({ data: [{ Id: 1, DisplayText: 'Option' }] }));
+
+    await firstValueFrom(service.getEntityLookupOptions('asset-makes'));
+    await firstValueFrom(service.getEntityLookupOptions('asset-makes'));
+    expect(get).toHaveBeenCalledTimes(1);
+
+    resourceChanges.next('/api/AssetMakes');
+    await firstValueFrom(service.getEntityLookupOptions('asset-makes'));
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('caches qualified party lookups and reloads them when their profile changes', async () => {
+    get.and.returnValue(of({ data: [{ Id: 1, DisplayText: 'Qualified party' }] }));
+
+    await firstValueFrom(service.getEntityLookupOptions('supplier-parties'));
+    await firstValueFrom(service.getEntityLookupOptions('supplier-parties'));
+    expect(get).toHaveBeenCalledTimes(1);
+
+    resourceChanges.next('/api/SupplierProfiles');
+    await firstValueFrom(service.getEntityLookupOptions('supplier-parties'));
+
+    expect(get).toHaveBeenCalledTimes(2);
+  });
 
   it('hydrates edits, cancels stale parent requests, survives errors, and unsubscribes on destruction', fakeAsync(() => {
     const form = new FormGroup({ AssetId: new FormControl<number | null>(null), LeaseContractId: new FormControl(0), Notes: new FormControl('') });

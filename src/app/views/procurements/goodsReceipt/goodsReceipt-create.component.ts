@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, ViewChild, DestroyRef, inject } from '@angular/core';
 import { FormBuilder, FormControl,  Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common'; 
 
 
@@ -44,6 +44,7 @@ receivedbyuseridOptions: ISelectItem[] = [];
   constructor(
 	private fb: FormBuilder,
 	private router: Router, 	
+	private activatedRoute: ActivatedRoute,
 	private _location: Location, 
 	private goodsReceiptService: GoodsReceiptService,
 	private loggedInUserService : LoggedInUserService
@@ -96,6 +97,9 @@ this.loggedInUserService.bindEntityLookup(this.editForm, 'ReceivingOrganisationU
 this.loggedInUserService.bindEntityLookup(this.editForm, 'SupplierPartyId', 'supplier-parties',
       options => this.supplierpartyidOptions = options, error => setTimeout(() => this.messageService?.showError(error)),
       this.entityLookupDestroyRef);
+
+    const supplierPartyId = Number(this.activatedRoute.snapshot.queryParamMap.get('supplierPartyId'));
+    if (supplierPartyId > 0) this.editForm.patchValue({ SupplierPartyId: supplierPartyId });
 
   }
 

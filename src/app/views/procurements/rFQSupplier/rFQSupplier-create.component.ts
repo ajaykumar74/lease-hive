@@ -94,6 +94,8 @@ this.invitationstatuscodeOptions = this.loggedInUserService.getPicklistOptions('
         error: () => this.rfqContextLabel = `RFQ #${rfqId}`
       });
     }
+    const supplierPartyId = Number(this.activatedRoute.snapshot.queryParamMap.get('supplierPartyId'));
+    if (supplierPartyId > 0) this.editForm.patchValue({ SupplierPartyId: supplierPartyId });
 
   }
 

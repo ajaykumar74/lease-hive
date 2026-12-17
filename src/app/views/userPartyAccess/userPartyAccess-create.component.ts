@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl,  Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common'; 
 
 
@@ -43,6 +43,7 @@ customerdepartmentidOptions: ISelectItem[] = [];
   constructor(
 	private fb: FormBuilder,
 	private router: Router, 	
+	private activatedRoute: ActivatedRoute,
 	private _location: Location, 
 	private userPartyAccessService: UserPartyAccessService,
 	private loggedInUserService : LoggedInUserService
@@ -87,6 +88,8 @@ this.accesslevelOptions = this.loggedInUserService.getPicklistOptions('AccessLev
       next: options => this.partylocationidOptions = options,
       error: err => setTimeout(() => this.messageService?.showError(err))
     });
+    const partyId = Number(this.activatedRoute.snapshot.queryParamMap.get('partyId'));
+    if (partyId > 0) this.editForm.patchValue({ PartyId: partyId });
 
   }
  

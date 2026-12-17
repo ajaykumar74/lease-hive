@@ -13,6 +13,7 @@ export class BaseService {
 
   private jwtTokenSubject: BehaviorSubject<string> | undefined;
   private isTokenUpdatedSubject = new Subject<any>();
+  private lookupResourceChangedSubject = new Subject<string>();
 
   private _timeZoneId: string = 'UTC';
   get timeZoneId(): string {
@@ -47,6 +48,15 @@ export class BaseService {
 
   isTokenUpdated(): Observable<any> {
     return this.isTokenUpdatedSubject.asObservable()
+  }
+
+  /** Announces successful CRUD writes so tenant-scoped lookup caches can evict affected data. */
+  lookupResourceChanged(): Observable<string> {
+    return this.lookupResourceChangedSubject.asObservable();
+  }
+
+  notifyLookupResourceChanged(resourceUrl: string): void {
+    this.lookupResourceChangedSubject.next(resourceUrl);
   }
 
   // Method to get the current JWT token

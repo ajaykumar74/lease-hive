@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
 import { BaseService } from '@/shared/IBaseService';
 import { ISelectItem } from '@/shared/ISelectItem';
+import { LookupInvalidationService } from '@/shared/lookup-invalidation.service';
 
 /**
  * Lookups used by the platform administration screens.  A PlatformAdmin is
@@ -11,7 +12,17 @@ import { ISelectItem } from '@/shared/ISelectItem';
  */
 @Injectable({ providedIn: 'root' })
 export class PlatformAdminLookupService {
-  constructor(private readonly http: HttpClient, private readonly baseService: BaseService) {}
+  private readonly cache = new Map<string, Observable<ISelectItem[]>>();
+
+  constructor(
+    private readonly http: HttpClient,
+    private readonly baseService: BaseService,
+    private readonly lookupInvalidation: LookupInvalidationService
+  ) {
+    this.baseService.isTokenUpdated().subscribe(() => this.clear());
+    this.baseService.lookupResourceChanged().subscribe(() => this.clear());
+    this.lookupInvalidation.resourceChanged().subscribe(() => this.clear());
+  }
 
   getTenants(selectedId?: number): Observable<ISelectItem[]> {
     return this.getOptions('/Tenants', selectedId, item =>
@@ -30,30 +41,49 @@ export class PlatformAdminLookupService {
   }
 
   getPicklistOptions(tenantId: number, category: string): Observable<ISelectItem[]> {
-    return this.http
+    return this.getCached(`tenant-picklist|${tenantId}|${category.toLowerCase()}`, () => this.http
       .get<any>(`${this.baseService.C_APP_URL}/PicklistItems/GetByCategory/${encodeURIComponent(category)}?tenantId=${tenantId}`, {
         headers: this.baseService.getHeaders()
       })
-      .pipe(map(response => this.toPicklistOptions(response?.data || [])));
+      .pipe(map(response => this.toPicklistOptions(response?.data || []))));
   }
 
   getSystemPicklistOptions(category: string): Observable<ISelectItem[]> {
-    return this.http
+    return this.getCached(`system-picklist|${category.toLowerCase()}`, () => this.http
       .get<any>(`${this.baseService.C_APP_URL}/PicklistItems/system/${encodeURIComponent(category)}`, {
         headers: this.baseService.getHeaders()
       })
-      .pipe(map(response => this.toPicklistOptions(response?.data || [])));
+      .pipe(map(response => this.toPicklistOptions(response?.data || []))));
   }
 
   private getOptions(path: string, selectedId: number | undefined, label: (item: any) => string): Observable<ISelectItem[]> {
-    return this.http
+    return this.getCached(`options|${path}`, () => this.http
       .get<any>(`${this.baseService.C_APP_URL}${path}`, { headers: this.baseService.getHeaders() })
       .pipe(map(response => {
         const options = this.toOptions(response?.data || [], label);
-        return selectedId && !options.some(option => option.Id === selectedId)
-          ? [...options, { Id: selectedId, Value: String(selectedId), Text: String(selectedId) }]
-          : options;
-      }));
+        return options;
+      }))).pipe(map(options => selectedId && !options.some(option => option.Id === selectedId)
+      ? [...options, { Id: selectedId, Value: String(selectedId), Text: String(selectedId) }]
+      : options.map(option => ({ ...option }))));
+  }
+
+  private getCached(key: string, load: () => Observable<ISelectItem[]>): Observable<ISelectItem[]> {
+    const cached = this.cache.get(key);
+    if (cached) return cached.pipe(map(options => options.map(option => ({ ...option }))));
+
+    const request = load().pipe(
+      catchError(error => {
+        this.cache.delete(key);
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    this.cache.set(key, request);
+    return request.pipe(map(options => options.map(option => ({ ...option }))));
+  }
+
+  private clear(): void {
+    this.cache.clear();
   }
 
   private toOptions(items: any[], label: (item: any) => string): ISelectItem[] {

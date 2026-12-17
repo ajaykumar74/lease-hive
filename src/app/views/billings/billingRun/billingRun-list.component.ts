@@ -9,7 +9,7 @@ import { MessageComponent } from '@/shared/message.component';
 import { BillingRunService } from './billingRun.service';
 import { IBillingRun } from './billingRun';
 import { PageEvent } from '@/shared/IBase';
-import { BillingRunStatusService } from '../billingRunStatus/billingRunStatus.service';
+import { LoggedInUserService } from '@/shared/LoggedInUserService';
 
 type BillingRunView = 'cards' | 'list';
 
@@ -22,7 +22,7 @@ type BillingRunView = 'cards' | 'list';
 export class BillingRunListComponent implements OnInit {
     constructor(
         private billingRunService: BillingRunService,
-        private billingRunStatusService: BillingRunStatusService,
+        private loggedInUserService: LoggedInUserService,
         private router: Router,
         private activatedRoute: ActivatedRoute
     ) {}
@@ -238,19 +238,16 @@ export class BillingRunListComponent implements OnInit {
     }
 
     private loadBillingRunStatusOptions(): void {
-        this.billingRunStatusService.GetAll(false).subscribe({
-            next: (response) => {
-                const statuses = response?.data || response || [];
+        this.loggedInUserService.getEntityLookupOptions('billing-run-statuses').subscribe({
+            next: (statuses) => {
                 this.billingRunStatusOptions = [
                     { label: 'All statuses', value: null },
                     ...statuses
-                        .filter((status: any) => status?.Id > 0)
-                        .map((status: any) => ({
-                            label: status.StatusName || status.StatusCode || 'Status #' + status.Id,
-                            value: status.Id
-                        }))
+                        .filter(status => Number(status.Id) > 0)
+                        .map(status => ({ label: status.Text || 'Status #' + status.Id, value: Number(status.Id) }))
                 ];
-            }
+            },
+            error: () => (this.billingRunStatusOptions = [{ label: 'All statuses', value: null }])
         });
     }
 

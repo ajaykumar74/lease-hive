@@ -5,6 +5,7 @@ import { BaseService } from '@/shared/IBaseService';
 import { IApplicationUser } from './applicationUser';
 import { ICacheData } from '@/shared/ICacheData';
 import { BaseCrudService } from '@/shared/baseCrudService';
+import { LookupService } from '@/shared/lookup.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +15,11 @@ export class ApplicationUserService extends BaseCrudService<any> {
   protected baseUrl: string;
   public CacheData: ICacheData;
 
-  constructor(protected override http: HttpClient, protected override baseService: BaseService) {
+  constructor(
+    protected override http: HttpClient,
+    protected override baseService: BaseService,
+    private readonly lookupService: LookupService
+  ) {
     super(http, baseService);
     this.baseUrl = this.baseService.C_APP_URL + '/ApplicationUsers';
     this.CacheData = {} as ICacheData;
@@ -49,12 +54,29 @@ export class ApplicationUserService extends BaseCrudService<any> {
       );
   }
 
-  disable(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/disable`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
+  disable(id: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/${id}/disable`, {}, { headers: this.headers }).pipe(
+      tap(() => this.lookupService.invalidateApplicationUsers()),
+      catchError(this.baseService.handleError)
+    );
+  }
   unlock(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/unlock`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
   resetPassword(id: number): Observable<any> { return this.http.post(`${this.baseUrl}/${id}/reset-password`, {}, { headers: this.headers }).pipe(catchError(this.baseService.handleError)); }
 
   GetAll(IsDeleted: Boolean): Observable<any> {
     return this.getAll();
+  }
+
+  override create(obj: any): Observable<any> {
+    return super.create(obj).pipe(tap(() => this.lookupService.invalidateApplicationUsers()));
+  }
+
+  override update(id: number, obj: any): Observable<any> {
+    return super.update(id, obj).pipe(tap(() => this.lookupService.invalidateApplicationUsers()));
+  }
+
+  override delete(id: number): Observable<{}> {
+    return super.delete(id).pipe(tap(() => this.lookupService.invalidateApplicationUsers()));
   }
 }
 

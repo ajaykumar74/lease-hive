@@ -47,7 +47,10 @@ export abstract class BaseCrudService<T> {
       : this.withTenantId(obj, this.getLoggedInTenantIdForPayload(obj));
     return this.http.post<T>(this.baseUrl, payload, { headers: this.headers })
       .pipe(
-        tap(data => this.baseService.onTapData(data)),
+        tap(data => {
+          this.baseService.onTapData(data);
+          this.baseService.notifyLookupResourceChanged(this.baseUrl);
+        }),
         catchError(this.baseService.handleError)
       );
   }
@@ -63,7 +66,10 @@ export abstract class BaseCrudService<T> {
     const payload = this.withTenantId(obj, tenantId);
     return this.http.put<T>(url, payload, { headers: this.headers })
       .pipe(
-        tap(data => this.baseService.onTapData(data)),
+        tap(data => {
+          this.baseService.onTapData(data);
+          this.baseService.notifyLookupResourceChanged(this.baseUrl);
+        }),
         catchError(this.baseService.handleError)
       );
   }
@@ -72,7 +78,10 @@ export abstract class BaseCrudService<T> {
     const url = `${this.baseUrl}/${id}`;
     return this.http.delete<{}>(url, { headers: this.headers })
       .pipe(
-        tap(data => this.baseService.onTapData(data)),
+        tap(data => {
+          this.baseService.onTapData(data);
+          this.baseService.notifyLookupResourceChanged(this.baseUrl);
+        }),
         catchError(this.baseService.handleError)
       );
   }

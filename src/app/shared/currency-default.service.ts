@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, shareReplay, switchMap, throwError } from 'rxjs';
 import { BaseService } from './IBaseService';
 import { LoggedInUserService } from './LoggedInUserService';
 import { OrganisationService } from '@/views/organisations/organisation/organisation.service';
@@ -32,6 +32,8 @@ export interface CountryDefaultContext {
  */
 @Injectable({ providedIn: 'root' })
 export class CurrencyDefaultService {
+  private readonly organisationDetailCache = new Map<number, Observable<Record<string, unknown> | null>>();
+  private readonly organisationUnitDetailCache = new Map<number, Observable<Record<string, unknown> | null>>();
   private readonly parentTransactionEndpoints: Record<string, string> = {
     QuoteId: 'Quotes',
     LeaseContractId: 'LeaseContracts',
@@ -63,7 +65,11 @@ export class CurrencyDefaultService {
     private readonly partyService: PartyService,
     private readonly organisationService: OrganisationService,
     private readonly organisationUnitService: OrganisationUnitService
-  ) {}
+  ) {
+    // Organisation defaults are tenant/session scoped. Do not retain them if
+    // the authenticated tenant or user context changes.
+    this.baseService.isTokenUpdated().subscribe(() => this.clearDetailCache());
+  }
 
   /**
    * Apply the CurrencyCode priority without applying a validation rule or
@@ -194,8 +200,7 @@ export class CurrencyDefaultService {
       return of(loggedInOrganisation);
     }
 
-    return this.organisationService.getById(Number(id)).pipe(
-      map(response => this.unwrap(response)),
+    return this.loadOrganisationById(Number(id)).pipe(
       catchError(() => this.loadLoggedInOrganisation())
     );
   }
@@ -209,12 +214,9 @@ export class CurrencyDefaultService {
       switchMap(applicationUser => {
         const organisationUnitId = applicationUser?.['DefaultOrganisationUnitId'];
         if (!this.isRecordId(organisationUnitId)) return of(null);
-        return this.organisationUnitService.getById(Number(organisationUnitId)).pipe(
-          map(response => this.unwrap(response) as Record<string, any> | null),
+        return this.loadOrganisationUnitById(Number(organisationUnitId)).pipe(
           switchMap(organisationUnit => this.isRecordId(organisationUnit?.['OrganisationId'])
-            ? this.organisationService.getById(Number(organisationUnit?.['OrganisationId'])).pipe(
-              map(response => this.unwrap(response))
-            )
+            ? this.loadOrganisationById(Number(organisationUnit?.['OrganisationId']))
             : of(null)
           )
         );
@@ -229,6 +231,42 @@ export class CurrencyDefaultService {
     return data && typeof data === 'object'
       ? data as Record<string, unknown>
       : response as Record<string, unknown>;
+  }
+
+  private loadOrganisationById(id: number): Observable<Record<string, unknown> | null> {
+    return this.loadCachedDetail(this.organisationDetailCache, id, () =>
+      this.organisationService.getById(id).pipe(map(response => this.unwrap(response)))
+    );
+  }
+
+  private loadOrganisationUnitById(id: number): Observable<Record<string, unknown> | null> {
+    return this.loadCachedDetail(this.organisationUnitDetailCache, id, () =>
+      this.organisationUnitService.getById(id).pipe(map(response => this.unwrap(response)))
+    );
+  }
+
+  private loadCachedDetail(
+    cache: Map<number, Observable<Record<string, unknown> | null>>,
+    id: number,
+    load: () => Observable<Record<string, unknown> | null>
+  ): Observable<Record<string, unknown> | null> {
+    const cached = cache.get(id);
+    if (cached) return cached;
+
+    const request = load().pipe(
+      catchError(error => {
+        cache.delete(id);
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+    cache.set(id, request);
+    return request;
+  }
+
+  private clearDetailCache(): void {
+    this.organisationDetailCache.clear();
+    this.organisationUnitDetailCache.clear();
   }
 
   private firstCurrency(...values: unknown[]): string {

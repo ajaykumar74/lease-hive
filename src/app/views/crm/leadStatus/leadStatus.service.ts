@@ -5,6 +5,7 @@ import { BaseService } from '@/shared/IBaseService';
 import { ILeadStatus } from './leadStatus';
 import { ICacheData } from '@/shared/ICacheData';
 import { BaseCrudService } from '@/shared/baseCrudService';
+import { LookupService } from '@/shared/lookup.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +15,11 @@ export class LeadStatusService extends BaseCrudService<any> {
   protected baseUrl: string;
   public CacheData: ICacheData;
 
-  constructor(protected override http: HttpClient, protected override baseService: BaseService) {
+  constructor(
+    protected override http: HttpClient,
+    protected override baseService: BaseService,
+    private readonly lookupService: LookupService
+  ) {
     super(http, baseService);
     this.baseUrl = this.baseService.C_APP_URL + '/LeadStatuss';
     this.CacheData = {} as ICacheData;
@@ -43,6 +48,18 @@ export class LeadStatusService extends BaseCrudService<any> {
 
   GetAll(IsDeleted: Boolean): Observable<any> {
     return this.getAll();
+  }
+
+  override create(obj: any): Observable<any> {
+    return super.create(obj).pipe(tap(() => this.lookupService.invalidateLeadStatuses()));
+  }
+
+  override update(id: number, obj: any): Observable<any> {
+    return super.update(id, obj).pipe(tap(() => this.lookupService.invalidateLeadStatuses()));
+  }
+
+  override delete(id: number): Observable<{}> {
+    return super.delete(id).pipe(tap(() => this.lookupService.invalidateLeadStatuses()));
   }
 }
 

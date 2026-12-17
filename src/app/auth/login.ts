@@ -215,7 +215,7 @@ export class Login {
           
           this.loggedInUserService.updateloggedInUser(user);
           this.loggedInUserService.loadPicklistCache().subscribe({
-            next: () => this.router.navigate(['dashboard/']),
+            next: () => this.router.navigateByUrl(this.getDashboardRoute(user.Role)),
             error: err => {
               this.submitted = false;
               this.btnCaption = 'Login';
@@ -257,6 +257,32 @@ export class Login {
 
   private isPlatformAdminRole(role: string | undefined): boolean {
     return /platform[\s_-]*admin/i.test(role || '');
+  }
+
+  private getDashboardRoute(role: string | undefined): string {
+    const roleDashboardRoutes: Record<string, string> = {
+      tenantadmin: '/business/crm/dashboard',
+      assetmanager: '/business/assets/dashboard',
+      financemanager: '/billing-finance/dashboard',
+      billingexec: '/billing-finance/dashboard',
+      branchmanager: '/business/organisations/dashboard',
+      contractmanager: '/contracts/dashboard',
+      creditanalyst: '/business/crm/leads',
+      maintenancemanager: '/maintenance-insurance/dashboard',
+      purchaseapprover: '/business/procurement/dashboard',
+      procurementexec: '/business/procurement/dashboard',
+      salesexecutive: '/business/crm/dashboard',
+      securityadmin: '/business/crm/dashboard'
+    };
+
+    const normalizedRoles = (role || '')
+      .split(/[,;|]+/)
+      .map(value => value.replace(/[\s_-]/g, '').toLowerCase())
+      .filter(Boolean);
+
+    return normalizedRoles
+      .map(normalizedRole => roleDashboardRoutes[normalizedRole])
+      .find(Boolean) || '/business/crm/dashboard';
   }
 
   onRegister() {

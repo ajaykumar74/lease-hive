@@ -1,7 +1,8 @@
 import { HttpClient, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, catchError } from 'rxjs';
+import { Observable, catchError, map, shareReplay } from 'rxjs';
 import { BaseService } from '@/shared/IBaseService';
+import { LookupInvalidationService } from '@/shared/lookup-invalidation.service';
 
 export interface IDocumentAttachmentRequirement {
     Id: number;
@@ -45,17 +46,37 @@ export interface IDocumentAttachment {
 
 @Injectable({ providedIn: 'root' })
 export class DocumentAttachmentService {
+    private readonly requirementsCache = new Map<string, Observable<{ data: IDocumentAttachmentRequirement[] }>>();
+
     constructor(
         private http: HttpClient,
-        private baseService: BaseService
-    ) {}
+        private baseService: BaseService,
+        private lookupInvalidation: LookupInvalidationService
+    ) {
+        this.baseService.isTokenUpdated().subscribe(() => this.clearRequirementsCache());
+        this.lookupInvalidation.resourceChanged().subscribe(resourceUrl => {
+            if (/\/documentrequirements(?:\/|\?|$)/i.test(resourceUrl)) this.clearRequirementsCache();
+        });
+    }
 
     getRequirements(ownerType: string, ownerId: number): Observable<{ data: IDocumentAttachmentRequirement[] }> {
-        return this.http
+        const key = `${ownerType.trim().toLowerCase()}|${ownerId}`;
+        const cached = this.requirementsCache.get(key);
+        if (cached) return this.copyRequirements(cached);
+
+        const request = this.http
             .get<{ data: IDocumentAttachmentRequirement[] }>(`${this.ownerUrl(ownerType, ownerId)}/requirements`, {
                 headers: this.baseService.getHeaders()
             })
-            .pipe(catchError(this.baseService.handleError));
+            .pipe(
+                catchError(error => {
+                    this.requirementsCache.delete(key);
+                    return this.baseService.handleError(error);
+                }),
+                shareReplay({ bufferSize: 1, refCount: false })
+            );
+        this.requirementsCache.set(key, request);
+        return this.copyRequirements(request);
     }
 
     list(
@@ -116,6 +137,17 @@ export class DocumentAttachmentService {
         }
 
         return `${this.baseService.C_APP_URL}/document-attachments/${encodeURIComponent(ownerType)}/${ownerId}`;
+    }
+
+    private copyRequirements(source: Observable<{ data: IDocumentAttachmentRequirement[] }>): Observable<{ data: IDocumentAttachmentRequirement[] }> {
+        return source.pipe(map(response => ({
+            ...response,
+            data: (response.data || []).map(requirement => ({ ...requirement }))
+        })));
+    }
+
+    private clearRequirementsCache(): void {
+        this.requirementsCache.clear();
     }
 
     private multipartHeaders(): HttpHeaders {
