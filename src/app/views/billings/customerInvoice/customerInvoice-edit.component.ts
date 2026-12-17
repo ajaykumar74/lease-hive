@@ -12,12 +12,15 @@ import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { ISelectItem } from '@/shared/ISelectItem';
 import { ICustomerInvoice } from './customerInvoice';
 import { CustomerInvoiceService } from './customerInvoice.service';
+import { CustomerInvoiceLineAssetAllocation } from './customerInvoice.service';
+import { FinancialAdjustmentNotesService } from '../financialAdjustmentNotes/financial-adjustment-notes.service';
 
 
 @Component({
   selector: 'app-customerInvoice-edit',
   standalone: false,
   templateUrl: './customerInvoice-edit.component.html',
+  styleUrls: ['./customerInvoice-edit.component.css'],
   providers: [ MessageService]
 })
 export class CustomerInvoiceEditComponent implements OnInit {
@@ -38,6 +41,9 @@ recordstatusOptions: ISelectItem[] = [];
   objMaster : ICustomerInvoice = {} as ICustomerInvoice;
   isIssued = false;
   isInvoiceActionInProgress = false;
+  assetAllocations: CustomerInvoiceLineAssetAllocation[] = [];
+  relatedCreditNote: any = null;
+  isCreditNoteLookupInProgress = false;
 
 
   constructor( 
@@ -46,6 +52,7 @@ recordstatusOptions: ISelectItem[] = [];
 	private router: Router, 	
 	private _location: Location,
 	private customerInvoiceService: CustomerInvoiceService, 
+	private financialAdjustmentNotesService: FinancialAdjustmentNotesService,
 	private loggedInUserService : LoggedInUserService
 	) {
   }
@@ -149,11 +156,12 @@ RecordStatus: obj.RecordStatus || '',
       }
     );
     this.isIssued = !!obj.IsIssued || !!obj.IssuedAtUtc;
-    if (this.isIssued) this.editForm.disable({ emitEvent: false });
-    else this.editForm.enable({ emitEvent: false });
+    this.editForm.disable({ emitEvent: false });
     this.editForm.markAsPristine();
    
 	 this.Caption = "CustomerInvoice Details #" + obj.Id;
+    this.loadAssetAllocations();
+    this.loadRelatedCreditNote();
   } 
 
   onOptionItemClicked(key: string): void {
@@ -265,6 +273,44 @@ RecordStatus:  formValues.RecordStatus || null,
 
   get canManageInvoice(): boolean {
     return !!this.permission?.CanUpdate && !this.isInvoiceActionInProgress;
+  }
+
+  get canCreateCreditNote(): boolean {
+    return !!this.permission?.CanCreate && !this.isTestBillingRun && !this.relatedCreditNote && !this.isCreditNoteLookupInProgress;
+  }
+
+  createCreditNote(): void {
+    if (!this.canCreateCreditNote) return;
+    this.router.navigate(['/billing-finance/credit-notes/create'], {
+      queryParams: { customerInvoiceId: this.selectedId }
+    });
+  }
+
+  viewCreditNote(): void {
+    const id = this.relatedCreditNote?.id ?? this.relatedCreditNote?.Id;
+    if (id) this.router.navigate(['/billing-finance/credit-notes/view', id]);
+  }
+
+  assetLabel(asset: CustomerInvoiceLineAssetAllocation): string {
+    const details = [asset.AssetDescription, asset.AssetMakeName, asset.AssetModelName].filter(Boolean).join(' · ');
+    const identifier = asset.RegistrationNumber || asset.SerialNumber;
+    return details ? `${details}${identifier ? ` (${identifier})` : ''}` : `Asset #${asset.AssetId}`;
+  }
+
+  private loadAssetAllocations(): void {
+    this.customerInvoiceService.getAssetAllocations(this.selectedId).subscribe({
+      next: response => this.assetAllocations = response?.data ?? response ?? [],
+      error: error => this.messageService?.showError(this.getErrorMessage(error))
+    });
+  }
+
+  private loadRelatedCreditNote(): void {
+    this.isCreditNoteLookupInProgress = true;
+    this.financialAdjustmentNotesService.related('CustomerInvoice', String(this.selectedId)).subscribe({
+      next: response => this.relatedCreditNote = (response?.data ?? []).find((note: any) => String(note.documentKind ?? note.DocumentKind).toUpperCase() === 'CREDIT') ?? null,
+      error: error => this.messageService?.showError(this.getErrorMessage(error)),
+      complete: () => this.isCreditNoteLookupInProgress = false
+    });
   }
 
   get canIssueInvoice(): boolean {

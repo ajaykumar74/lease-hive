@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { MessageComponent } from '@/shared/message.component';
 import { FinancialAdjustmentNotesService } from './financial-adjustment-notes.service';
+import { CustomerInvoiceService } from '../customerInvoice/customerInvoice.service';
 
 @Component({ selector: 'app-financial-adjustment-note-details', templateUrl: './financial-adjustment-note-details.component.html', styleUrls: ['./financial-adjustment-note-details.component.scss'], standalone: false })
 export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
@@ -20,6 +21,8 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
   assetUserOptions: any[] = [];
   assetOptions: any[] = [];
   contractOptions: any[] = [];
+  invoiceContext = false;
+  invoiceNumber = '';
   @ViewChild(MessageComponent) messageService?: MessageComponent;
 
   form = this.fb.group({
@@ -31,7 +34,7 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
     originalExpenseAmount: [0], eligibleRecoveryAmount: [0], recoveryPercentage: [0], allowOverRecovery: [false], lines: this.fb.array([this.lineGroup()])
   });
 
-  constructor(private route: ActivatedRoute, private router: Router, private api: FinancialAdjustmentNotesService, private users: LoggedInUserService) {}
+  constructor(private route: ActivatedRoute, private router: Router, private api: FinancialAdjustmentNotesService, private users: LoggedInUserService, private invoices: CustomerInvoiceService) {}
 
   get isEdit(): boolean { return !!this.id && this.router.url.includes('/edit/'); }
   get isView(): boolean { return !!this.id && !this.isEdit; }
@@ -48,8 +51,8 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.recalculate());
   }
 
-  addLine(): void { this.lines.push(this.lineGroup()); }
-  removeLine(index: number): void { if (this.lines.length > 1) this.lines.removeAt(index); }
+  addLine(): void { if (!this.invoiceContext) this.lines.push(this.lineGroup()); }
+  removeLine(index: number): void { if (!this.invoiceContext && this.lines.length > 1) this.lines.removeAt(index); }
   lookupText(options: any[], value: any): string { return options.find(option => Number(option.Value ?? option.Id) === Number(value))?.Text || (value ?? '—'); }
   back(): void { this.router.navigate([this.listRoute]); }
 
@@ -59,11 +62,17 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
   }
 
   save(): void {
+    if (this.invoiceContext && this.loading) {
+      this.messageService?.showError('Please wait for the invoice context to finish loading.');
+      return;
+    }
     if (this.form.invalid) { this.form.markAllAsTouched(); this.messageService?.showError('Please complete the required fields.'); return; }
     this.loading = true;
     const value = this.form.getRawValue();
     const lines = value.lines.map((line: any) => ({ ...line, netAmount: Number(line.netAmount || 0), taxRate: Number(line.taxRate || 0), taxAmount: this.tax(line), grossAmount: this.gross(line) }));
-    const request = { ...value, noteDate: this.toDate(value.noteDate), lines };
+    // FinancialAdjustmentNoteDto.NoteDate is a .NET DateOnly. Sending a
+    // JavaScript Date serializes as a timestamp, which the API cannot bind.
+    const request = { ...value, noteDate: this.toDateOnly(value.noteDate), lines };
     const save = this.isEdit ? this.api.update(this.id!, request) : this.api.create(request);
     save.subscribe({
       next: response => {
@@ -113,6 +122,12 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
   private lineGroup(line: any = {}) { return this.fb.group({ description: [line.description ?? line.Description ?? ''], quantity: [line.quantity ?? line.Quantity ?? 1], netAmount: [line.netAmount ?? line.NetAmount ?? 0, [Validators.required, Validators.min(0)]], taxRate: [line.taxRate ?? line.TaxRate ?? 0, [Validators.required, Validators.min(0)]], taxAmount: [line.taxAmount ?? line.TaxAmount ?? 0], grossAmount: [line.grossAmount ?? line.GrossAmount ?? 0] }); }
   private recalculate(): void { this.lines.controls.forEach(control => { const line = control.getRawValue(); control.patchValue({ taxAmount: this.tax(line), grossAmount: this.gross(line) }, { emitEvent: false }); }); }
   private toDate(value: any): any { return value ? new Date(value) : new Date(); }
+  private toDateOnly(value: any): string {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const pad = (part: number) => String(part).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
   private applySourceContext(): void {
     const query = this.route.snapshot.queryParamMap;
     const number = (name: string) => { const value = Number(query.get(name)); return Number.isFinite(value) && value > 0 ? value : null; };
@@ -126,5 +141,33 @@ export class FinancialAdjustmentNoteDetailsComponent implements OnInit {
     });
     const net = amount('netAmount'); const tax = amount('taxAmount'); const description = query.get('lineDescription');
     if (net || tax || description) { this.lines.clear(); this.lines.push(this.lineGroup({ description: description || `${sourceType || 'Adjustment'} adjustment`, netAmount: net, taxRate: net ? +(tax * 100 / net).toFixed(4) : 0, taxAmount: tax, grossAmount: net + tax })); }
+    const invoiceId = number('customerInvoiceId');
+    if (invoiceId) this.applyCustomerInvoiceContext(invoiceId);
+  }
+
+  private applyCustomerInvoiceContext(invoiceId: number): void {
+    this.invoiceContext = true;
+    this.loading = true;
+    this.invoices.getById(invoiceId).subscribe({
+      next: response => {
+        const invoice = response?.data;
+        if (!invoice) { this.messageService?.showError('The selected customer invoice is unavailable.'); return; }
+        this.invoiceNumber = invoice.InvoiceId || `#${invoice.Id}`;
+        const net = Number(invoice.SubtotalAmount || 0); const tax = Number(invoice.TaxAmount || 0);
+        this.form.patchValue({
+          documentKind: 'CREDIT', partyRole: 'CUSTOMER', businessPurpose: 'ADJUSTMENT',
+          organisationId: invoice.BillingOrganisationId, partyId: invoice.CustomerPartyId,
+          contractId: invoice.LeaseContractId || null, originalInvoiceReference: invoice.InvoiceId || '',
+          sourceTransactionType: 'CustomerInvoice', sourceTransactionReference: String(invoice.Id),
+          currencyCode: invoice.CurrencyCode, exchangeRate: invoice.ExchangeRate || 1
+        });
+        this.lines.clear();
+        this.lines.push(this.lineGroup({ description: `Credit note for invoice ${this.invoiceNumber}`, quantity: 1, netAmount: net, taxRate: net ? +(tax * 100 / net).toFixed(4) : 0, taxAmount: tax, grossAmount: net + tax }));
+        ['documentKind', 'partyRole', 'businessPurpose', 'organisationId', 'partyId', 'assetUserId', 'assetId', 'contractId', 'currencyCode', 'exchangeRate', 'originalInvoiceReference', 'sourceTransactionType', 'sourceTransactionReference', 'originalExpenseAmount', 'eligibleRecoveryAmount', 'recoveryPercentage', 'allowOverRecovery'].forEach(control => this.form.get(control)?.disable({ emitEvent: false }));
+        this.lines.disable({ emitEvent: false });
+      },
+      error: error => this.messageService?.showError(error),
+      complete: () => this.loading = false
+    });
   }
 }

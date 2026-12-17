@@ -16,6 +16,7 @@ import { MySharedModule } from '@/shared/shared.module';
 import { TableModule } from 'primeng/table';
 import { FluidModule } from 'primeng/fluid';
 import { PaginatorModule } from 'primeng/paginator';
+import { TabsModule } from 'primeng/tabs';
 
 import { CustomerInvoiceListComponent } from './customerInvoice-list.component';
 import { CustomerInvoiceCreateComponent } from './customerInvoice-create.component';
@@ -45,6 +46,7 @@ import { FinancialAdjustmentRelatedDetailsModule } from '../financialAdjustmentN
 		MySharedModule, 
 		FluidModule,
 		PaginatorModule,
+		TabsModule,
 		CustomerInvoiceRoutingModule,
 		FinancialAdjustmentRelatedDetailsModule,
 	],

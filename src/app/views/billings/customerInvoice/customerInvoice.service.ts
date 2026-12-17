@@ -10,6 +10,11 @@ export interface CustomerInvoiceLineAssetAllocation {
   CustomerInvoiceLineId: number;
   LeaseContractId: number;
   AssetId: number;
+  AssetDescription?: string;
+  AssetMakeName?: string;
+  AssetModelName?: string;
+  SerialNumber?: string;
+  RegistrationNumber?: string;
   RentalAmount?: number;
   ServiceAmount?: number;
   ChargeAmount?: number;
@@ -57,8 +62,9 @@ export class CustomerInvoiceService extends BaseCrudService<any> {
     return this.getAll();
   }
 
-  getAssetAllocations(): Observable<CustomerInvoiceLineAssetAllocation[]> {
-    return this.http.get<CustomerInvoiceLineAssetAllocation[]>(`${this.baseService.C_APP_URL}/customer-invoice-documents/asset-allocations`, { headers: this.headers })
+  getAssetAllocations(customerInvoiceId?: number): Observable<any> {
+    const query = customerInvoiceId ? `?customerInvoiceId=${customerInvoiceId}` : '';
+    return this.http.get<any>(`${this.baseService.C_APP_URL}/customer-invoice-documents/asset-allocations${query}`, { headers: this.headers })
       .pipe(catchError(this.baseService.handleError));
   }
 

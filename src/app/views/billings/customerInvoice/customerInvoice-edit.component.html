@@ -33,10 +33,28 @@
 							(click)="viewCustomerPortalInvoice()"></button>
 						<button *ngIf="isIssued" type="button" pButton label="Resend Invoice Email" icon="pi pi-send"
 							[disabled]="!canManageInvoice" (click)="resendInvoiceEmail()"></button>
+						<button type="button" pButton label="Create Credit Note" icon="pi pi-file-minus" severity="warn"
+							[disabled]="!canCreateCreditNote" (click)="createCreditNote()"></button>
 					</div>
 					<small *ngIf="!isIssued" class="block mt-3 text-color-secondary">Draft previews are marked DRAFT and are not issued tax invoices.</small>
 					<small *ngIf="isIssued" class="block mt-3 text-color-secondary">This invoice is issued. Its financial values and final PDF are locked.</small>
+					<aside *ngIf="relatedCreditNote" class="credit-note-banner" aria-label="Credit note linked to this invoice">
+						<div class="credit-note-banner__icon" aria-hidden="true"><i class="pi pi-file-minus"></i></div>
+						<div class="credit-note-banner__content">
+							<span class="credit-note-banner__eyebrow">CREDIT NOTE CREATED</span>
+							<strong>Credit note {{relatedCreditNote.adjustmentNumber ?? relatedCreditNote.AdjustmentNumber}} is linked to this invoice.</strong>
+							<p>The invoice credit has been recorded. A second credit note cannot be created from this invoice.</p>
+						</div>
+						<button type="button" pButton label="View Credit Note" icon="pi pi-arrow-right" severity="secondary" (click)="viewCreditNote()"></button>
+					</aside>
 				</section>
+				<p-tabs value="invoice" class="invoice-details-tabs">
+					<p-tablist>
+						<p-tab value="invoice"><i class="pi pi-file mr-2"></i>Invoice</p-tab>
+						<p-tab value="assets"><i class="pi pi-box mr-2"></i>Assets ({{assetAllocations.length}})</p-tab>
+					</p-tablist>
+					<p-tabpanels>
+						<p-tabpanel value="invoice">
 				<p *ngIf="isIssued" class="p-3 mb-3 border-round surface-100 text-color-secondary">This invoice has been issued. Its financial values are locked and may no longer be edited.</p>
 				
 		       <form [formGroup]="editForm" (ngSubmit)="Save()">
@@ -230,6 +248,20 @@
                      <app-document-attachment-requirements [ownerType]="'CustomerInvoice'"
                          [ownerId]="customerInvoice?.Id" [allowUpload]="true" [allowRemove]="true">
                      </app-document-attachment-requirements>
+                     </p-tabpanel>
+						<p-tabpanel value="assets">
+
+				<section *ngIf="customerInvoice?.Id" class="card mt-4">
+					<div class="flex align-items-center justify-content-between gap-3 flex-wrap mb-3"><div><h3 class="m-0">Billed assets</h3><small class="text-color-secondary">Immutable asset allocation and amount breakdown for this invoice.</small></div><span class="text-color-secondary">{{assetAllocations.length}} asset{{assetAllocations.length === 1 ? '' : 's'}}</span></div>
+					<p-table [value]="assetAllocations" responsiveLayout="scroll">
+						<ng-template pTemplate="header"><tr><th>Asset</th><th>Rental</th><th>Service</th><th>Charge</th><th>Discount</th><th>Tax</th><th>Total</th></tr></ng-template>
+						<ng-template pTemplate="body" let-asset><tr><td><strong>{{assetLabel(asset)}}</strong><small class="block text-color-secondary">Asset #{{asset.AssetId}} · Invoice line #{{asset.CustomerInvoiceLineId}}</small></td><td>{{asset.RentalAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</td><td>{{asset.ServiceAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</td><td>{{asset.ChargeAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</td><td>{{asset.DiscountAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</td><td>{{asset.TaxAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</td><td><strong>{{asset.TotalAmount ?? 0 | currency:customerInvoice.CurrencyCode:'symbol':'1.2-2'}}</strong></td></tr></ng-template>
+						<ng-template pTemplate="emptymessage"><tr><td colspan="7" class="text-center p-4 text-color-secondary">No billed asset allocations were recorded for this invoice.</td></tr></ng-template>
+					</p-table>
+				</section>
+						</p-tabpanel>
+					</p-tabpanels>
+				</p-tabs>
 
 			</div>
 		</div>

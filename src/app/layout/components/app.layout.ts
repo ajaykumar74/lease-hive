@@ -11,6 +11,9 @@ import { AssetProfileSidebar } from './asset-profile-sidebar';
 import { PartyProfileSidebar } from './party-profile-sidebar';
 import { SettingsWorkspaceSidebar } from './settings-workspace-sidebar';
 import { isSettingsWorkspaceRoute } from './settings-workspace.config';
+import { AuditReportingWorkspaceSidebar } from './audit-reporting-workspace-sidebar';
+import { isAuditReportingWorkspaceRoute } from './audit-reporting-workspace.config';
+import { AuditReportingWorkspaceService } from '../service/audit-reporting-workspace.service';
 import { BusinessIntelligenceSidebar } from './business-intelligence-sidebar';
 
 @Component({
@@ -26,13 +29,15 @@ import { BusinessIntelligenceSidebar } from './business-intelligence-sidebar';
         AssetProfileSidebar,
         PartyProfileSidebar,
         SettingsWorkspaceSidebar,
+        AuditReportingWorkspaceSidebar,
         BusinessIntelligenceSidebar,
     ],
     template: `<div class="layout-container" [ngClass]="containerClass">
-        <div *ngIf="!isAssetProfile && !isPartyProfile && !isSettingsWorkspace && !isBusinessIntelligence" app-sidebar></div>
+        <div *ngIf="!isAssetProfile && !isPartyProfile && !isSettingsWorkspace && !isAuditReportingWorkspace && !isBusinessIntelligence" app-sidebar></div>
         <app-asset-profile-sidebar *ngIf="isAssetProfile"></app-asset-profile-sidebar>
         <app-party-profile-sidebar *ngIf="isPartyProfile"></app-party-profile-sidebar>
         <app-settings-workspace-sidebar *ngIf="isSettingsWorkspace"></app-settings-workspace-sidebar>
+        <app-audit-reporting-workspace-sidebar *ngIf="isAuditReportingWorkspace"></app-audit-reporting-workspace-sidebar>
         <app-business-intelligence-sidebar *ngIf="isBusinessIntelligence"></app-business-intelligence-sidebar>
         <div class="layout-content-wrapper">
             <div app-topbar></div>
@@ -59,7 +64,8 @@ export class AppLayout {
     constructor(
         public layoutService: LayoutService,
         public renderer: Renderer2,
-        public router: Router
+        public router: Router,
+        private readonly auditReportingWorkspace: AuditReportingWorkspaceService
     ) {
         this.overlayMenuOpenSubscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (!this.menuOutsideClickListener) {
@@ -167,6 +173,7 @@ export class AppLayout {
             'asset-profile-layout': this.isAssetProfile,
             'party-profile-layout': this.isPartyProfile,
             'settings-workspace-layout': this.isSettingsWorkspace,
+            'audit-reporting-workspace-layout': this.isAuditReportingWorkspace,
             'business-intelligence-layout': this.isBusinessIntelligence,
         };
     }
@@ -181,6 +188,10 @@ export class AppLayout {
 
     get isSettingsWorkspace(): boolean {
         return isSettingsWorkspaceRoute(this.router.url);
+    }
+
+    get isAuditReportingWorkspace(): boolean {
+        return this.auditReportingWorkspace.active() || isAuditReportingWorkspaceRoute(this.router.url);
     }
 
     get isBusinessIntelligence(): boolean {

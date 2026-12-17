@@ -177,7 +177,7 @@
         </p-table>
     </section>
 
-    <p-paginator
+    <p-paginator dropdownAppendTo="body"
         *ngIf="totalNoOfRecords > 0"
         [first]="pgEvent.first"
         [rows]="pgEvent.rows"

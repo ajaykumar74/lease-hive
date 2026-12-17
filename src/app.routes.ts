@@ -50,6 +50,11 @@ export const appRoutes: Routes = [
         canActivate: [AuthGuard]
     },
     {
+        path: 'audit-and-reporting',
+        loadChildren: () => import('./app/layout/components/audit-reporting-workspace.routes').then(m => m.AUDIT_REPORTING_WORKSPACE_CHILD_ROUTES),
+        canActivate: [AuthGuard]
+    },
+    {
         path: 'business',
         loadChildren: () => import('./app/views/business/business.routes').then(m => m.BUSINESS_ROUTES),
         data: { breadcrumb: 'Business' },

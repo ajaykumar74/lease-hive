@@ -43,16 +43,18 @@ export const SETTINGS_WORKSPACE_GROUPS: SettingsWorkspaceGroup[] = [
         item('Email Profiles', 'pi pi-send', '/dashboard/emailProfiles')
     ] },
     { label: 'Access & Security', icon: 'pi pi-shield', items: [
-        item('Application Users', 'pi pi-users', '/dashboard/applicationUsers'),
-        item('Asset Users', 'pi pi-user-plus', '/dashboard/assetUsers'),
-        item('Roles', 'pi pi-id-card', '/dashboard/roles'),
-        item('Permissions', 'pi pi-key', '/dashboard/permissions'),
-        item('Role Permissions', 'pi pi-lock', '/dashboard/rolePermissions'),
+        item('My Access', 'pi pi-shield', '/dashboard/my-access'),
+        item('Application Users', 'pi pi-users', '/dashboard/applicationUsers/list'),
+        item('Asset Users', 'pi pi-user-plus', '/dashboard/assetUsers/list'),
+        item('Invite Portal User', 'pi pi-user-plus', '/customer-portal/invite'),
+        item('Roles', 'pi pi-id-card', '/dashboard/roles/list'),
+        item('Permissions', 'pi pi-key', '/dashboard/permissions/list'),
+        item('Role Permissions', 'pi pi-lock', '/dashboard/rolePermissions/list'),
         item('User Roles', 'pi pi-user-edit', '/dashboard/userRoles'),
-        item('User Organisation Units', 'pi pi-sitemap', '/dashboard/userOrganisationUnits'),
-        item('User Party Access', 'pi pi-building', '/dashboard/userPartyAccesss'),
-        item('Approval Authority', 'pi pi-verified', '/dashboard/approvalAuthoritys'),
-        item('Delegation', 'pi pi-share-alt', '/dashboard/userDelegations')
+        item('User Organisation Units', 'pi pi-sitemap', '/dashboard/userOrganisationUnits/list'),
+        item('User Party Access', 'pi pi-building', '/dashboard/userPartyAccesss/list'),
+        item('Approval Authority', 'pi pi-verified', '/dashboard/approvalAuthoritys/list'),
+        item('Delegation', 'pi pi-share-alt', '/dashboard/userDelegations/list/')
     ] },
     { label: 'CRM & Origination', icon: 'pi pi-briefcase', items: [
         item('Credit Statuses', 'pi pi-credit-card', '/business/origination/config/credit-statuses'),

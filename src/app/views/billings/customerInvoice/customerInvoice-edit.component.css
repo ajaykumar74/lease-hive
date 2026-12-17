@@ -1,0 +1,46 @@
+.credit-note-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    color: #7c2d12;
+    background: linear-gradient(100deg, #fff7ed 0%, #ffedd5 100%);
+    border: 1px solid #fdba74;
+    border-left: 4px solid #ea580c;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.08);
+}
+
+.credit-note-banner__icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: #c2410c;
+    background: #ffedd5;
+    border-radius: 50%;
+    place-items: center;
+}
+
+.credit-note-banner__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.credit-note-banner__eyebrow {
+    color: #c2410c;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.credit-note-banner__content strong { color: #7c2d12; }
+.credit-note-banner__content p { margin: 0; color: #9a3412; font-size: 0.875rem; }
+
+@media (max-width: 640px) {
+    .credit-note-banner { align-items: flex-start; flex-wrap: wrap; }
+    .credit-note-banner > button { width: 100%; }
+}

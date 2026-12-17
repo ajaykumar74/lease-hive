@@ -1,7 +1,7 @@
 <div class="grid list-page leasehive-list-page">
     <div class="col-12"><div class="card list-card leasehive-list-card">
         <app-message [AlertType]="'message'"></app-message>
-        <app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission" [Caption]="'Customer Invoices'" [PageType]="'List'"></app-toolbar-buttons>
+        <app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission" [Caption]="'Customer Invoices'" [PageType]="'List'" [IsHideCreate]="true"></app-toolbar-buttons>
         <app-spinner></app-spinner>
         <div class="leasehive-list-toolbar" role="search" aria-label="Customer invoice list controls"><div class="leasehive-list-search"><i class="pi pi-search"></i><input type="search" pInputText [(ngModel)]="objSearch.Name" (keyup.enter)="search()" placeholder="Search customer invoices" aria-label="Search customer invoices" /><button type="button" pButton icon="pi pi-search" label="Search" (click)="search()"></button><button type="button" pButton icon="pi pi-times" [text]="true" [disabled]="!objSearch.Name" (click)="clearSearch()" pTooltip="Clear search" tooltipPosition="top" aria-label="Clear search"></button></div><div class="leasehive-list-controls"><div class="record-count-inline" aria-live="polite"><i class="pi pi-list"></i><strong>{{ totalNoOfRecords }}</strong><span>matching</span></div></div></div>
         <section class="leasehive-list-table-area" aria-label="Customer invoice results">
@@ -17,7 +17,7 @@
                 </tr></ng-template>
                 <ng-template pTemplate="emptymessage"><tr><td colspan="8"><div class="list-empty"><i class="pi pi-file"></i><strong>No customer invoices found</strong><span>Try changing your search or create a new customer invoice.</span></div></td></tr></ng-template>
             </p-table>
-            <p-paginator *ngIf="totalNoOfRecords > 0" [first]="pgEvent.first" [rows]="pgEvent.rows" [totalRecords]="totalNoOfRecords" [rowsPerPageOptions]="[10, 20, 50]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords}" (onPageChange)="pageChanged($any($event))"></p-paginator>
+            <p-paginator dropdownAppendTo="body" *ngIf="totalNoOfRecords > 0" [first]="pgEvent.first" [rows]="pgEvent.rows" [totalRecords]="totalNoOfRecords" [rowsPerPageOptions]="[10, 20, 50]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords}" (onPageChange)="pageChanged($any($event))"></p-paginator>
         </section>
     </div></div>
 </div>

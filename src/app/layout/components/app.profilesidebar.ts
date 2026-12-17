@@ -7,6 +7,7 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { LoggedInUserService } from '@/shared/LoggedInUserService';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
+import { AuditReportingWorkspaceService } from '../service/audit-reporting-workspace.service';
 
 @Component({
     selector: '[app-profilesidebar]',
@@ -24,6 +25,7 @@ export class AppProfileSidebar implements OnInit {
     constructor(
         public layoutService: LayoutService,
         private router: Router,
+        private readonly auditReportingWorkspace: AuditReportingWorkspaceService,
     ) {
 
         this.subscription = this.loggedInUserService.loggedInUserEvent$.subscribe(data => {
@@ -82,6 +84,12 @@ export class AppProfileSidebar implements OnInit {
         this.onDrawerHide();
         this.router.navigate(['/settings']);
 
+    }
+
+    onAuditAndReportingClick() {
+        this.onDrawerHide();
+        this.auditReportingWorkspace.enter();
+        this.router.navigate(['/audit-and-reporting']);
     }
 
     get canViewPlanAndSubscription(): boolean {

@@ -8,6 +8,28 @@ import { appRoutes } from './app.routes';
 import { JwtModule } from '@auth0/angular-jwt';
 import { AuthInterceptor } from '@/shared/auth.inteceptor'; 
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+
+/**
+ * Paginator page-size controls live in the page footer. PrimeNG's adaptive
+ * positioning can still choose below when the document is taller than the
+ * viewport, so place only these option panels above their trigger.
+ */
+const positionPaginatorPageSizeAbove = (event?: { overlay?: HTMLElement; target?: HTMLElement }): void => {
+    queueMicrotask(() => {
+        const overlay = event?.overlay;
+        const target = event?.target;
+        if (!overlay || !target?.classList.contains('p-paginator-rpp-dropdown')) {
+            return;
+        }
+
+        const targetBounds = target.getBoundingClientRect();
+        const top = window.scrollY + targetBounds.top - overlay.offsetHeight - 2;
+        overlay.style.top = `${Math.max(window.scrollY + 4, top)}px`;
+        overlay.style.marginTop = '0';
+        overlay.style.transformOrigin = 'bottom';
+    });
+};
+
 export const appConfig: ApplicationConfig = {
     providers: [
         provideRouter(appRoutes, withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }), withEnabledBlockingInitialNavigation()),
@@ -23,7 +45,10 @@ export const appConfig: ApplicationConfig = {
         provideHttpClient(withFetch(), withInterceptorsFromDi()),
         { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
         provideAnimationsAsync(),
-        providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } } }),
+        providePrimeNG({
+            theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } },
+            overlayOptions: { onBeforeShow: positionPaginatorPageSizeAbove }
+        }),
        
     ]
 };

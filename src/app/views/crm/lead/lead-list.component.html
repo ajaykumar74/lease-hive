@@ -40,7 +40,7 @@
         </tr></ng-template>
         <ng-template pTemplate="emptymessage"><tr><td colspan="7"><div class="list-empty"><i class="pi pi-users"></i><strong>No leads found</strong><span>Try changing your search or create a new lead.</span></div></td></tr></ng-template>
       </p-table>
-      <p-paginator *ngIf="totalNoOfRecords > pgEvent.rows" [first]="pgEvent.first" [rows]="pgEvent.rows" [totalRecords]="totalNoOfRecords" [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="pageChanged($event)" />
+      <p-paginator dropdownAppendTo="body" *ngIf="totalNoOfRecords > pgEvent.rows" [first]="pgEvent.first" [rows]="pgEvent.rows" [totalRecords]="totalNoOfRecords" [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="pageChanged($event)" />
     </div>
   </div>
 </div>

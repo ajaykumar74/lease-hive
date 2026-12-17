@@ -28,6 +28,7 @@ import { Mail } from '@/types/mail';
             [globalFilterFields]="['from', 'title', 'message']"
             [paginator]="true"
             [rowsPerPageOptions]="[10, 20, 30]"
+            paginatorDropdownAppendTo="body"
             [(selection)]="selectedMails"
             selectionMode="multiple"
             [rowHover]="true"
