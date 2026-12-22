@@ -6,7 +6,7 @@
                 <app-toolbar-buttons (onItemClicked)="onOptionItemClicked($event)" [permission]="permission" [Caption]="Caption" [PageType]="'Details'" [form]="editForm"> </app-toolbar-buttons>
                 <app-spinner></app-spinner>
 
-                <form [formGroup]="editForm" (ngSubmit)="Save()">
+                <form data-testid="lead-create-form" [formGroup]="editForm" (ngSubmit)="Save()">
                     <p-fluid>
                         <div class="flex mt-8">
                             <div class="card flex flex-col gap-4 w-full">

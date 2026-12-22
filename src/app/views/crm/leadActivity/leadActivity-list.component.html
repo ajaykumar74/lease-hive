@@ -1,4 +1,4 @@
-<div class="grid list-page generated-list-page">
+<div data-testid="lead-activity-list" class="grid list-page generated-list-page">
 <div class="col-12">
 		<div class="card list-card generated-list-card">
             <app-message [AlertType]="'message'"></app-message>
@@ -7,18 +7,25 @@
 				</app-toolbar-buttons>
 				<app-spinner></app-spinner>
 				<div class="generated-list-search">
-    <input type="search" class="p-inputtext-sm generated-list-input" pInputText placeholder="Search..." [(ngModel)]="objSearch.Name" (keyup.enter)="search()" aria-label="Search records" />
-    <button type="button" pButton icon="pi pi-search" class="generated-list-action" (click)="search()" aria-label="Search records" title="Search"></button>
-    <button type="button" pButton icon="pi pi-times" class="generated-list-action generated-list-clear" (click)="clearSearch()" aria-label="Clear search" title="Clear search"></button>
-    <div class="record-count-inline generated-list-count" aria-live="polite"><i class="pi pi-list"></i><strong>{{ totalNoOfRecords }}</strong><span>records</span></div>
+    <input data-testid="lead-activity-search" type="search" class="p-inputtext-sm generated-list-input" pInputText placeholder="Search..." [(ngModel)]="objSearch.Name" (keyup.enter)="search()" aria-label="Search records" />
+    <button data-testid="lead-activity-search-submit" type="button" pButton icon="pi pi-search" class="generated-list-action" (click)="search()" aria-label="Search records" title="Search"></button>
+    <button data-testid="lead-activity-search-clear" type="button" pButton icon="pi pi-times" class="generated-list-action generated-list-clear" (click)="clearSearch()" aria-label="Clear search" title="Clear search"></button>
+    <div data-testid="lead-activity-record-count" class="record-count-inline generated-list-count" aria-live="polite"><i class="pi pi-list"></i><strong>{{ totalNoOfRecords }}</strong><span>records</span></div>
+    <button type="button" pButton label="Filter activities" icon="pi pi-filter" [outlined]="!filterControlsVisible" (click)="toggleFilterControls()" [attr.aria-pressed]="filterControlsVisible"></button>
 </div>
-			<p-table [value]="lstMain" scrollDirection="both" [scrollable]="true" scrollHeight="400px" styleClass="list-table generated-list-table" responsiveLayout="scroll">
+			<div *ngIf="filterControlsVisible" data-testid="lead-activity-filters" class="grid gap-3 mb-3" role="region" aria-label="Lead Activity filters">
+        <div class="col-12 md:col-3"><label for="leadActivityLeadIdFilter">Lead ID filter</label><input id="leadActivityLeadIdFilter" pInputText [(ngModel)]="objSearch.FilterLeadId" aria-label="Lead ID filter" /></div>
+        <div class="col-12 md:col-3"><label for="leadActivityTypeFilter">Activity Type filter</label><input id="leadActivityTypeFilter" pInputText [(ngModel)]="objSearch.FilterActivityType" aria-label="Activity Type filter" /></div>
+        <div class="col-12 md:col-3"><label for="leadActivityStatusFilter">Record Status filter</label><p-dropdown inputId="leadActivityStatusFilter" [options]="recordStatusOptions" optionLabel="label" optionValue="value" [(ngModel)]="objSearch.FilterRecordStatus" ariaLabel="Record Status filter"></p-dropdown></div>
+        <div class="col-12 md:col-3 flex align-items-end gap-2"><button type="button" pButton label="Apply filters" (click)="applyFilters()"></button><button type="button" pButton label="Clear filters" [text]="true" (click)="clearFilters()"></button></div>
+      </div>
+			<p-table data-testid="lead-activity-table" [value]="lstMain" [loading]="isLoading" [customSort]="true" (sortFunction)="onSort($event)" scrollDirection="both" [scrollable]="true" scrollHeight="400px" styleClass="list-table generated-list-table" responsiveLayout="scroll">
 				<ng-template pTemplate="header">
 					<tr>
-						<th pFrozenColumn pSortableColumn="Id" style="width:200px">ID <p-sortIcon field="Id" /> </th>
-						 <th style="width:200px">Lead ID <p-sortIcon field="LeadId" /> </th>
-<th style="width:200px">Opportunity ID <p-sortIcon field="OpportunityId" /> </th>
-<th style="width:200px">Record Status <p-sortIcon field="RecordStatus" /> </th>
+						<th data-testid="lead-activity-column-id" pFrozenColumn pSortableColumn="Id" style="width:200px">ID <p-sortIcon field="Id" /> </th>
+						 <th data-testid="lead-activity-column-lead-id" pSortableColumn="LeadId" style="width:200px">Lead ID <p-sortIcon field="LeadId" /> </th>
+<th data-testid="lead-activity-column-opportunity-id" pSortableColumn="OpportunityId" style="width:200px">Opportunity ID <p-sortIcon field="OpportunityId" /> </th>
+<th data-testid="lead-activity-column-record-status" pSortableColumn="RecordStatus" style="width:200px">Record Status <p-sortIcon field="RecordStatus" /> </th>
 
 					</tr>
 				</ng-template>
@@ -31,7 +38,9 @@
 
 					</tr>
 				</ng-template>
+				<ng-template pTemplate="emptymessage"><tr><td colspan="4"><div class="list-empty"><i class="pi pi-inbox"></i><strong>No lead activities found</strong><span>Try changing your search or filter criteria.</span></div></td></tr></ng-template>
 			</p-table>
+			<p-paginator data-testid="lead-activity-paginator" dropdownAppendTo="body" *ngIf="totalNoOfRecords > 0" [first]="pgEvent.first" [rows]="pgEvent.rows" [totalRecords]="totalNoOfRecords" [rowsPerPageOptions]="[10, 20, 50]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords}" (onPageChange)="pageChanged($event)"></p-paginator>
 		</div>
 	</div>
 </div>

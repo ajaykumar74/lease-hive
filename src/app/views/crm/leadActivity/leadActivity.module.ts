@@ -15,6 +15,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MySharedModule } from '@/shared/shared.module';
 import { TableModule } from 'primeng/table';
 import { FluidModule } from 'primeng/fluid';
+import { PaginatorModule } from 'primeng/paginator';
 
 import { LeadActivityListComponent } from './leadActivity-list.component';
 import { LeadActivityCreateComponent } from './leadActivity-create.component';
@@ -42,6 +43,7 @@ import { LeadActivityRoutingModule } from './leadActivity-routing.module';
 		InputGroupModule, 
 		MySharedModule, 
 		FluidModule,
+		PaginatorModule,
 		LeadActivityRoutingModule,
 	],
 	declarations: [
