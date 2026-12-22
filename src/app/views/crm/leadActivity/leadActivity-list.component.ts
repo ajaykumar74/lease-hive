@@ -21,7 +21,7 @@ export class LeadActivityListComponent implements OnInit {
     private router: Router, 
     private loggedInUserService: LoggedInUserService
   ) { }
-  pgEvent: PageEvent = { first: 0, rows: 10 } as PageEvent;
+  pgEvent: PageEvent = { first: 0, rows: 10, page: 0, pageCount: 0 };
   lstMain: ILeadActivity[]; 
   sortBy: string = 'Id';
   IsDescending: boolean;
@@ -31,7 +31,22 @@ export class LeadActivityListComponent implements OnInit {
   isLoading: boolean = false;
   maxPageCount: number = 10;
   permission = {} as IPermission;
-  objSearch: any = { Name: '',  RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
+  objSearch: any = {
+    Name: '',
+    FilterLeadId: '',
+    FilterActivityType: '',
+    FilterRecordStatus: 'Active',
+    CreatedByName: '',
+    AuditType: '',
+    Days: 1,
+    RecordsFromDate: new Date()
+  };
+  filterControlsVisible = false;
+  readonly recordStatusOptions = [
+    { label: 'Active', value: 'Active' },
+    { label: 'Inactive', value: 'Inactive' },
+    { label: 'All statuses', value: '' }
+  ];
 
   @ViewChild(SpinnerComponent) spinner: SpinnerComponent;
   @ViewChild(MessageComponent) messageService: MessageComponent;
@@ -61,16 +76,53 @@ export class LeadActivityListComponent implements OnInit {
 
 
   search(): void {
+    this.resetToFirstPage();
     this.searchData(this.pgEvent, true);
   }
 
   clearSearch(): void {
-    this.objSearch = { Name: '', Code: '', RecordStatus: 'Active', CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date() };
+    this.objSearch = {
+      Name: '', FilterLeadId: '', FilterActivityType: '', FilterRecordStatus: 'Active',
+      CreatedByName: '', AuditType: '', Days: 1, RecordsFromDate: new Date()
+    };
+    this.resetToFirstPage();
     this.searchData(this.pgEvent, true);
   }
 
-  pageChanged(arg): void {
-    this.searchData(arg.page, true);
+  toggleFilterControls(): void {
+    this.filterControlsVisible = !this.filterControlsVisible;
+  }
+
+  get activeFilterCount(): number {
+    return [
+      this.objSearch.FilterLeadId,
+      this.objSearch.FilterActivityType,
+      this.objSearch.FilterRecordStatus && this.objSearch.FilterRecordStatus !== 'Active'
+    ].filter(Boolean).length;
+  }
+
+  applyFilters(): void {
+    this.resetToFirstPage();
+    this.searchData(this.pgEvent, true);
+  }
+
+  clearFilters(): void {
+    this.objSearch.FilterLeadId = '';
+    this.objSearch.FilterActivityType = '';
+    this.objSearch.FilterRecordStatus = 'Active';
+    this.resetToFirstPage();
+    this.searchData(this.pgEvent, true);
+  }
+
+  pageChanged(event: { first?: number; rows?: number; page?: number; pageCount?: number }): void {
+    this.pgEvent = {
+      first: event.first ?? 0,
+      rows: event.rows ?? 10,
+      page: event.page ?? 0,
+      pageCount: event.pageCount ?? 0
+    };
+    this.currentPage = this.pgEvent.page + 1;
+    this.searchData(this.pgEvent, true);
   }
 
 	searchData(pgEvent: PageEvent, isReload: boolean): void { 
@@ -111,9 +163,10 @@ export class LeadActivityListComponent implements OnInit {
     var Items = [];
     Items = [
        { DBName: 'TenantId', Value: this.loggedInUserService.loggedInUser.Tenant.Id.toString(), DataType: DataType.Int, Operator: Operator.EqualTo },
-       { DBName: 'RecordStatus', Value: this.objSearch.RecordStatus, DataType: DataType.Text, Operator: Operator.EqualTo },
+       { DBName: 'RecordStatus', Value: this.objSearch.FilterRecordStatus, DataType: DataType.Text, Operator: Operator.EqualTo },
        { DBName: 'LeadId', Value: this.objSearch.Name, DataType: DataType.Text, Operator: Operator.Contains },
-      { DBName: 'ActivityType', Value: this.objSearch.Code, DataType: DataType.Text, Operator: Operator.Contains },
+       { DBName: 'LeadId', Value: this.objSearch.FilterLeadId, DataType: DataType.Text, Operator: Operator.Contains },
+       { DBName: 'ActivityType', Value: this.objSearch.FilterActivityType, DataType: DataType.Text, Operator: Operator.Contains },
      
     ];
 
@@ -144,6 +197,19 @@ export class LeadActivityListComponent implements OnInit {
     } 
   
   };
+
+  onSort(event: any): void {
+    if (!event?.field) return;
+    this.sortBy = String(event.field);
+    this.IsDescending = event.order === -1;
+    this.resetToFirstPage();
+    this.searchData(this.pgEvent, true);
+  }
+
+  private resetToFirstPage(): void {
+    this.pgEvent = { ...this.pgEvent, first: 0, page: 0 };
+    this.currentPage = 1;
+  }
 
   onOptionItemClicked(key: string): void {
     if (key == "Create") {

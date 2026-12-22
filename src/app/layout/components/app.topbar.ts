@@ -39,7 +39,7 @@ import { CustomerPortalWorkspaceService } from '@/views/customerPortal/customer-
                 </li>
              
                 <li class="topbar-profile">
-                    <button type="button" class="p-link" (click)="onProfileButtonClick()">
+                    <button type="button" class="p-link" data-testid="profile-menu" (click)="onProfileButtonClick()">
                         <img src="/layout/images/avatar.png" alt="Profile" />
                     </button>
                 </li>

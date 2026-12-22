@@ -338,3 +338,11 @@ Thumbs.db
 .angular/cache/19.1.8/apollo-ng/vite/deps/rxjs.js.map
 .angular/cache/19.1.8/apollo-ng/vite/deps_ssr/_metadata.json
 .angular/cache/19.1.8/apollo-ng/vite/deps_ssr/package.json
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+.env.e2e

@@ -8,7 +8,7 @@
 				</app-toolbar-buttons> 
 				<app-spinner></app-spinner>
 				
-		      <form [formGroup]="editForm" (ngSubmit)="Save()">
+		      <form data-testid="lead-activity-create-form" [formGroup]="editForm" (ngSubmit)="Save()">
   			<p-fluid>
 		      		<div class="flex mt-8">
 					<div class="card flex flex-col gap-4 w-full"> 
@@ -50,7 +50,7 @@
       <app-validation-errors [type]="'text'" [control]="editForm.get('ActivityType')"
 											label="Activity Type">
 										</app-validation-errors></div><div class="flex flex-col w-full">                 <label for="address">Subject</label>
-                    <textarea size="small" pTextarea placeholder="Type Subject" [autoResize]="true" rows="3" class="w-full"
+                    <textarea data-testid="lead-activity-subject" size="small" pTextarea placeholder="Type Subject" [autoResize]="true" rows="3" class="w-full"
 										cols="30" formControlName="Subject"
 										[ngClass]="{'is-invalid': (editForm.get('Subject').touched || editForm.get('Subject').dirty) && !editForm.get('Subject').valid }"></textarea>
 <app-validation-errors [type]="'text'" [control]="editForm.get('Subject')"
@@ -96,7 +96,7 @@
 											label="Outcome Code">
 										</app-validation-errors></div></div>
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">                 <label for="address">Notes</label>
-                    <textarea size="small" pTextarea placeholder="Type Notes" [autoResize]="true" rows="3" class="w-full"
+                    <textarea data-testid="lead-activity-notes" size="small" pTextarea placeholder="Type Notes" [autoResize]="true" rows="3" class="w-full"
 										cols="30" formControlName="Notes"
 										[ngClass]="{'is-invalid': (editForm.get('Notes').touched || editForm.get('Notes').dirty) && !editForm.get('Notes').valid }"></textarea>
 <app-validation-errors [type]="'text'" [control]="editForm.get('Notes')"
@@ -115,7 +115,7 @@
 						 </div></div>
 
 <div class="flex flex-col md:flex-row gap-4"><div class="flex flex-col w-full">                 <label for="address">Description</label>
-                    <textarea size="small" pTextarea placeholder="Type Description" [autoResize]="true" rows="3" class="w-full"
+                    <textarea data-testid="lead-activity-description" size="small" pTextarea placeholder="Type Description" [autoResize]="true" rows="3" class="w-full"
 										cols="30" formControlName="Description"
 										[ngClass]="{'is-invalid': (editForm.get('Description').touched || editForm.get('Description').dirty) && !editForm.get('Description').valid }"></textarea>
 <app-validation-errors [type]="'text'" [control]="editForm.get('Description')"

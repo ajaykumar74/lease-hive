@@ -17,7 +17,7 @@
         <button type="button" pButton label="Clear" [text]="true" icon="pi pi-times" (click)="clearSearch()"></button>
       </div>
 
-      <p-table [value]="lstMain" [loading]="isLoading" [scrollable]="true" responsiveLayout="scroll" styleClass="list-table" [tableStyle]="{ 'min-width': '1050px' }">
+      <p-table data-testid="lead-list-table" [value]="lstMain" [loading]="isLoading" [scrollable]="true" responsiveLayout="scroll" styleClass="list-table" [tableStyle]="{ 'min-width': '1050px' }">
         <ng-template pTemplate="header"><tr>
           <th pSortableColumn="ProspectName">Prospect <p-sortIcon field="ProspectName" /></th><th>Contact</th>
           <th pSortableColumn="EstimatedValue">Estimated value <p-sortIcon field="EstimatedValue" /></th><th>Asset category</th>

@@ -19,13 +19,13 @@
         <div class="flex flex-col">
             <p-iconfield class="w-full mb-6">
                 <p-inputicon class="pi pi-envelope" />
-                <input id="email" type="text" pInputText [(ngModel)]="loginData.Username" class="w-full md:w-[25rem]"
+                <input id="email" data-testid="login-username" type="text" pInputText [(ngModel)]="loginData.Username" class="w-full md:w-[25rem]"
                     placeholder="Email" />
             </p-iconfield>
 
             <p-iconfield class="w-full mb-6">
                 <p-inputicon class="pi pi-lock" />
-                <input id="password" type="password" pInputText [(ngModel)]="loginData.Password"
+                <input id="password" data-testid="login-password" type="password" pInputText [(ngModel)]="loginData.Password"
                     class="w-full md:w-[25rem]" placeholder="Password" />
             </p-iconfield>
 
@@ -41,7 +41,7 @@
                     password</a>
             </div>
 
-            <button pButton pRipple label="{{btnCaption}}" class="w-full" (click)="loginClicked()"
+            <button data-testid="login-submit" pButton pRipple label="{{btnCaption}}" class="w-full" (click)="loginClicked()"
                 [disabled]="submitted"></button>
         </div>
         <!-- <div class="divider">
